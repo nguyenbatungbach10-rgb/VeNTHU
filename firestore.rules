@@ -203,7 +203,8 @@ service cloud.firestore {
 
     match /forumThreads/{threadId} {
       allow read: if resource.data.status == 'visible' || isAdmin();
-      allow create: if isVerifiedUser() && notBanned() && validNewThread();
+      // Admins can create questions directly (used by Admin -> Data -> Load demo data).
+      allow create: if isAdmin() || (isVerifiedUser() && notBanned() && validNewThread());
       allow update: if isAdmin()
         || isReplyCounterUpdate(threadId)
         || isBestAnswerChange(threadId)
@@ -212,7 +213,8 @@ service cloud.firestore {
 
       match /replies/{replyId} {
         allow read: if resource.data.status == 'visible' || isAdmin();
-        allow create: if isVerifiedUser()
+        // Admins can create answers directly (used by Load demo data).
+        allow create: if isAdmin() || (isVerifiedUser()
           && notBanned()
           && request.resource.data.keys().hasOnly(['body', 'authorId', 'authorName', 'status', 'createdAt'])
           && request.resource.data.keys().hasAll(['body', 'authorId', 'authorName', 'status', 'createdAt'])
@@ -222,7 +224,7 @@ service cloud.firestore {
           && request.resource.data.status == 'visible'
           && request.resource.data.createdAt == request.time
           && get(/databases/$(database)/documents/forumThreads/$(threadId)).data.status == 'visible'
-          && getAfter(/databases/$(database)/documents/forumThreads/$(threadId)).data.lastReplyId == replyId;
+          && getAfter(/databases/$(database)/documents/forumThreads/$(threadId)).data.lastReplyId == replyId);
         allow update: if isAdmin() || isOwnDeletion();
         allow delete: if isAdmin();
       }
