@@ -25,6 +25,7 @@ export default function ReviewCard({
 
   return (
     <article className="card review-card">
+      <span className="review-score" aria-hidden="true"><span>{review.overall}</span></span>
       <header className="review-head">
         <div className="review-where">
           {showCourse && course && (
@@ -43,10 +44,7 @@ export default function ReviewCard({
             {review.isDemo && <span className="badge badge-demo">{t('common.demo')}</span>}
           </div>
         </div>
-        <div className="review-overall">
-          <span className="score-pill">{review.overall}.0</span>
-          <Stars value={review.overall} size="sm" />
-        </div>
+        <Stars value={review.overall} size="sm" />
       </header>
 
       <dl className="review-facts">
@@ -82,7 +80,7 @@ export default function ReviewCard({
       <p className="review-comment">{review.comment}</p>
 
       <footer className="review-foot">
-        <span className="muted small">🕶️ {t('review.anonymous')}</span>
+        <span className="muted small">{t('review.anonymous')}</span>
         {showReport && <ReportButton reviewId={review.id} />}
         {children}
       </footer>

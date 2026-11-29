@@ -21,7 +21,7 @@ export default function RequireAuth({ children, adminOnly = false }) {
   if (adminOnly) {
     if (isAdmin) return children;
     return (
-      <EmptyState icon="🔒" title={t('admin.noAccess')}>
+      <EmptyState title={t('admin.noAccess')}>
         <p className="muted">{t('admin.noAccessHint')}</p>
       </EmptyState>
     );

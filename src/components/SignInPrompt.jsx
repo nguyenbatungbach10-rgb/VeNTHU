@@ -2,6 +2,7 @@
 // The texts can be changed with titleKey / textKey / buttonKey.
 // Owner: Thinh
 import { Link, useLocation } from 'react-router-dom';
+import Icon from './Icon';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../i18n/LanguageContext';
 
@@ -14,7 +15,7 @@ export default function SignInPrompt({ titleKey = 'lock.title', textKey = 'lock.
   if (user && !user.emailVerified) {
     return (
       <div className="lock-card">
-        <span className="lock-icon" aria-hidden="true">✉️</span>
+        <Icon name="mail" className="lock-icon" />
         <h3>{t('lock.verifyTitle')}</h3>
         <p className="muted">{t('lock.verifyText')}</p>
         <Link className="btn btn-primary" to="/verify">{t('lock.verifyButton')}</Link>
@@ -24,7 +25,7 @@ export default function SignInPrompt({ titleKey = 'lock.title', textKey = 'lock.
 
   return (
     <div className="lock-card">
-      <span className="lock-icon" aria-hidden="true">🔒</span>
+      <Icon name="lock" className="lock-icon" />
       <h3>{t(titleKey)}</h3>
       <p className="muted">{t(textKey)}</p>
       <Link className="btn btn-primary" to={`/login?next=${next}`}>{t(buttonKey)}</Link>

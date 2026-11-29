@@ -16,36 +16,37 @@ export function initials(name = '') {
     .join('');
 }
 
-export function ProfessorCard({ professor, courseCount }) {
+// `featured` is the big sky-blue version used once on the home page.
+export function ProfessorCard({ professor, courseCount, featured = false }) {
   const { t, pick } = useLanguage();
   const s = getStats(professor);
   const dept = findDepartment(professor.departmentId);
 
   return (
-    <Link to={`/professors/${professor.id}`} className="card item-card">
-      <div className="item-card-top">
-        <div className="avatar" aria-hidden="true">{initials(professor.name)}</div>
-        <div className="item-card-title">
+    <Link to={`/professors/${professor.id}`} className={`card prof-card ${featured ? 'featured' : ''}`}>
+      <div className="prof-card-top">
+        <div className="prof-card-title">
           <h3>{professor.name}</h3>
-          <p className="muted small">
+          <p className="small">
             {professor.title ? `${professor.title} · ` : ''}
             {pick(dept.name)}
           </p>
         </div>
         <ScoreBadge value={s.overall} count={s.count} />
       </div>
-      <div className="item-card-meta small">
+      <TagList tags={s.topTags.slice(0, 3)} />
+      <div className="card-facts small">
         <span>{t('card.reviews', { n: s.count })}</span>
         {s.count > 0 && <span>{t('card.difficulty', { d: s.difficulty.toFixed(1) })}</span>}
         {s.count > 0 && <span>{t('card.takeAgain', { p: s.wouldTakeAgainPct })}</span>}
         {typeof courseCount === 'number' && <span>{t('card.courses', { n: courseCount })}</span>}
+        {professor.isDemo && <span className="badge badge-demo">{t('common.demo')}</span>}
       </div>
-      <TagList tags={s.topTags.slice(0, 3)} />
-      {professor.isDemo && <span className="badge badge-demo">{t('common.demo')}</span>}
     </Link>
   );
 }
 
+// One line of a course list, like a row in a timetable. Put these inside <div className="course-list">.
 export function CourseCard({ course }) {
   const { t, pick } = useLanguage();
   const s = getStats(course);
@@ -53,26 +54,24 @@ export function CourseCard({ course }) {
   const language = COURSE_LANGUAGES[course.language];
 
   return (
-    <Link to={`/courses/${course.id}`} className="card item-card">
-      <div className="item-card-top">
-        <div className="course-code" aria-hidden="true">{course.code}</div>
-        <div className="item-card-title">
-          <h3>{course.name}</h3>
-          <p className="muted small">
-            {course.nameZh ? `${course.nameZh} · ` : ''}
-            {pick(dept.name)}
-          </p>
-        </div>
-        <ScoreBadge value={s.overall} count={s.count} />
+    <Link to={`/courses/${course.id}`} className="course-row">
+      <span className="course-code">{course.code}</span>
+      <div className="course-row-title">
+        <h3>
+          {course.name} {course.nameZh && <span className="name-zh" lang="zh-Hant">{course.nameZh}</span>}
+        </h3>
+        <p className="muted small">
+          {pick(dept.name)} · {t('card.credits', { n: course.credits })}
+          {language && ` · ${pick(language)}`}
+          {course.isDemo && <span className="badge badge-demo">{t('common.demo')}</span>}
+        </p>
       </div>
-      <div className="item-card-meta small">
-        <span>{t('card.credits', { n: course.credits })}</span>
-        {language && <span>🗣️ {pick(language)}</span>}
-        <span>{t('card.reviews', { n: s.count })}</span>
-        {s.count > 0 && <span>{t('card.difficulty', { d: s.difficulty.toFixed(1) })}</span>}
+      <div className="card-facts small">
         {s.count > 0 && <span>{t('card.hours', { h: s.hours })}</span>}
+        {s.count > 0 && <span>{t('card.difficulty', { d: s.difficulty.toFixed(1) })}</span>}
+        <span>{t('card.reviews', { n: s.count })}</span>
       </div>
-      {course.isDemo && <span className="badge badge-demo">{t('common.demo')}</span>}
+      <ScoreBadge value={s.overall} count={s.count} />
     </Link>
   );
 }

@@ -2,10 +2,13 @@
 // Owner: Thinh
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
 import { LANGUAGES, useLanguage } from '../i18n/LanguageContext';
 import { signOutUser } from '../services/authService';
 import { SITE_NAME } from '../config';
+import Icon from './Icon';
+import { BrandMark, SkyEdge } from './wind/WindArt';
 
 export default function Layout() {
   const { t, lang, setLang } = useLanguage();
@@ -40,7 +43,7 @@ export default function Layout() {
       <header className="navbar">
         <div className="container navbar-inner">
           <Link to="/" className="brand">
-            <span className="brand-mark" aria-hidden="true">V</span>
+            <BrandMark />
             <span>{SITE_NAME}</span>
           </Link>
 
@@ -52,13 +55,18 @@ export default function Layout() {
             onClick={() => setMenuOpen((open) => !open)}
           >
             <span className="sr-only">{t('nav.menu')}</span>
-            <span aria-hidden="true">{menuOpen ? '✕' : '☰'}</span>
+            <Icon name={menuOpen ? 'close' : 'menu'} />
           </button>
 
           <nav id="main-nav" className={`nav-links ${menuOpen ? 'open' : ''}`}>
             {links.map((link) => (
               <NavLink key={link.to} to={link.to}>
-                {link.label}
+                {({ isActive }) => (
+                  <>
+                    {link.label}
+                    {isActive && <motion.span layoutId="nav-mark" className="nav-mark" aria-hidden="true" />}
+                  </>
+                )}
               </NavLink>
             ))}
 
@@ -104,20 +112,31 @@ export default function Layout() {
         </div>
       )}
 
-      <main id="main" className="container main">
-        <Outlet />
+      <main id="main" className={`container main ${pathname === '/' ? 'main-home' : ''}`}>
+        <motion.div
+          key={pathname}
+          initial={{ opacity: 0, x: -14 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
+        >
+          <Outlet />
+        </motion.div>
       </main>
 
       <footer className="footer">
+        <SkyEdge shape="hill-back" className="edge-back" />
+        <SkyEdge shape="hill" />
         <div className="container footer-inner">
-          <p>
-            <strong>{SITE_NAME}</strong> · {t('footer.tagline')}
-          </p>
-          <p className="muted small">{t('footer.notOfficial')}</p>
-          <p className="small">
-            <Link to="/browse">{t('nav.browse')}</Link> · <Link to="/forum">{t('nav.forum')}</Link> ·{' '}
+          <p className="footer-name">{SITE_NAME}</p>
+          <div>
+            <p>{t('footer.tagline')}</p>
+            <p className="small">{t('footer.notOfficial')}</p>
+          </div>
+          <nav className="footer-links" aria-label={SITE_NAME}>
+            <Link to="/browse">{t('nav.browse')}</Link>
+            <Link to="/forum">{t('nav.forum')}</Link>
             <Link to="/rules">{t('nav.rules')}</Link>
-          </p>
+          </nav>
         </div>
       </footer>
     </div>

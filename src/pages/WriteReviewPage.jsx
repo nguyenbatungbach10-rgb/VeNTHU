@@ -9,6 +9,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { getCatalog } from '../services/catalogService';
 import { charCount, findContentProblems, hasReviewedCourse, submitReview, validateReview } from '../services/reviewService';
 import RatingInput from '../components/RatingInput';
+import Icon from '../components/Icon';
 import { Alert, EmptyState, Loading } from '../components/Feedback';
 
 const EMPTY_FORM = {
@@ -152,7 +153,7 @@ export default function WriteReviewPage() {
   if (submitted) {
     const course = catalog.courseMap[form.courseId];
     return (
-      <EmptyState icon="🙏" title={t('write.thanksTitle')}>
+      <EmptyState title={t('write.thanksTitle')}>
         <p className="muted">{t('write.thanksText')}</p>
         <div className="row wrap center">
           {course && <Link to={`/courses/${course.id}`} className="btn btn-primary">{t('write.backToCourse', { code: course.code })}</Link>}
@@ -168,7 +169,7 @@ export default function WriteReviewPage() {
 
   return (
     <div className="write-page">
-      <header>
+      <header className="page-head">
         <h1>{t('write.title')}</h1>
         <p className="muted">{t('write.subtitle')}</p>
       </header>
@@ -250,10 +251,10 @@ export default function WriteReviewPage() {
             <legend>{t('write.takeAgain')}</legend>
             <div className="row">
               <button type="button" className={`btn toggle ${form.wouldTakeAgain === true ? 'active' : ''}`} aria-pressed={form.wouldTakeAgain === true} onClick={() => set('wouldTakeAgain', true)}>
-                👍 {t('common.yes')}
+                {t('common.yes')}
               </button>
               <button type="button" className={`btn toggle ${form.wouldTakeAgain === false ? 'active' : ''}`} aria-pressed={form.wouldTakeAgain === false} onClick={() => set('wouldTakeAgain', false)}>
-                👎 {t('common.no')}
+                {t('common.no')}
               </button>
             </div>
           </fieldset>
@@ -274,7 +275,7 @@ export default function WriteReviewPage() {
                   onClick={() => toggleTag(id)}
                   disabled={!selected && form.tags.length >= MAX_TAGS}
                 >
-                  {selected ? '✓ ' : ''}
+                  {selected && <Icon name="check" />}
                   {pick(info)}
                 </button>
               );

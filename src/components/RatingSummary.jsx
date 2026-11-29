@@ -1,5 +1,6 @@
 // Big rating number + bars for difficulty, clarity and grading fairness.
 // Owner: Quang
+import { motion } from 'motion/react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { EMPTY_STATS } from '../services/stats';
 import Stars from './Stars';
@@ -12,7 +13,13 @@ export function ScoreBar({ label, value = 0, max = 5, hint }) {
         <strong>{value ? value.toFixed(1) : '–'}</strong>
       </div>
       <div className="bar" role="presentation">
-        <div className="bar-fill" style={{ width: `${(value / max) * 100}%` }} />
+        <motion.div
+          className="bar-fill"
+          initial={{ scaleX: 0 }}
+          whileInView={{ scaleX: value / max }}
+          viewport={{ once: true }}
+          transition={{ type: 'spring', stiffness: 90, damping: 16 }}
+        />
       </div>
       {hint && <small className="muted">{hint}</small>}
     </div>

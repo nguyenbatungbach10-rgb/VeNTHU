@@ -79,7 +79,7 @@ function ModerationActions({ review, onDone }) {
     <div className="mod-actions">
       {review.status !== 'approved' && (
         <button type="button" className="btn btn-success btn-sm" disabled={busy} onClick={() => run('approved')}>
-          ✓ {t('admin.approve')}
+          {t('admin.approve')}
         </button>
       )}
       <select aria-label={t('admin.reason')} value={reason} onChange={(e) => setReason(e.target.value)}>
@@ -89,7 +89,7 @@ function ModerationActions({ review, onDone }) {
       </select>
       {review.status === 'pending' && (
         <button type="button" className="btn btn-danger btn-sm" disabled={busy} onClick={() => run('rejected')}>
-          ✕ {t('admin.reject')}
+          {t('admin.reject')}
         </button>
       )}
       {review.status === 'approved' && (
@@ -138,12 +138,12 @@ function ReviewsTab() {
             ))}
           </select>
         </label>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={load}>↻ {t('admin.refresh')}</button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={load}>{t('admin.refresh')}</button>
       </div>
       {status === 'pending' && <Alert type="info">{t('admin.pendingHelp')}</Alert>}
       {failed && <Alert type="error">{t('common.loadError')}</Alert>}
       {!reviews && !failed && <Loading />}
-      {reviews && reviews.length === 0 && <EmptyState icon="✅" title={t('admin.queueEmpty')} />}
+      {reviews && reviews.length === 0 && <EmptyState title={t('admin.queueEmpty')} />}
       {reviews?.map((review) => (
         <ReviewCard
           key={review.id}
@@ -237,7 +237,7 @@ function ReportsTab() {
 
   if (failed) return <Alert type="error">{t('common.loadError')}</Alert>;
   if (!groups) return <Loading />;
-  if (groups.length === 0) return <EmptyState icon="🕊️" title={t('admin.noReports')} />;
+  if (groups.length === 0) return <EmptyState title={t('admin.noReports')} />;
 
   return (
     <section className="stack">
@@ -329,7 +329,7 @@ function ForumReportsTab() {
 
   if (failed) return <Alert type="error">{t('common.loadError')}</Alert>;
   if (!groups) return <Loading />;
-  if (groups.length === 0) return <EmptyState icon="🕊️" title={t('admin.noReports')} />;
+  if (groups.length === 0) return <EmptyState title={t('admin.noReports')} />;
 
   return (
     <section className="stack">
@@ -429,7 +429,7 @@ function DataTab() {
               setMessage({ type: 'success', text: t('admin.statsDone') });
             })}
           >
-            ↻ {t('admin.recompute')}
+            {t('admin.recompute')}
           </button>
           <h2 className="h3">{t('admin.addAdminTitle')}</h2>
           <p className="muted small">{t('admin.addAdminText')}</p>

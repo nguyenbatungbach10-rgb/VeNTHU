@@ -1,5 +1,6 @@
 // Small shared building blocks: loading spinner, empty state and alert box.
 // Owner: Thinh
+import { LostKite } from './wind/WindArt';
 import { useLanguage } from '../i18n/LanguageContext';
 
 export function Loading({ label }) {
@@ -12,10 +13,10 @@ export function Loading({ label }) {
   );
 }
 
-export function EmptyState({ icon = '🔍', title, children }) {
+export function EmptyState({ title, children }) {
   return (
     <div className="empty-state">
-      <div className="empty-icon" aria-hidden="true">{icon}</div>
+      <LostKite />
       {title && <h2>{title}</h2>}
       {children}
     </div>

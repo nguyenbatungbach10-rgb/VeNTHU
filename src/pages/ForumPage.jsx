@@ -51,16 +51,15 @@ export default function ForumPage() {
 
   return (
     <div className="stack-lg">
-      <header className="row between wrap">
+      <header className="page-head row between wrap">
         <div>
           <h1>{t('forum.title')}</h1>
           <p className="muted">{t('forum.subtitle')}</p>
         </div>
-        <Link to="/forum/new" className="btn btn-primary">✋ {t('forum.ask')}</Link>
+        <Link to="/forum/new" className="btn btn-primary">{t('forum.ask')}</Link>
       </header>
 
       <aside className="disclaimer compact" role="note">
-        <span aria-hidden="true">💬</span>
         <p>{t('forum.note')}</p>
       </aside>
 
@@ -96,7 +95,7 @@ export default function ForumPage() {
       {!threads && !failed && <Loading />}
 
       {threads && visible.length === 0 && (
-        <EmptyState icon="💬" title={threads.length ? t('browse.noResults') : t('forum.emptyTitle')}>
+        <EmptyState title={threads.length ? t('browse.noResults') : t('forum.emptyTitle')}>
           <p className="muted">{threads.length ? t('browse.noResultsHint') : t('forum.emptyText')}</p>
           {!threads.length && <Link to="/forum/new" className="btn btn-primary">{t('forum.ask')}</Link>}
         </EmptyState>

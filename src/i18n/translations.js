@@ -13,7 +13,7 @@ const en = {
   'common.yes': 'Yes',
   'common.no': 'No',
   'common.cancel': 'Cancel',
-  'common.seeAll': 'See all →',
+  'common.seeAll': 'See all',
   'common.demo': 'Demo',
   'common.demoProfile': 'Demo profile (fictional person)',
 
@@ -121,6 +121,9 @@ const en = {
   'home.mentorText':
     'Reviews are one opinion. Ask the community in the forum, and talk to your IBP Mate or academic advisor before you decide.',
   'home.latestQuestions': 'Latest questions in the forum',
+  'home.kiteHint': 'The higher the rating, the higher the kite flies.',
+  'home.kiteLabel': 'Most reviewed courses and their ratings',
+  'home.kiteItem': '{code} {name}: rated {s} out of 5',
 
   // browse page
   'browse.title': 'Browse',
@@ -486,7 +489,7 @@ const vi = {
   'common.yes': 'Có',
   'common.no': 'Không',
   'common.cancel': 'Hủy',
-  'common.seeAll': 'Xem tất cả →',
+  'common.seeAll': 'Xem tất cả',
   'common.demo': 'Demo',
   'common.demoProfile': 'Hồ sơ demo (nhân vật giả định)',
 
@@ -596,6 +599,9 @@ const vi = {
   'home.mentorText':
     'Đánh giá chỉ là một góc nhìn. Hãy hỏi cộng đồng trên diễn đàn, và trao đổi với IBP Mate hoặc cố vấn học tập trước khi quyết định.',
   'home.latestQuestions': 'Câu hỏi mới trên diễn đàn',
+  'home.kiteHint': 'Điểm đánh giá càng cao, diều bay càng cao.',
+  'home.kiteLabel': 'Các môn có nhiều đánh giá nhất và điểm của từng môn',
+  'home.kiteItem': '{code} {name}: {s} trên 5 điểm',
 
   // browse page
   'browse.title': 'Tra cứu',

@@ -37,6 +37,8 @@ Người Đi Trước (a similar site for Vietnamese universities) shut down in 
 ## Tech stack (all free)
 
 - **React 19 + Vite 8**: the website. Plain JavaScript, no TypeScript.
+- **Motion** (`motion/react`): animations. They are switched off for visitors who prefer reduced motion.
+- **Protest Strike, Be Vietnam Pro** (Fontsource): self-hosted fonts that support Vietnamese.
 - **React Router 7**: page addresses like `/courses/cs1350`.
 - **Firebase Authentication**: email + password accounts, email verification.
 - **Cloud Firestore**: the database. `firestore.rules` protects it.
@@ -62,6 +64,8 @@ venthu/
 ├── firestore.rules            ← SERVER-SIDE SECURITY: who can read/write what
 ├── firestore.indexes.json     ← indexes for "latest reviews" and the forum lists
 ├── vercel.json                ← only needed if you host on Vercel
+├── demo/
+│   └── firebase-demo.js       ← fake Firebase for `npm run demo` (never part of the build)
 ├── public/
 │   └── favicon.svg
 └── src/
@@ -86,6 +90,8 @@ venthu/
     │   ├── adminService.js    ← approve/reject, reports, bans, demo data, import
     │   └── forumService.js    ← questions, answers, best answer, forum reports
     ├── components/            ← reusable pieces of UI
+    │   ├── wind/              ← the artwork: kites, clouds, hills and the kite sky
+    │   ├── Icon.jsx           ← the few SVG icons
     │   ├── Layout.jsx         ← navbar, language toggle, footer
     │   ├── RequireAuth.jsx    ← protects pages (verified students / admins only)
     │   ├── Feedback.jsx       ← Loading, EmptyState, Alert
@@ -110,6 +116,17 @@ venthu/
 The database structure is in **[docs/DATABASE.md](docs/DATABASE.md)**. The team split is in **[docs/TEAM_PLAN.md](docs/TEAM_PLAN.md)**.
 
 ---
+
+## See the design without Firebase
+
+```bash
+npm install
+npm run demo
+```
+
+This opens the site with the sample data. Sign in with any email and password to see the student pages, or with an
+email that starts with `admin` to see the moderator pages. Nothing is saved, and the security rules are **not**
+checked, so test permissions on a real Firebase project.
 
 ## Step-by-step: run it on your computer
 

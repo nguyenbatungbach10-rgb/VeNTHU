@@ -23,6 +23,7 @@ import {
   validateReply,
 } from '../services/forumService';
 import { getStats } from '../services/stats';
+import Icon from '../components/Icon';
 import ReportButton from '../components/ReportButton';
 import SignInPrompt from '../components/SignInPrompt';
 import { ScoreBadge } from '../components/Stars';
@@ -106,7 +107,7 @@ export default function ThreadPage() {
   if (thread === undefined) return <Loading />;
   if (thread === null) {
     return (
-      <EmptyState icon="🧭" title={t('forum.notFound')}>
+      <EmptyState title={t('forum.notFound')}>
         <Link to="/forum" className="btn btn-primary">{t('nav.forum')}</Link>
       </EmptyState>
     );
@@ -160,7 +161,7 @@ export default function ThreadPage() {
         )}
 
         <footer className="review-foot">
-          <span className="muted small">💬 {t('forum.answersCount', { n: replies.filter((r) => r.status === 'visible').length })}</span>
+          <span className="muted small">{t('forum.answersCount', { n: replies.filter((r) => r.status === 'visible').length })}</span>
           <div className="row wrap">
             {!isAsker && <ReportButton threadId={thread.id} target="thread" />}
             {isAsker && thread.status === 'visible' && (
@@ -201,13 +202,13 @@ export default function ThreadPage() {
                   <span className="muted"> · {timeAgo(r.createdAt, lang)}</span>
                   <StatusBadge status={r.status} />
                 </span>
-                {best && <span className="badge badge-answered">✓ {t('forum.bestAnswer')}</span>}
+                {best && <span className="badge badge-answered"><Icon name="check" /> {t('forum.bestAnswer')}</span>}
               </header>
               <p className="post-body">{r.body}</p>
               <footer className="row wrap reply-actions">
                 {isAsker && !mine && r.status === 'visible' && (
                   <button type="button" className="btn btn-ghost btn-sm" onClick={() => run(() => markBestAnswer(thread.id, best ? '' : r.id))}>
-                    {best ? t('forum.unmarkBest') : `✓ ${t('forum.markBest')}`}
+                    {best ? t('forum.unmarkBest') : t('forum.markBest')}
                   </button>
                 )}
                 {!mine && <ReportButton threadId={thread.id} target={r.id} />}
