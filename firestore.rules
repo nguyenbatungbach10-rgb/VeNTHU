@@ -1,0 +1,259 @@
+rules_version = '2';
+
+// ===================================================================
+// VeNTHU security rules
+// Anyone can open the browser dev tools and change the website code,
+// so every check that really matters lives HERE, on Google's servers.
+// Deploy with:  firebase deploy --only firestore
+// ===================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Any email address, but the person must have clicked the verification link.
+    function isVerifiedUser() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Admins are listed by hand in the "admins" collection (document ID = their Auth UID).
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    // Admins can ban accounts that keep breaking the rules.
+    function notBanned() {
+      return !exists(/databases/$(database)/documents/banned/$(request.auth.uid));
+    }
+
+    function isScore(v) {
+      return v is int && v >= 1 && v <= 5;
+    }
+
+    function textBetween(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+
+    // A new review. Keep in sync with src/services/reviewService.js and src/config.js.
+    // The last line checks that the private "who wrote this" record (reviewOwners) is created
+    // in the same batch and points to this review.
+    function validNewReview(reviewId) {
+      let d = request.resource.data;
+      let course = get(/databases/$(database)/documents/courses/$(d.courseId));
+      let owner = getAfter(/databases/$(database)/documents/reviewOwners/$(request.auth.uid + '_' + d.courseId));
+      return d.keys().hasOnly(['courseId', 'professorId', 'semester', 'overall', 'difficulty',
+                               'clarity', 'fairness', 'hoursPerWeek', 'wouldTakeAgain', 'grade',
+                               'tags', 'comment', 'status', 'createdAt'])
+        && d.keys().hasAll(['courseId', 'professorId', 'semester', 'overall', 'difficulty',
+                            'clarity', 'fairness', 'hoursPerWeek', 'wouldTakeAgain', 'grade',
+                            'tags', 'comment', 'status', 'createdAt'])
+        && d.status == 'pending'
+        && d.createdAt == request.time
+        && d.professorId is string
+        && d.professorId in course.data.professorIds
+        && d.semester is string
+        && d.semester.matches('^[0-9]{3}-[12]$')
+        && isScore(d.overall)
+        && isScore(d.difficulty)
+        && isScore(d.clarity)
+        && isScore(d.fairness)
+        && d.hoursPerWeek is int
+        && d.hoursPerWeek >= 0
+        && d.hoursPerWeek <= 40
+        && d.wouldTakeAgain is bool
+        && d.grade in ['', 'A+', 'A', 'A-', 'B+', 'B', 'B-', 'C+', 'C', 'C-', 'D', 'E', 'W', 'P']
+        && d.tags is list
+        && d.tags.size() <= 5
+        && d.tags.hasOnly(['clear_lectures', 'caring', 'inspiring', 'beginner_friendly',
+                           'english_friendly', 'slides_online', 'fair_grading', 'helpful_tas',
+                           'group_projects', 'attendance_matters', 'curved_grades', 'lots_of_quizzes',
+                           'heavy_homework', 'exam_heavy', 'fast_paced', 'tough_grader'])
+        && textBetween(d.comment, 50, 2000)
+        && owner.data.reviewId == reviewId;
+    }
+
+    // A new forum question. Keep in sync with src/services/forumService.js and src/config.js.
+    function validNewThread() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['title', 'body', 'departmentId', 'courseIds', 'authorId', 'authorName',
+                               'status', 'createdAt', 'lastReplyAt', 'replyCount', 'lastReplyId', 'acceptedReplyId'])
+        && d.keys().hasAll(['title', 'body', 'departmentId', 'courseIds', 'authorId', 'authorName',
+                            'status', 'createdAt', 'lastReplyAt', 'replyCount', 'lastReplyId', 'acceptedReplyId'])
+        && d.authorId == request.auth.uid
+        && textBetween(d.authorName, 2, 30)
+        && textBetween(d.title, 10, 150)
+        && textBetween(d.body, 20, 3000)
+        && d.departmentId is string
+        && d.departmentId.size() <= 20
+        && d.courseIds is list
+        && d.courseIds.size() <= 3
+        && d.status == 'visible'
+        && d.createdAt == request.time
+        && d.lastReplyAt == request.time
+        && d.replyCount == 0
+        && d.lastReplyId == ''
+        && d.acceptedReplyId == '';
+    }
+
+    // Forum: someone answered. The answer is created in the same batch, and the question's
+    // counter goes up by exactly 1 (see the replies rule, which checks lastReplyId).
+    function isReplyCounterUpdate(threadId) {
+      let replyId = request.resource.data.lastReplyId;
+      return isVerifiedUser() && notBanned()
+        && resource.data.status == 'visible'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replyCount', 'lastReplyAt', 'lastReplyId'])
+        && request.resource.data.replyCount == resource.data.replyCount + 1
+        && request.resource.data.lastReplyAt == request.time
+        && !exists(/databases/$(database)/documents/forumThreads/$(threadId)/replies/$(replyId))
+        && existsAfter(/databases/$(database)/documents/forumThreads/$(threadId)/replies/$(replyId));
+    }
+
+    // Forum: the person who asked marks (or un-marks with '') the best answer.
+    function isBestAnswerChange(threadId) {
+      let accepted = request.resource.data.acceptedReplyId;
+      return signedIn() && resource.data.authorId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['acceptedReplyId'])
+        && (accepted == ''
+            || exists(/databases/$(database)/documents/forumThreads/$(threadId)/replies/$(accepted)));
+    }
+
+    // Forum: authors delete their own question or answer by setting status to 'deleted'.
+    function isOwnDeletion() {
+      return signedIn() && resource.data.authorId == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status == 'deleted';
+    }
+
+    // ---------- public catalog (anyone can read, only admins can change) ----------
+
+    match /professors/{professorId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /courses/{courseId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // meta/catalog: one summary document with every professor and course, so visitors
+    // need 1 read instead of hundreds. Written by admins (adminService.publishCatalogSummary).
+    match /meta/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---------- reviews ----------
+    // Review documents never contain the author's ID, so they stay anonymous even to people
+    // reading the raw database. The link to the author lives in /reviewOwners (private).
+
+    match /reviews/{reviewId} {
+      // Approved reviews are readable by signed-in accounts with a verified email.
+      // To make review text public to everyone, replace isVerifiedUser() below with true
+      // and set REVIEWS_REQUIRE_LOGIN = false in src/config.js.
+      allow read: if isAdmin()
+        || (resource.data.status == 'approved' && isVerifiedUser());
+      allow create: if isAdmin()
+        || (isVerifiedUser() && notBanned() && validNewReview(reviewId));
+      // Only moderators can approve, reject or delete.
+      allow update, delete: if isAdmin();
+    }
+
+    // One document per (account, course). Its ID is "<uid>_<courseId>", so a second review
+    // of the same course is impossible: the document already exists and cannot be updated.
+    match /reviewOwners/{ownerId} {
+      allow get: if isAdmin()
+        || (signedIn() && (resource == null || resource.data.uid == request.auth.uid));
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && notBanned()
+        && request.resource.data.keys().hasOnly(['uid', 'courseId', 'reviewId', 'createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && ownerId == request.auth.uid + '_' + request.resource.data.courseId
+        && request.resource.data.createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/reviews/$(request.resource.data.reviewId));
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // ID is "<reviewId>_<uid>", so each account can report a review only once.
+    match /reports/{reportId} {
+      allow create: if isVerifiedUser()
+        && reportId == request.resource.data.reviewId + '_' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['reviewId', 'reason', 'details', 'reporterId', 'status', 'createdAt'])
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.status == 'open'
+        && request.resource.data.reason in ['personal_attack', 'off_topic', 'false_info', 'private_info', 'spam', 'other']
+        && textBetween(request.resource.data.details, 0, 500)
+        && request.resource.data.createdAt == request.time
+        && exists(/databases/$(database)/documents/reviews/$(request.resource.data.reviewId));
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ---------- forum ----------
+    // Questions and answers are public to read. Posting needs a verified account.
+    // Posts show a nickname; authorId is the Firebase UID (not the email) so authors can
+    // manage their own posts and moderators can ban abusers.
+
+    match /forumThreads/{threadId} {
+      allow read: if resource.data.status == 'visible' || isAdmin();
+      allow create: if isVerifiedUser() && notBanned() && validNewThread();
+      allow update: if isAdmin()
+        || isReplyCounterUpdate(threadId)
+        || isBestAnswerChange(threadId)
+        || isOwnDeletion();
+      allow delete: if isAdmin();
+
+      match /replies/{replyId} {
+        allow read: if resource.data.status == 'visible' || isAdmin();
+        allow create: if isVerifiedUser()
+          && notBanned()
+          && request.resource.data.keys().hasOnly(['body', 'authorId', 'authorName', 'status', 'createdAt'])
+          && request.resource.data.keys().hasAll(['body', 'authorId', 'authorName', 'status', 'createdAt'])
+          && request.resource.data.authorId == request.auth.uid
+          && textBetween(request.resource.data.authorName, 2, 30)
+          && textBetween(request.resource.data.body, 2, 2000)
+          && request.resource.data.status == 'visible'
+          && request.resource.data.createdAt == request.time
+          && get(/databases/$(database)/documents/forumThreads/$(threadId)).data.status == 'visible'
+          && getAfter(/databases/$(database)/documents/forumThreads/$(threadId)).data.lastReplyId == replyId;
+        allow update: if isAdmin() || isOwnDeletion();
+        allow delete: if isAdmin();
+      }
+    }
+
+    // ID is "<threadId>_<target>_<uid>" where target is 'thread' or a reply ID: one report per post per account.
+    match /forumReports/{reportId} {
+      allow create: if isVerifiedUser()
+        && reportId == request.resource.data.threadId + '_' + request.resource.data.target + '_' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['threadId', 'target', 'reason', 'details', 'reporterId', 'status', 'createdAt'])
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.status == 'open'
+        && request.resource.data.reason in ['personal_attack', 'off_topic', 'false_info', 'private_info', 'spam', 'other']
+        && textBetween(request.resource.data.details, 0, 500)
+        && request.resource.data.createdAt == request.time
+        && exists(/databases/$(database)/documents/forumThreads/$(request.resource.data.threadId));
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ---------- admin-only collections ----------
+
+    // Each user may check whether they are an admin (to show the Admin link). Nobody can add themselves.
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    match /banned/{uid} {
+      allow read, write: if isAdmin();
+    }
+
+    // Everything else is closed by default.
+  }
+}
