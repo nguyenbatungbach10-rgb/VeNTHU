@@ -1,0 +1,125 @@
+// The frame around every page: top navigation, language toggle, footer.
+// Owner: Thinh
+import { useEffect, useState } from 'react';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { LANGUAGES, useLanguage } from '../i18n/LanguageContext';
+import { signOutUser } from '../services/authService';
+import { SITE_NAME } from '../config';
+
+export default function Layout() {
+  const { t, lang, setLang } = useLanguage();
+  const { user, isAdmin } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  // Go back to the top and close the mobile menu when the page changes.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    setMenuOpen(false);
+  }, [pathname]);
+
+  async function handleSignOut() {
+    await signOutUser();
+    navigate('/');
+  }
+
+  const links = [
+    { to: '/browse', label: t('nav.browse') },
+    { to: '/forum', label: t('nav.forum') },
+    { to: '/write', label: t('nav.write') },
+    { to: '/rules', label: t('nav.rules') },
+  ];
+  if (isAdmin) links.push({ to: '/admin', label: t('nav.admin') });
+
+  return (
+    <div className="app-shell">
+      <a href="#main" className="skip-link">{t('nav.skip')}</a>
+
+      <header className="navbar">
+        <div className="container navbar-inner">
+          <Link to="/" className="brand">
+            <span className="brand-mark" aria-hidden="true">V</span>
+            <span>{SITE_NAME}</span>
+          </Link>
+
+          <button
+            type="button"
+            className="menu-button"
+            aria-expanded={menuOpen}
+            aria-controls="main-nav"
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <span className="sr-only">{t('nav.menu')}</span>
+            <span aria-hidden="true">{menuOpen ? '✕' : '☰'}</span>
+          </button>
+
+          <nav id="main-nav" className={`nav-links ${menuOpen ? 'open' : ''}`}>
+            {links.map((link) => (
+              <NavLink key={link.to} to={link.to}>
+                {link.label}
+              </NavLink>
+            ))}
+
+            <div className="nav-actions">
+              <div className="lang-toggle" role="group" aria-label={t('nav.language')}>
+                {LANGUAGES.map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    className={lang === option.id ? 'active' : ''}
+                    aria-pressed={lang === option.id}
+                    onClick={() => setLang(option.id)}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+
+              {user ? (
+                <>
+                  <span className="nav-email" title={user.email}>
+                    {user.email.split('@')[0]}
+                  </span>
+                  <button type="button" className="btn btn-ghost btn-sm" onClick={handleSignOut}>
+                    {t('nav.signOut')}
+                  </button>
+                </>
+              ) : (
+                <Link to="/login" className="btn btn-primary btn-sm">
+                  {t('nav.signIn')}
+                </Link>
+              )}
+            </div>
+          </nav>
+        </div>
+      </header>
+
+      {user && !user.emailVerified && pathname !== '/verify' && (
+        <div className="verify-banner">
+          <div className="container">
+            {t('verify.banner')} <Link to="/verify">{t('verify.bannerLink')}</Link>
+          </div>
+        </div>
+      )}
+
+      <main id="main" className="container main">
+        <Outlet />
+      </main>
+
+      <footer className="footer">
+        <div className="container footer-inner">
+          <p>
+            <strong>{SITE_NAME}</strong> · {t('footer.tagline')}
+          </p>
+          <p className="muted small">{t('footer.notOfficial')}</p>
+          <p className="small">
+            <Link to="/browse">{t('nav.browse')}</Link> · <Link to="/forum">{t('nav.forum')}</Link> ·{' '}
+            <Link to="/rules">{t('nav.rules')}</Link>
+          </p>
+        </div>
+      </footer>
+    </div>
+  );
+}

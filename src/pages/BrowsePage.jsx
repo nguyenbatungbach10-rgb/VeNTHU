@@ -1,0 +1,238 @@
+// Search and filter professors and courses. All filtering happens in the browser,
+// which is fast and free for a few hundred professors/courses.
+// Owner: Quang
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { COURSE_LANGUAGES, DEPARTMENTS, findDepartment } from '../data/constants';
+import { useLanguage } from '../i18n/LanguageContext';
+import { getCatalog, matchesSearch } from '../services/catalogService';
+import { getStats } from '../services/stats';
+import { CourseCard, ProfessorCard } from '../components/ItemCards';
+import { Alert, EmptyState, Loading } from '../components/Feedback';
+
+function passesDifficulty(stats, level) {
+  if (!level) return true;
+  if (!stats.count) return false;
+  if (level === 'easy') return stats.difficulty <= 2.5;
+  if (level === 'medium') return stats.difficulty > 2.5 && stats.difficulty <= 3.5;
+  return stats.difficulty > 3.5; // 'hard'
+}
+
+function passesRating(stats, minRating) {
+  if (!minRating) return true;
+  return stats.count > 0 && stats.overall >= Number(minRating);
+}
+
+function sortItems(items, sort, nameOf) {
+  const unratedLast = (a, b, compare) => {
+    const sa = getStats(a);
+    const sb = getStats(b);
+    if (!sa.count && !sb.count) return nameOf(a).localeCompare(nameOf(b));
+    if (!sa.count) return 1;
+    if (!sb.count) return -1;
+    return compare(sa, sb);
+  };
+  const list = [...items];
+  if (sort === 'rating') list.sort((a, b) => unratedLast(a, b, (sa, sb) => sb.overall - sa.overall));
+  if (sort === 'reviews') list.sort((a, b) => getStats(b).count - getStats(a).count);
+  if (sort === 'easiest') list.sort((a, b) => unratedLast(a, b, (sa, sb) => sa.difficulty - sb.difficulty));
+  if (sort === 'name') list.sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+  return list;
+}
+
+export default function BrowsePage() {
+  const { t, pick } = useLanguage();
+  const [params, setParams] = useSearchParams();
+  const tab = params.get('tab') === 'courses' ? 'courses' : 'professors';
+  const search = params.get('q') || '';
+  const dept = params.get('dept') || '';
+
+  const [difficulty, setDifficulty] = useState('');
+  const [minRating, setMinRating] = useState('');
+  const [language, setLanguage] = useState('');
+  const [sort, setSort] = useState('rating');
+  const [catalog, setCatalog] = useState(null);
+  const [errorKey, setErrorKey] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    getCatalog()
+      .then((data) => active && setCatalog(data))
+      .catch(() => active && setErrorKey('common.loadError'));
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Keep tab, search and department in the address bar so results can be shared.
+  function updateParam(key, value) {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setParams(next, { replace: true });
+  }
+
+  function resetFilters() {
+    setDifficulty('');
+    setMinRating('');
+    setLanguage('');
+    setSort('rating');
+    const next = new URLSearchParams();
+    if (tab === 'courses') next.set('tab', 'courses');
+    setParams(next, { replace: true });
+  }
+
+  const results = useMemo(() => {
+    if (!catalog) return [];
+    if (tab === 'professors') {
+      const filtered = catalog.professors.filter((p) => {
+        const s = getStats(p);
+        const taught = catalog.courses.filter((c) => (c.professorIds || []).includes(p.id));
+        const deptInfo = findDepartment(p.departmentId);
+        const searchable = [
+          p.name,
+          p.nameZh,
+          deptInfo.name.en,
+          deptInfo.name.vi,
+          ...taught.flatMap((c) => [c.code, c.name, c.nameZh]),
+        ];
+        return (
+          (!dept || p.departmentId === dept)
+          && passesDifficulty(s, difficulty)
+          && passesRating(s, minRating)
+          && matchesSearch(searchable, search)
+        );
+      });
+      return sortItems(filtered, sort, (p) => p.name);
+    }
+
+    const filtered = catalog.courses.filter((c) => {
+      const s = getStats(c);
+      const deptInfo = findDepartment(c.departmentId);
+      const teachers = (c.professorIds || []).map((id) => catalog.professorMap[id]?.name);
+      const searchable = [c.code, c.name, c.nameZh, deptInfo.name.en, deptInfo.name.vi, ...teachers];
+      return (
+        (!dept || c.departmentId === dept)
+        && (!language || c.language === language)
+        && passesDifficulty(s, difficulty)
+        && passesRating(s, minRating)
+        && matchesSearch(searchable, search)
+      );
+    });
+    return sortItems(filtered, sort, (c) => c.code);
+  }, [catalog, tab, search, dept, difficulty, minRating, language, sort]);
+
+  const courseCountFor = (professorId) =>
+    catalog.courses.filter((c) => (c.professorIds || []).includes(professorId)).length;
+
+  return (
+    <div className="stack-lg">
+      <header>
+        <h1>{t('browse.title')}</h1>
+        <p className="muted">{t('browse.subtitle')}</p>
+      </header>
+
+      <div className="tabs" role="tablist">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'professors'}
+          className={tab === 'professors' ? 'active' : ''}
+          onClick={() => updateParam('tab', '')}
+        >
+          👩‍🏫 {t('browse.professors')}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === 'courses'}
+          className={tab === 'courses' ? 'active' : ''}
+          onClick={() => updateParam('tab', 'courses')}
+        >
+          📚 {t('browse.courses')}
+        </button>
+      </div>
+
+      <div className="card filters">
+        <label className="field grow">
+          <span>{t('browse.search')}</span>
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => updateParam('q', e.target.value)}
+            placeholder={tab === 'professors' ? t('browse.searchProfessors') : t('browse.searchCourses')}
+          />
+        </label>
+        <label className="field">
+          <span>{t('browse.department')}</span>
+          <select value={dept} onChange={(e) => updateParam('dept', e.target.value)}>
+            <option value="">{t('browse.all')}</option>
+            {DEPARTMENTS.map((d) => (
+              <option key={d.id} value={d.id}>{pick(d.name)}</option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          <span>{t('browse.difficulty')}</span>
+          <select value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
+            <option value="">{t('browse.any')}</option>
+            <option value="easy">{t('browse.easy')}</option>
+            <option value="medium">{t('browse.medium')}</option>
+            <option value="hard">{t('browse.hard')}</option>
+          </select>
+        </label>
+        <label className="field">
+          <span>{t('browse.rating')}</span>
+          <select value={minRating} onChange={(e) => setMinRating(e.target.value)}>
+            <option value="">{t('browse.any')}</option>
+            <option value="3">3+ ★</option>
+            <option value="4">4+ ★</option>
+          </select>
+        </label>
+        {tab === 'courses' && (
+          <label className="field">
+            <span>{t('browse.language')}</span>
+            <select value={language} onChange={(e) => setLanguage(e.target.value)}>
+              <option value="">{t('browse.any')}</option>
+              {Object.entries(COURSE_LANGUAGES).map(([id, labels]) => (
+                <option key={id} value={id}>{pick(labels)}</option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label className="field">
+          <span>{t('browse.sort')}</span>
+          <select value={sort} onChange={(e) => setSort(e.target.value)}>
+            <option value="rating">{t('browse.sortRating')}</option>
+            <option value="reviews">{t('browse.sortReviews')}</option>
+            <option value="easiest">{t('browse.sortEasiest')}</option>
+            <option value="name">{t('browse.sortName')}</option>
+          </select>
+        </label>
+      </div>
+
+      {errorKey && <Alert type="error">{t(errorKey)}</Alert>}
+      {!catalog && !errorKey && <Loading />}
+
+      {catalog && (
+        <>
+          <div className="row between">
+            <p className="muted small">{t('browse.resultCount', { n: results.length })}</p>
+            <button type="button" className="link-button small" onClick={resetFilters}>{t('browse.reset')}</button>
+          </div>
+          {results.length === 0 ? (
+            <EmptyState title={t('browse.noResults')}>
+              <p className="muted">{t('browse.noResultsHint')}</p>
+            </EmptyState>
+          ) : (
+            <div className="grid two">
+              {tab === 'professors'
+                ? results.map((p) => <ProfessorCard key={p.id} professor={p} courseCount={courseCountFor(p.id)} />)
+                : results.map((c) => <CourseCard key={c.id} course={c} />)}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

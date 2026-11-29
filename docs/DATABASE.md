@@ -1,0 +1,257 @@
+# VeNTHU database (Cloud Firestore)
+
+Firestore stores **documents** (like JSON objects) inside **collections** (like folders).
+VeNTHU uses 10 collections (plus one sub-collection). The ones marked 🔒 are private.
+
+```
+professors/{professorId}          public catalog
+courses/{courseId}                public catalog (+ averages per professor)
+reviews/{reviewId}                the reviews (anonymous: no author field!)
+reviewOwners/{uid}_{courseId}  🔒 who wrote which review (enforces 1 review per course)
+reports/{reviewId}_{uid}       🔒 reports from students
+forumThreads/{threadId}           forum questions (public)
+  └─ replies/{replyId}            answers to one question (public)
+forumReports/{threadId}_{target}_{uid} 🔒 reports on forum posts
+meta/catalog                      public summary of all professors + courses (saves reads)
+admins/{uid}                   🔒 moderators (added by hand in the Firebase console)
+banned/{uid}                   🔒 accounts that may no longer post
+```
+
+How they connect:
+
+```
+ professors ──< courses.professorIds        (a course lists the professors who teach it)
+ professors ──< reviews.professorId
+ courses    ──< reviews.courseId
+ reviews    ──  reviewOwners.reviewId       (private link to the author's uid)
+ reviews    ──< reports.reviewId
+ courses    ──< forumThreads.courseIds      (a question can link up to 3 courses)
+ forumThreads ──< forumThreads/{id}/replies
+ forumThreads ──< forumReports.threadId
+```
+
+---
+
+## Collections and fields
+
+### `professors/{professorId}`
+Document ID: a readable slug, e.g. `elena-hsu` (lowercase letters, numbers, dashes).
+
+| Field | Type | Example | Notes |
+|---|---|---|---|
+| `name` | string | `"Elena Hsu"` | |
+| `nameZh` | string | `""` | optional Chinese name |
+| `title` | string | `"Associate Professor"` | |
+| `departmentId` | string | `"math"` | one of the IDs in `src/data/constants.js → DEPARTMENTS` |
+| `stats` | map | see below | written by moderators' browsers when a review is approved/removed |
+| `isDemo` | boolean | `true` | only on demo data |
+
+### `courses/{courseId}`
+Document ID: slug, e.g. `cs1350`.
+
+| Field | Type | Example |
+|---|---|---|
+| `code` | string | `"CS 1350"` |
+| `name` / `nameZh` | string | `"Introduction to Programming"` / `"計算機程式設計一"` |
+| `departmentId` | string | `"cs"` |
+| `credits` | number | `3` |
+| `language` | string | `"en"`, `"zh"` or `"mixed"` |
+| `level` | number | `1000` (first year), `2000`… |
+| `description` | string | |
+| `prerequisites` | array of strings | `["CS 1350 Introduction to Programming"]` |
+| `professorIds` | array of strings | `["marcus-lee"]` |
+| `skills` | array of strings | `["programming", "math"]`, IDs from `SKILLS` |
+| `stats` | map | averages over all approved reviews of the course |
+| `statsByProfessor` | map | `{ "marcus-lee": { count, overall, difficulty, hours, wouldTakeAgainPct } }` |
+| `isDemo` | boolean | |
+
+### The `stats` map (on professors and courses)
+
+```json
+{
+  "count": 5,
+  "overall": 4.0,
+  "difficulty": 3.8,
+  "clarity": 4.2,
+  "fairness": 4.4,
+  "hours": 7.2,
+  "wouldTakeAgainPct": 80,
+  "topTags": [{ "id": "clear_lectures", "count": 2 }, { "id": "heavy_homework", "count": 2 }]
+}
+```
+
+Only **approved** reviews count. The averages are recalculated by `src/services/adminService.js` every time a moderator approves or removes a review. That is why we don't need Cloud Functions (which require the paid Blaze plan).
+
+### `reviews/{reviewId}`
+Document ID: random (Firestore creates it).
+
+| Field | Type | Rules (checked in `firestore.rules`) |
+|---|---|---|
+| `courseId` | string | the course must exist |
+| `professorId` | string | must be in that course's `professorIds` |
+| `semester` | string | `"114-1"` = Fall 2025, `"114-2"` = Spring 2026 (ROC academic year) |
+| `overall`, `difficulty`, `clarity`, `fairness` | integer | 1–5 |
+| `hoursPerWeek` | integer | 0–40 |
+| `wouldTakeAgain` | boolean | |
+| `grade` | string | `""` (prefer not to say), `"A+"`…`"E"`, `"W"` (withdrew), `"P"` (pass) |
+| `tags` | array | max 5, IDs from `TAGS` |
+| `comment` | string | 50–2000 characters |
+| `status` | string | `"pending"` → `"approved"` / `"rejected"`, and `"approved"` → `"removed"` |
+| `createdAt` | timestamp | set by the server |
+| `moderatedAt`, `moderatorNote` | timestamp, string | set by moderators |
+| `isDemo` | boolean | demo data only |
+
+There is **no author field**. That is how reviews stay anonymous even to someone reading the raw database.
+
+Example:
+
+```json
+{
+  "courseId": "cs1350",
+  "professorId": "marcus-lee",
+  "semester": "114-1",
+  "overall": 5, "difficulty": 2, "clarity": 5, "fairness": 5,
+  "hoursPerWeek": 6,
+  "wouldTakeAgain": true,
+  "grade": "A+",
+  "tags": ["beginner_friendly", "clear_lectures"],
+  "comment": "Best course for complete beginners. He live-codes in class…",
+  "status": "approved",
+  "createdAt": "2026-01-15T00:00:00Z"
+}
+```
+
+### 🔒 `reviewOwners/{uid}_{courseId}`
+
+| Field | Type |
+|---|---|
+| `uid` | string (the author's Firebase Auth UID) |
+| `courseId` | string |
+| `reviewId` | string |
+| `createdAt` | timestamp |
+
+**How "one review per student per course" works:** the review and this document are saved together in one batch. The document ID is `uid_courseId`, and the rules allow **creating** it but never **updating** it. A second review of the same course would need to overwrite this document, so the server refuses it. The rules also check that the review points to this owner document and the owner document points to the review.
+
+Only the author (their own document) and admins can read it. Admins use it only to ban someone who abuses the site.
+
+### 🔒 `reports/{reviewId}_{uid}`
+
+| Field | Type |
+|---|---|
+| `reviewId` | string |
+| `reason` | `"personal_attack"`, `"off_topic"`, `"false_info"`, `"private_info"`, `"spam"`, `"other"` |
+| `details` | string, max 500 |
+| `reporterId` | string (uid) |
+| `status` | `"open"` → `"resolved"` |
+| `action` | `"kept"` or `"removed"` (set when resolved) |
+| `createdAt`, `resolvedAt` | timestamp |
+
+The ID includes the reporter's uid, so each student can report a review only once.
+
+### `forumThreads/{threadId}`
+Document ID: random. Anyone can read questions whose `status` is `"visible"`.
+
+| Field | Type | Rules (checked in `firestore.rules`) |
+|---|---|---|
+| `title` | string | 10–150 characters |
+| `body` | string | 20–3000 characters |
+| `departmentId` | string | `""` or a department ID |
+| `courseIds` | array of strings | up to 3 course IDs |
+| `authorId` | string | the asker's Firebase UID (not their email) |
+| `authorName` | string | nickname chosen by the asker, 2–30 characters |
+| `status` | string | `"visible"`, `"hidden"` (by a moderator) or `"deleted"` (by the author) |
+| `createdAt` | timestamp | set by the server |
+| `lastReplyAt` | timestamp | updated with every answer (the forum is sorted by it) |
+| `replyCount` | number | goes up by exactly 1 per answer |
+| `lastReplyId` | string | ID of the newest answer (lets the rules check the counter) |
+| `acceptedReplyId` | string | the answer the asker marked as best, or `""` |
+| `isDemo` | boolean | demo data only |
+
+### `forumThreads/{threadId}/replies/{replyId}`
+
+| Field | Type | Rules |
+|---|---|---|
+| `body` | string | 2–2000 characters |
+| `authorId`, `authorName` | string | same as above |
+| `status` | string | `"visible"`, `"hidden"` or `"deleted"` |
+| `createdAt` | timestamp | |
+
+**How the answer counter stays correct:** an answer and the `+1` on its question are saved in one batch. The rules for the
+answer check that the question's `lastReplyId` points to it, and the rules for the question check that this answer is new
+and that `replyCount` grows by exactly 1.
+
+**Who can change what:** the asker can mark/unmark the best answer and delete their question; any author can delete
+their own post (status → `"deleted"`); moderators can hide or unhide anything. Nobody can edit someone else's text.
+
+### 🔒 `forumReports/{threadId}_{target}_{uid}`
+`target` is `"thread"` for the question itself, or the reply ID. Same fields as review reports, with `threadId` and
+`target` instead of `reviewId`. One report per post per account.
+
+### `meta/catalog`
+One document that holds a short copy of **every professor and course** (without long fields like
+`description`), plus `updatedAt`:
+
+```json
+{
+  "professors": [{ "id": "elena-hsu", "name": "Elena Hsu", "title": "…", "departmentId": "math", "stats": { … } }],
+  "courses":    [{ "id": "cs1350", "code": "CS 1350", "name": "…", "professorIds": ["marcus-lee"], "stats": { … }, "statsByProfessor": { … } }],
+  "updatedAt": "timestamp"
+}
+```
+
+Why: the Browse page needs every professor and course. Reading them one by one costs one read **each**. Reading this
+summary costs **one read in total**. A moderator's browser rewrites it automatically after approving/removing a review,
+loading demo data, importing the catalog or recalculating averages (`publishCatalogSummary()` in `adminService.js`).
+If it doesn't exist yet, the site falls back to reading the collections directly. A document can hold 1 MiB, which is
+enough for roughly 2,000 professors + courses. Beyond that, split it (e.g. one summary per department).
+
+### 🔒 `admins/{uid}` and `banned/{uid}`
+`admins` documents can contain anything (e.g. `{ "email": "…" }`). Only their **ID** matters. You add them by hand in the Firebase console, and nobody can add themselves from the website.
+`banned` documents: `{ reason, reviewId, createdAt }`, created from Admin → Reports → "Remove and ban author".
+
+---
+
+## Who can do what (summary of `firestore.rules`)
+
+| Collection | Anyone | Verified account | Admin |
+|---|---|---|---|
+| professors, courses, meta | read | read | read, write |
+| reviews | – | read **approved**; create **one pending** review per course (if not banned) | read all, approve/reject/remove, delete |
+| reviewOwners | – | read **own**; create together with a review | read, delete |
+| reports | – | create (once per review) | read, resolve, delete |
+| forumThreads, replies | read **visible** | create; mark best answer (asker); delete own | read all, hide/unhide, delete |
+| forumReports | – | create (once per post) | read, resolve, delete |
+| admins | – | check if **self** is admin | (console only) |
+| banned | – | – | read, write |
+
+"Verified account" means: signed in with an email address (any provider) and `email_verified == true`, i.e. the person clicked the link in the verification email. Banned accounts can still sign in and read, but cannot post.
+
+The browser also checks most of these things, to give friendly error messages. Anyone can bypass the browser checks with developer tools, so **the rules are the real protection**. When you change a limit, change it in both places (`src/config.js` and `firestore.rules`).
+
+---
+
+## Review life cycle
+
+```
+ student submits ──► pending ──(admin approves)──► approved ──(report → admin removes)──► removed
+                        │                             ▲
+                        └──(admin rejects)──► rejected │ averages recalculated on every
+                                                       │ change in or out of "approved"
+```
+
+## Indexes
+
+`firestore.indexes.json` contains three composite indexes:
+
+- `reviews: status ↑, createdAt ↓` for "Latest reviews" on the home page
+- `forumThreads: status ↑, lastReplyAt ↓` for the forum list
+- `forumThreads: courseIds (array-contains), status ↑` for "Questions about this course"
+
+All other queries use only `==` filters, which need no extra index. `firebase deploy --only firestore` uploads them.
+
+## Cost on the free Spark plan
+
+The Spark plan includes 50,000 document reads and 20,000 writes per day. Thanks to `meta/catalog`, a typical visit
+costs only a handful of reads: 1 for the catalog, 1 for the professor or course, plus 1 per review or forum post shown.
+The forum page loads the 100 most recently active questions (`FORUM_PAGE_SIZE` in `src/config.js`). That is enough
+for thousands of page views a day. Check the current quotas in the Firebase console under **Usage and billing**.

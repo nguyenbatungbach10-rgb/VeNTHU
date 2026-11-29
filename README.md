@@ -1,1 +1,262 @@
 # VeNTHU
+
+**Know the course before you enroll.** VeNTHU is a place where NTHU students read and write honest reviews of professors and courses, and ask each other for course recommendations in a forum, so first-year students can choose classes that fit them instead of withdrawing halfway through the semester.
+
+> VeNTHU is a student project, not an official National Tsing Hua University website. Reviews are personal, subjective opinions, and the site says so on every page that shows them.
+
+---
+
+## Features
+
+| # | Feature | Where |
+|---|---------|-------|
+| 1 | Search and browse professors and courses by name, course code or department. Filter by department, difficulty, rating and teaching language. | `/browse` |
+| 2 | Professor page: department, courses taught, average overall / difficulty / clarity / grading fairness, "% would take again", common tags, all reviews | `/professors/:id` |
+| 3 | Course page: description, prerequisites, who teaches it (side-by-side comparison), difficulty, hours per week, reviews | `/courses/:id` |
+| 4 | Write a review: course, professor, semester, 4 ratings, hours/week, optional grade, up to 5 tags, comment with tips | `/write` |
+| 5 | Accounts: sign up with **any email address**, which must be verified (link sent by email). Reviews are anonymous, one review per account per course | `/login` |
+| 6 | Moderation: every review waits for approval, a Report button on every review and forum post, an admin page, posting rules, banning repeat offenders | `/admin`, `/rules` |
+| 7 | **Course advice forum**: anyone can read; signed-in users ask for recommendations, link up to 3 courses, answer with a nickname; the asker marks the best answer. Questions also appear on each course page | `/forum` |
+| + | English / Vietnamese toggle, mobile-first design, dark mode, demo data (5 professors, 8 courses, 20 reviews, 4 forum questions) | everywhere |
+
+### Lessons from Người Đi Trước
+
+Người Đi Trước (a similar site for Vietnamese universities) shut down in November 2026, a little over a month after launch. Its admin could not keep up with toxic comments. VeNTHU is built to avoid that:
+
+- Only accounts with a **verified email** can post or read review text. Averages and the forum stay public.
+- Every review is **pending** until a moderator approves it. Nothing toxic goes live automatically.
+- Forum posts appear right away (a conversation needs speed), so the forum relies on reports: every post has a Report button, and moderators can hide any post with one click.
+- Reviews and forum posts block emails, phone numbers and student IDs, and warn when they contain insults.
+- Users report posts, moderators remove them, and repeat offenders can be banned.
+- Ratings are about the teaching (clarity, fairness, workload), not the person.
+
+> **Trade-off of "any email":** sign-up is easier, but someone could make several accounts with different emails to post several reviews of the same course, and people outside NTHU can join. Pre-moderation of reviews is what keeps this under control. If abuse becomes a problem, you can go back to school emails only: add a domain check to `isVerifiedUser()` in `firestore.rules` and to `signUp()` in `src/services/authService.js`.
+
+---
+
+## Tech stack (all free)
+
+- **React 19 + Vite 8**: the website. Plain JavaScript, no TypeScript.
+- **React Router 7**: page addresses like `/courses/cs1350`.
+- **Firebase Authentication**: email + password accounts, email verification.
+- **Cloud Firestore**: the database. `firestore.rules` protects it.
+- **Firebase Hosting** or **Vercel**: free hosting.
+- No Cloud Functions, so the free **Spark** plan is enough and there is no credit card.
+
+---
+
+## Folder structure
+
+```
+venthu/
+├── README.md                  ← you are here
+├── docs/
+│   ├── DATABASE.md            ← every collection and field, who can read/write what
+│   └── TEAM_PLAN.md           ← how Thinh, Quang and Tung Bach split the work
+├── package.json               ← libraries and the npm scripts (dev, build, preview)
+├── vite.config.js             ← build tool settings
+├── index.html                 ← the single HTML page React draws into
+├── .env.example               ← template for your Firebase keys (copy to .env.local)
+├── firebase.json              ← Firebase Hosting + Firestore settings
+├── .firebaserc                ← which Firebase project to deploy to
+├── firestore.rules            ← SERVER-SIDE SECURITY: who can read/write what
+├── firestore.indexes.json     ← indexes for "latest reviews" and the forum lists
+├── vercel.json                ← only needed if you host on Vercel
+├── public/
+│   └── favicon.svg
+└── src/
+    ├── main.jsx               ← starts the app
+    ├── App.jsx                ← list of pages and their addresses
+    ├── firebase.js            ← connects to Firebase using .env.local
+    ├── config.js              ← site settings (email rule, limits, contact email)
+    ├── styles.css             ← all styles, mobile first
+    ├── context/
+    │   └── AuthContext.jsx    ← who is signed in, are they admin/verified
+    ├── i18n/
+    │   ├── LanguageContext.jsx← EN/VI toggle: t('key') and pick({en, vi})
+    │   └── translations.js    ← every piece of text in English and Vietnamese
+    ├── data/
+    │   ├── constants.js       ← departments, tags, grades, skills, semesters
+    │   └── sampleData.js      ← demo professors, courses, reviews, forum questions
+    ├── services/              ← all talking to Firebase happens here
+    │   ├── authService.js     ← sign up / in / out, verification, reset password
+    │   ├── catalogService.js  ← read professors, courses, approved reviews; search
+    │   ├── stats.js           ← turn reviews into averages
+    │   ├── reviewService.js   ← validate, submit and report reviews
+    │   ├── adminService.js    ← approve/reject, reports, bans, demo data, import
+    │   └── forumService.js    ← questions, answers, best answer, forum reports
+    ├── components/            ← reusable pieces of UI
+    │   ├── Layout.jsx         ← navbar, language toggle, footer
+    │   ├── RequireAuth.jsx    ← protects pages (verified students / admins only)
+    │   ├── Feedback.jsx       ← Loading, EmptyState, Alert
+    │   ├── Disclaimer.jsx     ← "reviews are opinions" notice
+    │   ├── SignInPrompt.jsx   ← lock card shown instead of reviews
+    │   ├── Stars.jsx          ← stars + coloured score badge
+    │   ├── RatingSummary.jsx  ← big number + difficulty/clarity/fairness bars
+    │   ├── TagList.jsx
+    │   ├── ItemCards.jsx      ← ProfessorCard, CourseCard
+    │   ├── ReviewCard.jsx
+    │   ├── ReportButton.jsx   ← used on reviews and forum posts
+    │   ├── ThreadCard.jsx     ← one forum question in a list
+    │   └── RatingInput.jsx    ← the 1–5 buttons in the review form
+    └── pages/
+        ├── HomePage.jsx  BrowsePage.jsx  ProfessorPage.jsx  CoursePage.jsx
+        ├── WriteReviewPage.jsx  AdminPage.jsx
+        ├── ForumPage.jsx  NewThreadPage.jsx  ThreadPage.jsx
+        ├── LoginPage.jsx  VerifyEmailPage.jsx  RulesPage.jsx
+        └── NotFoundPage.jsx  SetupNeededPage.jsx
+```
+
+The database structure is in **[docs/DATABASE.md](docs/DATABASE.md)**. The team split is in **[docs/TEAM_PLAN.md](docs/TEAM_PLAN.md)**.
+
+---
+
+## Step-by-step: run it on your computer
+
+### 1. Install the tools (once per computer)
+
+1. **Node.js 22 or 24 (LTS)** from <https://nodejs.org>. Vite needs Node 20.19 or newer. Check in a terminal:
+   ```bash
+   node -v     # should print v22.x or v24.x
+   ```
+2. **Git** (<https://git-scm.com>) and **VS Code** (<https://code.visualstudio.com>).
+3. **Firebase CLI** (used to deploy rules and the website):
+   ```bash
+   npm install -g firebase-tools
+   ```
+
+### 2. Create the Firebase project (one person does this once, about 15 minutes)
+
+1. Go to <https://console.firebase.google.com> → **Create a project** → name it `venthu` (Google Analytics: off is fine).
+2. **Build → Authentication → Get started → Sign-in method → Email/Password → Enable → Save.** Leave "Email link" off.
+3. **Build → Firestore Database → Create database.** Pick location **asia-east1 (Taiwan)**, then **Start in production mode**. Our own rules replace the defaults in step 4.
+4. **⚙ Project settings → General → Your apps → Web (`</>`)**, give it a nickname, and click **Register app**. Firebase shows a `firebaseConfig` object. Keep that page open.
+5. Add your teammates: **⚙ Project settings → Users and permissions → Add member → role Editor**.
+
+### 3. Get the code and connect it
+
+```bash
+# unzip the project (or git clone your team repository), then:
+cd venthu
+npm install
+```
+
+Create your secrets file by copying the template:
+
+```bash
+cp .env.example .env.local        # macOS / Linux
+copy .env.example .env.local      # Windows (Command Prompt)
+```
+
+Open `.env.local` and paste the values from `firebaseConfig`:
+
+```
+VITE_FIREBASE_API_KEY=AIza...
+VITE_FIREBASE_AUTH_DOMAIN=venthu-xxxx.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=venthu-xxxx
+VITE_FIREBASE_STORAGE_BUCKET=venthu-xxxx.firebasestorage.app
+VITE_FIREBASE_MESSAGING_SENDER_ID=1234567890
+VITE_FIREBASE_APP_ID=1:1234567890:web:abc123
+```
+
+These values are not secret: they end up in the browser anyway. The security comes from `firestore.rules`. `.env.local` is still kept out of Git (see `.gitignore`), so each teammate creates their own copy.
+
+### 4. Upload the security rules (must do before testing)
+
+```bash
+firebase login              # opens the browser, sign in with the Google account that owns the project
+firebase use --add          # choose your project, type "default" as the alias
+firebase deploy --only firestore
+```
+
+⚠️ Do **not** run `firebase init`. The config files already exist and `init` may overwrite `firestore.rules`.
+
+### 5. Start the website
+
+```bash
+npm run dev
+```
+
+Open <http://localhost:5173>. You will see an empty site. That is expected.
+
+### 6. Make yourself admin and load the demo data
+
+1. On the site click **Sign in → Create account** with any email address you can open.
+2. Open your inbox, click the verification link (check Spam), then press **"I’ve clicked the link"** on the site.
+3. Firebase console → **Authentication → Users** → copy your **User UID**.
+4. Firebase console → **Firestore Database → + Start collection** → Collection ID `admins` → Document ID = **your UID** → add a field `email` (string) with your email → **Save**.
+5. Reload the site. An **Admin** link appears. Go to **Admin → Data → Load demo data**.
+
+You now have 5 fictional professors, 8 courses, 20 approved reviews and 4 forum questions to demo with.
+
+---
+
+## Deploy (put it on the internet)
+
+### Option A: Firebase Hosting (recommended: same tool as the database)
+
+```bash
+npm run build                      # creates the dist/ folder
+firebase deploy --only hosting
+```
+
+Your site is live at `https://<your-project-id>.web.app`. Run both commands again after every change.
+
+### Option B: Vercel
+
+1. Push the project to GitHub (`.env.local` stays on your computer, which is correct).
+2. On <https://vercel.com> → **Add New → Project** → import the repository. Vercel detects Vite automatically (build `npm run build`, output `dist`).
+3. Before clicking Deploy, open **Environment Variables** and add the six `VITE_FIREBASE_…` values from your `.env.local`.
+4. Click **Deploy**. `vercel.json` makes page refreshes on addresses like `/courses/cs1350` work.
+5. You still upload security rules with `firebase deploy --only firestore` (Vercel only hosts the website).
+
+---
+
+## 2-minute demo script
+
+1. Home → search `cs1350` → open **Marcus Lee**: averages, tags and reviews.
+2. Open **General Physics I** → the "Who teaches it" table compares two professors on the same course.
+3. Switch to **VI**: the whole interface changes language.
+4. **Write a review** for Calculus I. Type a phone number to show it gets blocked, then write a normal review → "waiting for a moderator".
+5. **Admin → Reviews** → approve it → the professor's averages update.
+6. **Report** a review → **Admin → Reports** → remove it.
+7. **Forum** → open "Calculus I now or wait a semester?" (best answer pinned on top) → **Ask a question** linked to a course → answer it from a second account → mark the best answer.
+8. Sign out → reviews are locked, but averages and the forum stay visible.
+
+---
+
+## Before a real launch (checklist)
+
+- [ ] **Admin → Data → Remove demo data.** Demo professors are fictional. Never publish invented reviews under a real person’s name.
+- [ ] Import the real professor/course list (**Admin → Data → Import**, JSON format shown on the page).
+- [ ] Change `CONTACT_EMAIL` in `src/config.js`.
+- [ ] Recruit **at least 3 moderators** and agree on how fast you review the queue. Moderation capacity is what killed Người Đi Trước.
+- [ ] Talk to the Division of Student Affairs / Office of Global Affairs / student association before launching publicly. Reviews of named people raise reputation and personal-data questions. Ask the university how they view it. (This README is not legal advice.)
+- [ ] Decide whether review text should be public or only for signed-in accounts (default: signed-in). See `REVIEWS_REQUIRE_LOGIN` in `src/config.js` and the comment in `firestore.rules`.
+- [ ] Decide who watches the forum reports every day. Forum posts go live immediately.
+
+---
+
+## Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| Page says **"VeNTHU needs Firebase settings"** | `.env.local` is missing or misspelled. It must sit next to `package.json`. Stop `npm run dev` (Ctrl+C) and start it again. |
+| **"Missing or insufficient permissions"** in the browser console | Rules not deployed (`firebase deploy --only firestore`), email not verified yet, or you are not in `admins`. |
+| Verification email never arrives | Look in Spam/Junk, then press "Send the email again". It can take a few minutes. Some school mail servers delay or block automatic emails, so try a personal address (Gmail, Outlook…). |
+| "Latest reviews" or the forum is empty and the console mentions **an index** | Run `firebase deploy --only firestore` and wait 2–5 minutes while Firebase builds the indexes. |
+| After a review is approved, the numbers look wrong | **Admin → Data → Recalculate all averages.** |
+| `npm install` fails | Check `node -v` (needs 20.19+). Delete `node_modules` and `package-lock.json`, then run `npm install` again. |
+| 404 when refreshing a page on the live site | Firebase: keep the `rewrites` in `firebase.json`. Vercel: keep `vercel.json`. |
+
+---
+
+## Useful commands
+
+```bash
+npm run dev            # local development server with hot reload
+npm run build          # production build into dist/
+npm run preview        # preview the production build locally
+firebase deploy --only firestore   # upload rules + indexes
+firebase deploy --only hosting     # upload the website (after npm run build)
+```
