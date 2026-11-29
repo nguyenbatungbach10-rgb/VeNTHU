@@ -1,6 +1,6 @@
 // After sign-up: "check your NTHU inbox and click the link".
 // Owner: Thinh
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -15,6 +15,23 @@ export default function VerifyEmailPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null); // { type, text }
   const [resent, setResent] = useState(false);
+
+  // Check again automatically when the student comes back to this tab from their inbox,
+  // and once when the page opens (the "Continue" button in the email opens it in a new tab).
+  const waiting = Boolean(user && !user.emailVerified);
+  useEffect(() => {
+    if (!waiting) return undefined;
+    const check = () => {
+      if (document.visibilityState === 'visible') refreshUser().catch(() => {});
+    };
+    check();
+    window.addEventListener('focus', check);
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      window.removeEventListener('focus', check);
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, [waiting, refreshUser]);
 
   if (loading) return <Loading />;
   if (!user) return <Navigate to="/login" replace />;
