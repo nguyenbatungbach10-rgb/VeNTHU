@@ -70,7 +70,10 @@ function ModerationActions({ review, onDone }) {
     setBusy(true);
     setFailed(false);
     try {
-      await setReviewStatus(review, nextStatus, nextStatus === 'approved' ? '' : reason);
+      let note = reason;
+      if (nextStatus === 'approved') note = '';
+      else if (nextStatus === 'removed' && review.removalRequested) note = 'author_request';
+      await setReviewStatus(review, nextStatus, note);
       onDone(review.id);
     } catch {
       setFailed(true);
@@ -136,7 +139,7 @@ function ReviewsTab() {
         <label className="field inline">
           <span>{t('admin.show')}</span>
           <select value={status} onChange={(e) => setStatus(e.target.value)}>
-            {['pending', 'approved', 'rejected', 'removed'].map((s) => (
+            {['pending', 'removalRequested', 'approved', 'rejected', 'removed'].map((s) => (
               <option key={s} value={s}>{t(`admin.status.${s}`)}</option>
             ))}
           </select>
@@ -144,6 +147,7 @@ function ReviewsTab() {
         <button type="button" className="btn btn-ghost btn-sm" onClick={load}>{t('admin.refresh')}</button>
       </div>
       {status === 'pending' && <Alert type="info">{t('admin.pendingHelp')}</Alert>}
+      {status === 'removalRequested' && <Alert type="info">{t('admin.removalHelp')}</Alert>}
       {failed && <Alert type="error">{t('common.loadError')}</Alert>}
       {!reviews && !failed && <Loading />}
       {reviews && reviews.length === 0 && <EmptyState title={t('admin.queueEmpty')} />}

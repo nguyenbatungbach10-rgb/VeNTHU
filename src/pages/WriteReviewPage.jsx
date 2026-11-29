@@ -1,7 +1,7 @@
 // The review form. Only verified NTHU accounts get here (see RequireAuth in App.jsx).
 // Owner: Tung Bach
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { GRADES, TAGS, recentSemesters, semesterLabel } from '../data/constants';
 import { MAX_COMMENT_LENGTH, MAX_HOURS_PER_WEEK, MAX_TAGS, MIN_COMMENT_LENGTH } from '../config';
 import { useAuth } from '../context/AuthContext';
@@ -29,7 +29,13 @@ const EMPTY_FORM = {
   agreed: false,
 };
 
+// A fresh, empty form every time the page is opened (e.g. from the menu right after sending a review).
 export default function WriteReviewPage() {
+  const { key } = useLocation();
+  return <WriteReviewForm key={key} />;
+}
+
+function WriteReviewForm() {
   const { t, pick, lang } = useLanguage();
   const { user } = useAuth();
   const [params] = useSearchParams();
@@ -158,7 +164,7 @@ export default function WriteReviewPage() {
         <p className="muted">{t('write.thanksText')}</p>
         <div className="row wrap center">
           {course && <Link to={`/courses/${course.id}`} className="btn btn-primary">{t('write.backToCourse', { code: course.code })}</Link>}
-          <Link to="/browse" className="btn btn-ghost">{t('nav.browse')}</Link>
+          <Link to="/account" className="btn btn-ghost">{t('account.myReviews')}</Link>
         </div>
       </EmptyState>
     );
@@ -213,7 +219,11 @@ export default function WriteReviewPage() {
               ))}
             </select>
           </label>
-          {alreadyReviewed && <Alert type="warning">{t('write.already')}</Alert>}
+          {alreadyReviewed && (
+            <Alert type="warning">
+              {t('write.already')} <Link to="/account">{t('write.alreadyLink')}</Link>
+            </Alert>
+          )}
         </section>
 
         <section className="card stack">

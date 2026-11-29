@@ -87,9 +87,9 @@ export default function Layout() {
 
               {user ? (
                 <>
-                  <span className="nav-email" title={user.email}>
+                  <Link to="/account" className="nav-email" title={t('nav.account')}>
                     {user.email.split('@')[0]}
-                  </span>
+                  </Link>
                   <button type="button" className="btn btn-ghost btn-sm" onClick={handleSignOut}>
                     {t('nav.signOut')}
                   </button>

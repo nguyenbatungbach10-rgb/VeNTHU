@@ -26,9 +26,13 @@ function withId(snap) {
 
 // ---------- reviews ----------
 
-// status: 'pending' | 'approved' | 'rejected' | 'removed'. Oldest first, so the queue is fair.
+// status: 'pending' | 'approved' | 'rejected' | 'removed', or 'removalRequested' for approved reviews
+// whose author asked to take them down. Oldest first, so the queue is fair.
 export async function getReviewsByStatus(status) {
-  const snap = await getDocs(query(collection(db, 'reviews'), where('status', '==', status)));
+  const q = status === 'removalRequested'
+    ? query(collection(db, 'reviews'), where('status', '==', 'approved'), where('removalRequested', '==', true))
+    : query(collection(db, 'reviews'), where('status', '==', status));
+  const snap = await getDocs(q);
   return snap.docs.map(withId).sort((a, b) => toMillis(a.createdAt) - toMillis(b.createdAt));
 }
 

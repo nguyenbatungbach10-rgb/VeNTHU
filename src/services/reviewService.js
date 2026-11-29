@@ -1,6 +1,18 @@
 // Writing and reporting reviews.
 // Owner: Tung Bach
-import { collection, doc, getDoc, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore';
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
+  writeBatch,
+} from 'firebase/firestore';
 import { db } from '../firebase';
 import { MAX_COMMENT_LENGTH, MAX_HOURS_PER_WEEK, MAX_TAGS, MIN_COMMENT_LENGTH } from '../config';
 import { GRADES, REPORT_REASONS, TAGS } from '../data/constants';
@@ -117,4 +129,45 @@ export async function reportReview(uid, reviewId, reason, details) {
     if (error?.code === 'permission-denied') return 'already';
     throw error;
   }
+}
+
+// ---------- the student's own reviews ("My account" page) ----------
+
+// Returns [{ owner, review }] newest first. `review` is null if it could not be loaded.
+// Only the author can read their reviewOwners records and their non-approved reviews (firestore.rules).
+export async function getMyReviews(uid) {
+  const snap = await getDocs(query(collection(db, 'reviewOwners'), where('uid', '==', uid)));
+  const owners = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const items = await Promise.all(
+    owners.map(async (owner) => {
+      try {
+        const reviewSnap = await getDoc(doc(db, 'reviews', owner.reviewId));
+        return { owner, review: reviewSnap.exists() ? { id: reviewSnap.id, ...reviewSnap.data() } : null };
+      } catch {
+        return { owner, review: null };
+      }
+    }),
+  );
+  const time = (item) => item.owner.createdAt?.toMillis?.() || 0;
+  return items.sort((a, b) => time(b) - time(a));
+}
+
+// Deletes a pending, rejected or removed review and its owner record together,
+// so the student can write a new review of the same course.
+export async function deleteMyReview(uid, review) {
+  const batch = writeBatch(db);
+  batch.delete(doc(db, 'reviews', review.id));
+  batch.delete(doc(db, 'reviewOwners', `${uid}_${review.courseId}`));
+  await batch.commit();
+}
+
+// An owner record whose review no longer exists (e.g. deleted by a moderator).
+export function deleteMyOwnerRecord(ownerId) {
+  return deleteDoc(doc(db, 'reviewOwners', ownerId));
+}
+
+// Approved reviews count in the averages, so only a moderator can remove them.
+// The author asks, and the review shows up in the moderators' "Removal requests" list.
+export function requestReviewRemoval(reviewId) {
+  return updateDoc(doc(db, 'reviews', reviewId), { removalRequested: true });
 }

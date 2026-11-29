@@ -70,6 +70,9 @@ const snapshot = (path) => ({
   data: () => ({ ...store.get(path) }),
 });
 export const getDoc = async (ref) => snapshot(ref.path);
+export const deleteDoc = async (ref) => {
+  store.delete(ref.path);
+};
 
 const sortable = (value) => (value instanceof Timestamp ? value.date.getTime() : value);
 export const where = (field, op, value) => (docs) =>

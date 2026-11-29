@@ -17,6 +17,7 @@ import RulesPage from './pages/RulesPage';
 import LoginPage from './pages/LoginPage';
 import VerifyEmailPage from './pages/VerifyEmailPage';
 import AdminPage from './pages/AdminPage';
+import AccountPage from './pages/AccountPage';
 import NotFoundPage from './pages/NotFoundPage';
 import SetupNeededPage from './pages/SetupNeededPage';
 
@@ -49,6 +50,14 @@ export default function App() {
             }
           />
           <Route path="forum/:threadId" element={<ThreadPage />} />
+          <Route
+            path="account"
+            element={
+              <RequireAuth>
+                <AccountPage />
+              </RequireAuth>
+            }
+          />
           <Route path="rules" element={<RulesPage />} />
           <Route path="login" element={<LoginPage />} />
           <Route path="verify" element={<VerifyEmailPage />} />
