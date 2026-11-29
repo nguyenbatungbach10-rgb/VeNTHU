@@ -5,6 +5,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import { authErrorKey, resetPassword, signIn, signUp } from '../services/authService';
+import { Cloud, Kite, SkyEdge } from '../components/wind/WindArt';
 import { Alert } from '../components/Feedback';
 
 // Only allow redirects inside our own site (protects against "open redirect" tricks).
@@ -70,6 +71,12 @@ export default function LoginPage() {
 
   return (
     <div className="auth-page">
+      <div className="auth-poster" aria-hidden="true">
+        <p>{t('home.title')}</p>
+        <Cloud />
+        <Kite tail />
+        <SkyEdge shape="hill" />
+      </div>
       <div className="card auth-card">
         <h1>{mode === 'signup' ? t('login.signupTitle') : mode === 'reset' ? t('login.resetTitle') : t('login.title')}</h1>
         <p className="muted">{t('login.subtitle')}</p>

@@ -60,7 +60,7 @@ export default function ProfessorPage() {
   if (page.failed) return <Alert type="error">{t('common.loadError')}</Alert>;
   if (!page.professor) {
     return (
-      <EmptyState icon="🧭" title={t('professor.notFound')}>
+      <EmptyState title={t('professor.notFound')}>
         <Link to="/browse" className="btn btn-primary">{t('nav.browse')}</Link>
       </EmptyState>
     );
@@ -78,8 +78,8 @@ export default function ProfessorPage() {
         <span>{professor.name}</span>
       </nav>
 
-      <header className="card profile-head">
-        <div className="avatar avatar-lg" aria-hidden="true">{initials(professor.name)}</div>
+      <header className="profile-head">
+        <div className="avatar avatar-lg" aria-hidden="true"><span>{initials(professor.name)}</span></div>
         <div className="profile-title">
           <h1>
             {professor.name} {professor.nameZh && <span className="muted">{professor.nameZh}</span>}
@@ -90,7 +90,7 @@ export default function ProfessorPage() {
           </p>
           {professor.isDemo && <span className="badge badge-demo">{t('common.demoProfile')}</span>}
         </div>
-        <Link to={`/write?professor=${professor.id}`} className="btn btn-primary">✍️ {t('professor.write')}</Link>
+        <Link to={`/write?professor=${professor.id}`} className="btn btn-primary">{t('professor.write')}</Link>
       </header>
 
       <div className="grid sidebar">
@@ -153,7 +153,7 @@ export default function ProfessorPage() {
         {!isVerifiedUser && <SignInPrompt />}
         {isVerifiedUser && reviews === null && <Loading />}
         {isVerifiedUser && reviews && reviews.length === 0 && (
-          <EmptyState icon="📝" title={t('professor.noReviewsYet')}>
+          <EmptyState title={t('professor.noReviewsYet')}>
             <Link to={`/write?professor=${professor.id}`} className="btn btn-primary">{t('professor.beFirst')}</Link>
           </EmptyState>
         )}

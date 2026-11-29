@@ -2,6 +2,7 @@
 // Owner: Tung Bach
 import { Link } from 'react-router-dom';
 import { findDepartment } from '../data/constants';
+import Icon from './Icon';
 import { useLanguage } from '../i18n/LanguageContext';
 import { timeAgo } from '../services/forumService';
 
@@ -16,7 +17,7 @@ export default function ThreadCard({ thread, courseMap = {} }) {
         <h3>{thread.title}</h3>
         <p className="muted small thread-excerpt">{excerpt}</p>
         <div className="thread-tags">
-          {thread.acceptedReplyId && <span className="badge badge-answered">✓ {t('forum.answered')}</span>}
+          {thread.acceptedReplyId && <span className="badge badge-answered"><Icon name="check" /> {t('forum.answered')}</span>}
           {!thread.replyCount && <span className="badge badge-open">{t('forum.noRepliesYet')}</span>}
           {dept && <span className="chip chip-info">{pick(dept.name)}</span>}
           {(thread.courseIds || []).map((id) => (

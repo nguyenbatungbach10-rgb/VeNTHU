@@ -5,6 +5,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import { resendVerificationEmail } from '../services/authService';
+import Icon from '../components/Icon';
 import { Alert, Loading } from '../components/Feedback';
 
 export default function VerifyEmailPage() {
@@ -22,7 +23,7 @@ export default function VerifyEmailPage() {
     return (
       <div className="auth-page">
         <div className="card auth-card center">
-          <div className="empty-icon" aria-hidden="true">🎉</div>
+          <Icon name="check" className="lock-icon" />
           <h1>{t('verify.doneTitle')}</h1>
           <p className="muted">{t('verify.doneText')}</p>
           <Link className="btn btn-primary" to="/browse">{t('verify.continue')}</Link>
@@ -62,7 +63,7 @@ export default function VerifyEmailPage() {
   return (
     <div className="auth-page">
       <div className="card auth-card">
-        <div className="empty-icon" aria-hidden="true">✉️</div>
+        <Icon name="mail" className="lock-icon" />
         <h1>{t('verify.title')}</h1>
         <p>{t('verify.text', { email: user.email })}</p>
         <ul className="muted small">

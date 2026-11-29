@@ -17,6 +17,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { getCatalog } from '../services/catalogService';
 import { charCount, findContentProblems } from '../services/reviewService';
 import { createThread, savedNickname, validateThread } from '../services/forumService';
+import Icon from '../components/Icon';
 import { Alert, Loading } from '../components/Feedback';
 
 export default function NewThreadPage() {
@@ -105,7 +106,7 @@ export default function NewThreadPage() {
       <nav className="breadcrumb small" aria-label="breadcrumb">
         <Link to="/forum">{t('nav.forum')}</Link> › <span>{t('forum.ask')}</span>
       </nav>
-      <header>
+      <header className="page-head">
         <h1>{t('forum.askTitle')}</h1>
         <p className="muted">{t('forum.askSubtitle')}</p>
       </header>
@@ -161,7 +162,7 @@ export default function NewThreadPage() {
           <div className="tag-picker">
             {form.courseIds.map((id) => (
               <button key={id} type="button" className="chip chip-course chip-button" onClick={() => removeCourse(id)} aria-label={t('forum.removeCourse', { code: catalog.courseMap[id]?.code || id })}>
-                {catalog.courseMap[id]?.code || id} ✕
+                {catalog.courseMap[id]?.code || id} <Icon name="close" />
               </button>
             ))}
           </div>

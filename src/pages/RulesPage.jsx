@@ -25,11 +25,11 @@ export default function RulesPage() {
         <h2>{t('rules.postingTitle')}</h2>
         <div className="grid two">
           <div className="card">
-            <h3>✅ {t('rules.doTitle')}</h3>
+            <h3>{t('rules.doTitle')}</h3>
             <ul>{DO_RULES.map((key) => <li key={key}>{t(key)}</li>)}</ul>
           </div>
           <div className="card">
-            <h3>🚫 {t('rules.dontTitle')}</h3>
+            <h3>{t('rules.dontTitle')}</h3>
             <ul>{DONT_RULES.map((key) => <li key={key}>{t(key)}</li>)}</ul>
           </div>
         </div>

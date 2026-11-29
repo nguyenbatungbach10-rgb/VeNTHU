@@ -3,6 +3,7 @@
 // Owner: Quang
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { AnimatePresence, motion } from 'motion/react';
 import { COURSE_LANGUAGES, DEPARTMENTS, findDepartment } from '../data/constants';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getCatalog, matchesSearch } from '../services/catalogService';
@@ -127,7 +128,7 @@ export default function BrowsePage() {
 
   return (
     <div className="stack-lg">
-      <header>
+      <header className="page-head">
         <h1>{t('browse.title')}</h1>
         <p className="muted">{t('browse.subtitle')}</p>
       </header>
@@ -140,7 +141,7 @@ export default function BrowsePage() {
           className={tab === 'professors' ? 'active' : ''}
           onClick={() => updateParam('tab', '')}
         >
-          👩‍🏫 {t('browse.professors')}
+          {t('browse.professors')}
         </button>
         <button
           type="button"
@@ -149,7 +150,7 @@ export default function BrowsePage() {
           className={tab === 'courses' ? 'active' : ''}
           onClick={() => updateParam('tab', 'courses')}
         >
-          📚 {t('browse.courses')}
+          {t('browse.courses')}
         </button>
       </div>
 
@@ -185,8 +186,8 @@ export default function BrowsePage() {
           <span>{t('browse.rating')}</span>
           <select value={minRating} onChange={(e) => setMinRating(e.target.value)}>
             <option value="">{t('browse.any')}</option>
-            <option value="3">3+ ★</option>
-            <option value="4">4+ ★</option>
+            <option value="3">3+</option>
+            <option value="4">4+</option>
           </select>
         </label>
         {tab === 'courses' && (
@@ -225,10 +226,25 @@ export default function BrowsePage() {
               <p className="muted">{t('browse.noResultsHint')}</p>
             </EmptyState>
           ) : (
-            <div className="grid two">
-              {tab === 'professors'
-                ? results.map((p) => <ProfessorCard key={p.id} professor={p} courseCount={courseCountFor(p.id)} />)
-                : results.map((c) => <CourseCard key={c.id} course={c} />)}
+            <div className={tab === 'professors' ? 'grid two' : 'course-list'}>
+              {/* Rows slide to their new place when the filters or the order change. */}
+              <AnimatePresence initial={false} mode="popLayout">
+                {results.map((item) => (
+                  <motion.div
+                    key={item.id}
+                    layout="position"
+                    className="result"
+                    initial={{ opacity: 0, x: -24 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: 40, transition: { duration: 0.14 } }}
+                    transition={{ type: 'spring', stiffness: 380, damping: 34 }}
+                  >
+                    {tab === 'professors'
+                      ? <ProfessorCard professor={item} courseCount={courseCountFor(item.id)} />
+                      : <CourseCard course={item} />}
+                  </motion.div>
+                ))}
+              </AnimatePresence>
             </div>
           )}
         </>

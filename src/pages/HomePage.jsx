@@ -1,7 +1,8 @@
-// Landing page: search box, how it works, top professors, popular courses, recent reviews, latest forum questions.
+// Landing page: search box with the kites, how it works, top professors, popular courses, recent reviews, latest forum questions.
 // Owner: Quang
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { motion, useScroll, useSpring } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getCatalog, getRecentReviews } from '../services/catalogService';
@@ -13,7 +14,60 @@ import ReviewCard from '../components/ReviewCard';
 import ThreadCard from '../components/ThreadCard';
 import SignInPrompt from '../components/SignInPrompt';
 import Disclaimer from '../components/Disclaimer';
+import KiteSky from '../components/wind/KiteSky';
+import { Cloud, SkyEdge } from '../components/wind/WindArt';
 import { Alert, EmptyState, Loading } from '../components/Feedback';
+
+const KITE_COUNT = 5;
+const HERO_GUSTS = [
+  'M-40 150 C120 60 250 220 430 140 C590 66 560 -60 470 -30 C410 -8 440 62 500 44',
+  'M-40 330 C160 230 330 440 560 320 C760 214 706 90 606 124 C544 148 574 224 636 200',
+];
+
+// The headline blows in from the left, one word at a time.
+function WindyTitle({ text }) {
+  return (
+    <h1 key={text}>
+      {text.split(' ').map((word, i) => (
+        <span key={`${word}-${i}`}>
+          <motion.span
+            className="hero-word"
+            initial={{ opacity: 0, x: -70, skewX: 18 }}
+            animate={{ opacity: 1, x: 0, skewX: 0 }}
+            transition={{ type: 'spring', stiffness: 170, damping: 17, delay: 0.05 + i * 0.045 }}
+          >
+            {word}
+          </motion.span>{' '}
+        </span>
+      ))}
+    </h1>
+  );
+}
+
+// Search, compare, give back: one gust runs through the three steps as you scroll.
+function HowItWorks() {
+  const { t } = useLanguage();
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.95', 'end 0.6'] });
+  const drawn = useSpring(scrollYProgress, { stiffness: 120, damping: 28 });
+
+  return (
+    <section className="how" ref={ref}>
+      <svg className="how-gust" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
+        <motion.path
+          style={{ pathLength: drawn }}
+          d="M-20 90 C150 10 260 190 450 130 C620 74 690 250 880 190 C1060 134 1130 40 1040 34 C980 32 985 96 1040 92"
+        />
+      </svg>
+      {[1, 2, 3].map((n) => (
+        <div key={n} className="how-step">
+          <h2>{t(`home.how${n}Title`)}</h2>
+          <p>{t(`home.how${n}Text`)}</p>
+        </div>
+      ))}
+    </section>
+  );
+}
 
 export default function HomePage() {
   const { t } = useLanguage();
@@ -68,47 +122,56 @@ export default function HomePage() {
     .sort((a, b) => getStats(b).overall - getStats(a).overall)
     .slice(0, 3);
   const popularCourses = [...courses].sort((a, b) => getStats(b).count - getStats(a).count).slice(0, 4);
+  const kiteCourses = [...courses]
+    .filter((c) => getStats(c).count > 0)
+    .sort((a, b) => getStats(b).count - getStats(a).count)
+    .slice(0, KITE_COUNT);
 
   return (
-    <div className="stack-lg">
-      <section className="hero">
-        <p className="eyebrow">{t('home.eyebrow')}</p>
-        <h1>{t('home.title')}</h1>
-        <p className="hero-sub">{t('home.subtitle', { site: SITE_NAME })}</p>
-        <form className="search-box" onSubmit={handleSearch} role="search">
-          <label htmlFor="home-search" className="sr-only">{t('home.searchLabel')}</label>
-          <input
-            id="home-search"
-            type="search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={t('home.searchPlaceholder')}
-          />
-          <button type="submit" className="btn btn-primary">{t('home.searchButton')}</button>
-        </form>
-        <div className="hero-actions">
-          <Link to="/browse" className="btn btn-light">{t('home.browseAll')}</Link>
-          <Link to="/write" className="btn btn-outline-light">{t('home.writeOne')}</Link>
+    <div className="home">
+      <section className="hero bleed">
+        <svg className="hero-gusts" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          {HERO_GUSTS.map((d, i) => (
+            <motion.path
+              key={d}
+              d={d}
+              initial={{ pathLength: 0 }}
+              animate={{ pathLength: 1 }}
+              transition={{ duration: 1.1, delay: i * 0.14, ease: [0.3, 0.7, 0.2, 1] }}
+            />
+          ))}
+        </svg>
+        <Cloud className="cloud-a" />
+        <Cloud className="cloud-b" />
+        <SkyEdge shape="hill-back" className="edge-back" />
+
+        <div className="hero-text">
+          <WindyTitle text={t('home.title')} />
+          <p className="hero-sub">{t('home.subtitle', { site: SITE_NAME })}</p>
+          <form className="search-box" onSubmit={handleSearch} role="search">
+            <label htmlFor="home-search" className="sr-only">{t('home.searchLabel')}</label>
+            <input
+              id="home-search"
+              type="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={t('home.searchPlaceholder')}
+            />
+            <button type="submit" className="btn">{t('home.searchButton')}</button>
+          </form>
+          <p className="hero-links">
+            <Link to="/browse">{t('home.browseAll')}</Link>
+            <Link to="/write">{t('home.writeOne')}</Link>
+          </p>
+        </div>
+        {kiteCourses.length > 1 && <KiteSky courses={kiteCourses} />}
+        <div className="hero-ground">
+          <SkyEdge shape="hill" />
+          {kiteCourses.length > 1 && <p className="kite-hint">{t('home.kiteHint')}</p>}
         </div>
       </section>
 
-      <section className="grid three how-it-works">
-        <div className="card">
-          <span className="step-number">1</span>
-          <h3>{t('home.how1Title')}</h3>
-          <p className="muted">{t('home.how1Text')}</p>
-        </div>
-        <div className="card">
-          <span className="step-number">2</span>
-          <h3>{t('home.how2Title')}</h3>
-          <p className="muted">{t('home.how2Text')}</p>
-        </div>
-        <div className="card">
-          <span className="step-number">3</span>
-          <h3>{t('home.how3Title')}</h3>
-          <p className="muted">{t('home.how3Text')}</p>
-        </div>
-      </section>
+      <HowItWorks />
 
       <Disclaimer />
 
@@ -116,7 +179,7 @@ export default function HomePage() {
       {!catalog && !errorKey && <Loading />}
 
       {catalog && professors.length === 0 && courses.length === 0 && (
-        <EmptyState icon="🌱" title={t('home.emptyTitle')}>
+        <EmptyState title={t('home.emptyTitle')}>
           <p className="muted">{isAdmin ? t('home.emptyAdmin') : t('home.emptyText')}</p>
           {isAdmin && <Link to="/admin" className="btn btn-primary">{t('nav.admin')}</Link>}
         </EmptyState>
@@ -128,8 +191,8 @@ export default function HomePage() {
             <h2>{t('home.topProfessors')}</h2>
             <Link to="/browse?tab=professors">{t('common.seeAll')}</Link>
           </div>
-          <div className="grid three">
-            {topProfessors.map((p) => <ProfessorCard key={p.id} professor={p} />)}
+          <div className="top-profs">
+            {topProfessors.map((p, i) => <ProfessorCard key={p.id} professor={p} featured={i === 0} />)}
           </div>
         </section>
       )}
@@ -140,7 +203,7 @@ export default function HomePage() {
             <h2>{t('home.popularCourses')}</h2>
             <Link to="/browse?tab=courses">{t('common.seeAll')}</Link>
           </div>
-          <div className="grid two">
+          <div className="course-list">
             {popularCourses.map((c) => <CourseCard key={c.id} course={c} />)}
           </div>
         </section>
@@ -180,12 +243,15 @@ export default function HomePage() {
         </section>
       )}
 
-      <section className="card mentor-card">
-        <h2>{t('home.mentorTitle')}</h2>
-        <p>{t('home.mentorText')}</p>
-        <div className="row wrap">
-          <Link to="/forum/new" className="btn btn-primary">✋ {t('forum.ask')}</Link>
-          <Link to="/forum" className="btn btn-ghost">{t('nav.forum')}</Link>
+      <section className="mentor bleed">
+        <SkyEdge shape="clouds" />
+        <div className="container mentor-inner">
+          <h2>{t('home.mentorTitle')}</h2>
+          <p>{t('home.mentorText')}</p>
+          <div className="row wrap">
+            <Link to="/forum/new" className="btn">{t('forum.ask')}</Link>
+            <Link to="/forum" className="btn btn-ghost">{t('nav.forum')}</Link>
+          </div>
         </div>
       </section>
     </div>

@@ -72,7 +72,7 @@ export default function CoursePage() {
   if (page.failed) return <Alert type="error">{t('common.loadError')}</Alert>;
   if (!page.course) {
     return (
-      <EmptyState icon="🧭" title={t('course.notFound')}>
+      <EmptyState title={t('course.notFound')}>
         <Link to="/browse?tab=courses" className="btn btn-primary">{t('nav.browse')}</Link>
       </EmptyState>
     );
@@ -91,19 +91,19 @@ export default function CoursePage() {
         <span>{course.code}</span>
       </nav>
 
-      <header className="card profile-head">
-        <div className="course-code course-code-lg" aria-hidden="true">{course.code}</div>
+      <header className="profile-head">
+        <div className="course-code course-code-lg">{course.code}</div>
         <div className="profile-title">
           <h1>
             {course.name} {course.nameZh && <span className="muted">{course.nameZh}</span>}
           </h1>
           <p className="muted">
             <Link to={`/browse?tab=courses&dept=${dept.id}`}>{pick(dept.name)}</Link> · {t('card.credits', { n: course.credits })}
-            {language && ` · 🗣️ ${pick(language)}`}
+            {language && ` · ${pick(language)}`}
           </p>
           {course.isDemo && <span className="badge badge-demo">{t('common.demo')}</span>}
         </div>
-        <Link to={`/write?course=${course.id}`} className="btn btn-primary">✍️ {t('course.write')}</Link>
+        <Link to={`/write?course=${course.id}`} className="btn btn-primary">{t('course.write')}</Link>
       </header>
 
       <div className="grid sidebar">
@@ -176,7 +176,7 @@ export default function CoursePage() {
       <section className="stack">
         <div className="section-head">
           <h2>{t('course.questions')}</h2>
-          <Link to={`/forum/new?course=${course.id}`} className="btn btn-ghost btn-sm">✋ {t('course.askAbout')}</Link>
+          <Link to={`/forum/new?course=${course.id}`} className="btn btn-ghost btn-sm">{t('course.askAbout')}</Link>
         </div>
         {questions.length === 0 && <p className="muted">{t('course.noQuestions')}</p>}
         {questions.slice(0, 3).map((thread) => (
@@ -210,7 +210,7 @@ export default function CoursePage() {
         {!isVerifiedUser && <SignInPrompt />}
         {isVerifiedUser && reviews === null && <Loading />}
         {isVerifiedUser && reviews && reviews.length === 0 && (
-          <EmptyState icon="📝" title={t('professor.noReviewsYet')}>
+          <EmptyState title={t('professor.noReviewsYet')}>
             <Link to={`/write?course=${course.id}`} className="btn btn-primary">{t('professor.beFirst')}</Link>
           </EmptyState>
         )}

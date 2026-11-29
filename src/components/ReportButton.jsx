@@ -28,7 +28,7 @@ export default function ReportButton({ reviewId, threadId, target }) {
   if (!open) {
     return (
       <button type="button" className="link-button small danger" onClick={() => setOpen(true)}>
-        🚩 {t('report.button')}
+        {t('report.button')}
       </button>
     );
   }
