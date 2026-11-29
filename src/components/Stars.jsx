@@ -3,8 +3,10 @@
 
 function Kites() {
   return [0, 1, 2, 3, 4].map((n) => (
-    <svg key={n} viewBox="0 0 20 26">
-      <path d="M10 0L20 10L10 26L0 10Z" />
+    <svg key={n} viewBox="0 0 22 30">
+      <path className="stars-tail" d="M11 21.5c-3.4 2.2 3 3.2.4 5.2-.9.8-2 .9-2.6 2" />
+      <path d="M10.6.8c1.8 3.6 5.6 6 10.3 7.5-4.5 3.3-7.8 8-9.9 13.8C8.9 16.3 5.7 11.5 1 8.6 5.6 6.9 8.8 4.4 10.6.8z" />
+      <path className="stars-fold" d="M10.6.8c1.8 3.6 5.6 6 10.3 7.5-4.5 3.3-7.8 8-9.9 13.8z" />
     </svg>
   ));
 }
@@ -19,13 +21,16 @@ export default function Stars({ value = 0, max = 5, size = 'md' }) {
   );
 }
 
-// Dark blue for 4+, yellow for 3+, pale blue below 3, grey when there are no reviews yet.
-// No red or green on purpose: a low score is information, not an alarm. The number is always shown.
+// A blue kite for 4+, yellow for 3+, pink below 3, grey when there are no reviews yet.
+// No warning colours on purpose: a low score is information, not an alarm. The number is always shown.
+export function scoreTone(value, count = 1) {
+  if (!count) return 'none';
+  return value >= 4 ? 'high' : value >= 3 ? 'mid' : 'low';
+}
+
 export function ScoreBadge({ value = 0, count = 0, size = 'md' }) {
-  let tone = 'none';
-  if (count > 0) tone = value >= 4 ? 'high' : value >= 3 ? 'mid' : 'low';
   return (
-    <span className={`score-badge score-${tone} score-badge-${size}`}>
+    <span className={`score-badge score-${scoreTone(value, count)} score-badge-${size}`}>
       <span>{count > 0 ? value.toFixed(1) : '–'}</span>
     </span>
   );

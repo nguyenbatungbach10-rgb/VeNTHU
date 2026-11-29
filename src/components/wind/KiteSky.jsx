@@ -14,11 +14,10 @@ import {
 } from 'motion/react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { getStats } from '../../services/stats';
-import { Kite } from './WindArt';
+import { Flyer, Kite, KITE_KINDS } from './WindArt';
 
 const REST_ANGLE = 5; // the wind never stops: every kite leans a little
 const MAX_ANGLE = 7;
-const TONES = ['red', 'yellow', 'white', 'ink', 'yellow']; // decoration only: the number is the rating
 const clamp = (angle) => Math.max(-MAX_ANGLE, Math.min(MAX_ANGLE, angle));
 
 function FlyingKite({ course, lift, wind, index }) {
@@ -30,16 +29,27 @@ function FlyingKite({ course, lift, wind, index }) {
   const tilt = useTransform(rotate, (angle) => angle * 1.6);
 
   return (
-    <motion.li className="flying-kite" style={{ rotate, '--lift': lift }}>
-      <Link to={`/courses/${course.id}`} className="kite-link" aria-label={t('home.kiteItem', { code: course.code, name: course.name, s: score })}>
-        <motion.span className="kite-fabric" style={{ rotate: tilt }}>
-          <Kite tone={TONES[index % TONES.length]} tail />
-          <span className={`kite-score ${TONES[index % TONES.length]}`}>{score}</span>
-        </motion.span>
-        <span className="kite-code">{course.code}</span>
-      </Link>
-      <span className="kite-string" aria-hidden="true" />
-    </motion.li>
+    <li className="flying-kite" style={{ '--lift': lift }}>
+      <motion.div className="kite-line" style={{ rotate }}>
+        <svg className="kite-string" viewBox="0 0 20 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M10 0 C17 30 17 68 10 100" />
+        </svg>
+        <Link
+          to={`/courses/${course.id}`}
+          className="kite-link"
+          aria-label={t('home.kiteItem', { code: course.code, name: course.name, s: score })}
+        >
+          <motion.span className="kite-fabric" style={{ rotate: tilt }}>
+            <Kite kind={KITE_KINDS[index % KITE_KINDS.length]} />
+          </motion.span>
+          <span className="kite-tag">
+            <strong>{score}</strong>
+            <span>{course.code}</span>
+          </span>
+        </Link>
+      </motion.div>
+      <Flyer index={index} />
+    </li>
   );
 }
 

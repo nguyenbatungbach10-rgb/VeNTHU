@@ -19,6 +19,7 @@ import { charCount, findContentProblems } from '../services/reviewService';
 import { createThread, savedNickname, validateThread } from '../services/forumService';
 import Icon from '../components/Icon';
 import { Alert, Loading } from '../components/Feedback';
+import { PageBand } from '../components/wind/WindArt';
 
 export default function NewThreadPage() {
   const { t, pick } = useLanguage();
@@ -103,13 +104,15 @@ export default function NewThreadPage() {
 
   return (
     <div className="write-page">
-      <nav className="breadcrumb small" aria-label="breadcrumb">
-        <Link to="/forum">{t('nav.forum')}</Link> › <span>{t('forum.ask')}</span>
-      </nav>
-      <header className="page-head">
-        <h1>{t('forum.askTitle')}</h1>
-        <p className="muted">{t('forum.askSubtitle')}</p>
-      </header>
+      <PageBand tone="gold" kite="fish">
+        <nav className="breadcrumb small" aria-label="breadcrumb">
+          <Link to="/forum">{t('nav.forum')}</Link> › <span>{t('forum.ask')}</span>
+        </nav>
+        <header className="page-head">
+          <h1>{t('forum.askTitle')}</h1>
+          <p className="muted">{t('forum.askSubtitle')}</p>
+        </header>
+      </PageBand>
 
       <form
         className="card stack"

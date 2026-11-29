@@ -6,6 +6,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { getStats } from '../services/stats';
 import { ScoreBadge } from './Stars';
 import TagList from './TagList';
+import { Cloth, Kite } from './wind/WindArt';
 
 export function initials(name = '') {
   return name
@@ -16,7 +17,7 @@ export function initials(name = '') {
     .join('');
 }
 
-// `featured` is the big sky-blue version used once on the home page.
+// `featured` is the big pink version with a kite, used once on the home page.
 export function ProfessorCard({ professor, courseCount, featured = false }) {
   const { t, pick } = useLanguage();
   const s = getStats(professor);
@@ -34,6 +35,7 @@ export function ProfessorCard({ professor, courseCount, featured = false }) {
         </div>
         <ScoreBadge value={s.overall} count={s.count} />
       </div>
+      {featured && <Kite kind="swallow" />}
       <TagList tags={s.topTags.slice(0, 3)} />
       <div className="card-facts small">
         <span>{t('card.reviews', { n: s.count })}</span>
@@ -55,7 +57,7 @@ export function CourseCard({ course }) {
 
   return (
     <Link to={`/courses/${course.id}`} className="course-row">
-      <span className="course-code">{course.code}</span>
+      <span className="course-code"><Cloth departmentId={dept.id} />{course.code}</span>
       <div className="course-row-title">
         <h3>
           {course.name} {course.nameZh && <span className="name-zh" lang="zh-Hant">{course.nameZh}</span>}

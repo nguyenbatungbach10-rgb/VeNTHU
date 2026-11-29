@@ -2,6 +2,7 @@
 // Owner: Thinh
 import { useLanguage } from '../i18n/LanguageContext';
 import { CONTACT_EMAIL, SITE_NAME } from '../config';
+import { PageBand } from '../components/wind/WindArt';
 
 const DO_RULES = ['rules.do1', 'rules.do2', 'rules.do3', 'rules.do4'];
 const DONT_RULES = ['rules.dont1', 'rules.dont2', 'rules.dont3', 'rules.dont4', 'rules.dont5', 'rules.dont6'];
@@ -13,7 +14,9 @@ export default function RulesPage() {
 
   return (
     <article className="prose">
-      <h1>{t('rules.title', { site: SITE_NAME })}</h1>
+      <PageBand tone="butter" kite="patch">
+        <h1>{t('rules.title', { site: SITE_NAME })}</h1>
+      </PageBand>
 
       <section className="card highlight-card">
         <h2>{t('rules.disclaimerTitle')}</h2>

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { semesterLabel } from '../data/constants';
 import { useLanguage } from '../i18n/LanguageContext';
 import { toDate } from '../services/catalogService';
-import Stars from './Stars';
+import Stars, { scoreTone } from './Stars';
 import TagList from './TagList';
 import ReportButton from './ReportButton';
 
@@ -25,7 +25,7 @@ export default function ReviewCard({
 
   return (
     <article className="card review-card">
-      <span className="review-score" aria-hidden="true"><span>{review.overall}</span></span>
+      <span className={`review-score score-${scoreTone(review.overall)}`} aria-hidden="true"><span>{review.overall}</span></span>
       <header className="review-head">
         <div className="review-where">
           {showCourse && course && (
