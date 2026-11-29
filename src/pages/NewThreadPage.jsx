@@ -21,9 +21,11 @@ import { createThread, savedNickname, validateThread } from '../services/forumSe
 import Icon from '../components/Icon';
 import { Alert, Loading } from '../components/Feedback';
 import { PageBand } from '../components/wind/WindArt';
+import useDocumentTitle from '../hooks/useDocumentTitle';
 
 export default function NewThreadPage() {
   const { t, pick } = useLanguage();
+  useDocumentTitle(t('forum.askTitle'));
   const { user } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();

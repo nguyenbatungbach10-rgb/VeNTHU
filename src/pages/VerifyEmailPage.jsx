@@ -7,10 +7,12 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { resendVerificationEmail } from '../services/authService';
 import Icon from '../components/Icon';
 import { Alert, Loading } from '../components/Feedback';
+import useDocumentTitle from '../hooks/useDocumentTitle';
 
 export default function VerifyEmailPage() {
   const { user, loading, refreshUser } = useAuth();
   const { t } = useLanguage();
+  useDocumentTitle(t('verify.title'));
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null); // { type, text }

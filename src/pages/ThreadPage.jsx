@@ -28,6 +28,7 @@ import ReportButton from '../components/ReportButton';
 import SignInPrompt from '../components/SignInPrompt';
 import { ScoreBadge } from '../components/Stars';
 import { Alert, EmptyState, Loading } from '../components/Feedback';
+import useDocumentTitle from '../hooks/useDocumentTitle';
 
 function StatusBadge({ status }) {
   const { t } = useLanguage();
@@ -49,6 +50,7 @@ export default function ThreadPage() {
   const [insults, setInsults] = useState([]);
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(null); // 'thread' or a reply id
+  useDocumentTitle(thread?.title);
 
   const load = useCallback(async () => {
     try {

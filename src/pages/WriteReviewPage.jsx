@@ -12,6 +12,7 @@ import RatingInput from '../components/RatingInput';
 import Icon from '../components/Icon';
 import { Alert, EmptyState, Loading } from '../components/Feedback';
 import { PageBand } from '../components/wind/WindArt';
+import useDocumentTitle from '../hooks/useDocumentTitle';
 
 const EMPTY_FORM = {
   courseId: '',
@@ -37,6 +38,7 @@ export default function WriteReviewPage() {
 
 function WriteReviewForm() {
   const { t, pick, lang } = useLanguage();
+  useDocumentTitle(t('nav.write'));
   const { user } = useAuth();
   const [params] = useSearchParams();
   const errorBoxRef = useRef(null);

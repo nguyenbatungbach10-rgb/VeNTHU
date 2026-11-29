@@ -11,6 +11,7 @@ import { getStats } from '../services/stats';
 import { CourseCard, ProfessorCard } from '../components/ItemCards';
 import { Alert, EmptyState, Loading } from '../components/Feedback';
 import { PageBand } from '../components/wind/WindArt';
+import useDocumentTitle from '../hooks/useDocumentTitle';
 
 function passesDifficulty(stats, level) {
   if (!level) return true;
@@ -44,6 +45,7 @@ function sortItems(items, sort, nameOf) {
 
 export default function BrowsePage() {
   const { t, pick } = useLanguage();
+  useDocumentTitle(t('nav.browse'));
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab') === 'courses' ? 'courses' : 'professors';
   const search = params.get('q') || '';

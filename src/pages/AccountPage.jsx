@@ -17,6 +17,7 @@ import { authErrorKey, confirmPassword, deleteCurrentAccount } from '../services
 import { deleteMyPostLimit } from '../services/forumService';
 import ReviewCard from '../components/ReviewCard';
 import { Alert, EmptyState, Loading } from '../components/Feedback';
+import useDocumentTitle from '../hooks/useDocumentTitle';
 
 const STATUS_BADGE = {
   pending: 'badge-open',
@@ -256,6 +257,7 @@ function DeleteAccount() {
 
 export default function AccountPage() {
   const { t } = useLanguage();
+  useDocumentTitle(t('account.title'));
   const { user } = useAuth();
 
   return (

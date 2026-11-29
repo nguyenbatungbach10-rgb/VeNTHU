@@ -28,11 +28,13 @@ import {
 import ReviewCard from '../components/ReviewCard';
 import { Alert, EmptyState, Loading } from '../components/Feedback';
 import { PageBand } from '../components/wind/WindArt';
+import useDocumentTitle from '../hooks/useDocumentTitle';
 
 const TABS = ['pending', 'reports', 'forum', 'data'];
 
 export default function AdminPage() {
   const { t } = useLanguage();
+  useDocumentTitle(t('admin.title'));
   const [tab, setTab] = useState('pending');
 
   return (

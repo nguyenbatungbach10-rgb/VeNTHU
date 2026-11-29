@@ -16,6 +16,7 @@ import { initials } from '../components/ItemCards';
 import { ScoreBadge } from '../components/Stars';
 import { Alert, EmptyState, Loading } from '../components/Feedback';
 import { PageBand } from '../components/wind/WindArt';
+import useDocumentTitle from '../hooks/useDocumentTitle';
 
 export default function ProfessorPage() {
   const { professorId } = useParams();
@@ -25,6 +26,7 @@ export default function ProfessorPage() {
   const [reviews, setReviews] = useState(null);
   const [courseFilter, setCourseFilter] = useState('');
   const [sortBy, setSortBy] = useState('newest');
+  useDocumentTitle(page.professor?.name);
 
   useEffect(() => {
     let active = true;

@@ -17,6 +17,7 @@ import Disclaimer from '../components/Disclaimer';
 import { ScoreBadge } from '../components/Stars';
 import { Alert, EmptyState, Loading } from '../components/Feedback';
 import { Cloth, PageBand } from '../components/wind/WindArt';
+import useDocumentTitle from '../hooks/useDocumentTitle';
 
 export default function CoursePage() {
   const { courseId } = useParams();
@@ -27,6 +28,7 @@ export default function CoursePage() {
   const [professorFilter, setProfessorFilter] = useState('');
   const [sortBy, setSortBy] = useState('newest');
   const [questions, setQuestions] = useState([]);
+  useDocumentTitle(page.course ? `${page.course.code} ${page.course.name}` : '');
 
   useEffect(() => {
     let active = true;
