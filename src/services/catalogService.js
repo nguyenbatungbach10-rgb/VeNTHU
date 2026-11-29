@@ -1,6 +1,6 @@
 // Reading professors, courses and approved reviews from Firestore.
 // Owner: Quang
-import { collection, doc, getDoc, getDocs, limit, orderBy, query, where } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, limit, orderBy, query, where } from 'firebase/firestore/lite';
 import { db } from '../firebase';
 
 // Saving Firestore reads (the free plan allows 50,000 reads per day):

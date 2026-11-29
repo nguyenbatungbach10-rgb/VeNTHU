@@ -3,7 +3,7 @@
 //   const { user, loading, isAdmin, isVerifiedUser, refreshUser } = useAuth();
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { onAuthStateChanged, reload } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore/lite';
 import { auth, db } from '../firebase';
 
 const AuthContext = createContext(null);

@@ -1,6 +1,6 @@
 // The frame around every page: top navigation, language toggle, footer.
 // Owner: Thinh
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
@@ -9,6 +9,7 @@ import { signOutUser } from '../services/authService';
 import { getModerationCounts } from '../services/moderationCounts';
 import { SITE_NAME } from '../config';
 import Icon from './Icon';
+import { Loading } from './Feedback';
 import { BrandMark, SkyEdge } from './wind/WindArt';
 
 export default function Layout() {
@@ -136,7 +137,9 @@ export default function Layout() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
         >
-          <Outlet />
+          <Suspense fallback={<Loading />}>
+            <Outlet />
+          </Suspense>
         </motion.div>
       </main>
 

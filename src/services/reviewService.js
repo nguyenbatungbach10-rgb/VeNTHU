@@ -12,7 +12,7 @@ import {
   updateDoc,
   where,
   writeBatch,
-} from 'firebase/firestore';
+} from 'firebase/firestore/lite';
 import { db } from '../firebase';
 import { MAX_COMMENT_LENGTH, MAX_HOURS_PER_WEEK, MAX_TAGS, MIN_COMMENT_LENGTH } from '../config';
 import { GRADES, REPORT_REASONS, TAGS } from '../data/constants';

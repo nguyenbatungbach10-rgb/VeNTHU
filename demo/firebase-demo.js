@@ -94,7 +94,7 @@ export async function getDocs({ path, filters }) {
   return { docs, size: docs.length, empty: docs.length === 0 };
 }
 
-export async function getCountFromServer(q) {
+export async function getCount(q) {
   const { size } = await getDocs(q);
   return { data: () => ({ count: size }) };
 }

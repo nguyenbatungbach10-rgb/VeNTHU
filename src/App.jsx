@@ -1,25 +1,30 @@
 // All the pages of the site and their web addresses.
 // Owner: Thinh (each page file is owned by whoever is listed at the top of it)
+import { lazy } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { isFirebaseConfigured } from './firebase';
 import Layout from './components/Layout';
 import RequireAuth from './components/RequireAuth';
 
 import HomePage from './pages/HomePage';
-import BrowsePage from './pages/BrowsePage';
-import ProfessorPage from './pages/ProfessorPage';
-import CoursePage from './pages/CoursePage';
-import WriteReviewPage from './pages/WriteReviewPage';
-import ForumPage from './pages/ForumPage';
-import NewThreadPage from './pages/NewThreadPage';
-import ThreadPage from './pages/ThreadPage';
-import RulesPage from './pages/RulesPage';
-import LoginPage from './pages/LoginPage';
-import VerifyEmailPage from './pages/VerifyEmailPage';
-import AdminPage from './pages/AdminPage';
-import AccountPage from './pages/AccountPage';
-import NotFoundPage from './pages/NotFoundPage';
 import SetupNeededPage from './pages/SetupNeededPage';
+
+// The other pages are downloaded only when someone opens them, so the first visit is faster
+// (for example, visitors never download the admin tools and the demo data).
+// While a page downloads, Layout shows a spinner (the <Suspense> around <Outlet />).
+const BrowsePage = lazy(() => import('./pages/BrowsePage'));
+const ProfessorPage = lazy(() => import('./pages/ProfessorPage'));
+const CoursePage = lazy(() => import('./pages/CoursePage'));
+const WriteReviewPage = lazy(() => import('./pages/WriteReviewPage'));
+const ForumPage = lazy(() => import('./pages/ForumPage'));
+const NewThreadPage = lazy(() => import('./pages/NewThreadPage'));
+const ThreadPage = lazy(() => import('./pages/ThreadPage'));
+const RulesPage = lazy(() => import('./pages/RulesPage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const VerifyEmailPage = lazy(() => import('./pages/VerifyEmailPage'));
+const AdminPage = lazy(() => import('./pages/AdminPage'));
+const AccountPage = lazy(() => import('./pages/AccountPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 export default function App() {
   if (!isFirebaseConfigured) return <SetupNeededPage />;

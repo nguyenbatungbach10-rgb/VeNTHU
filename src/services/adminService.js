@@ -13,7 +13,7 @@ import {
   updateDoc,
   where,
   writeBatch,
-} from 'firebase/firestore';
+} from 'firebase/firestore/lite';
 import { db } from '../firebase';
 import { DEPARTMENTS, COURSE_LANGUAGES, SKILLS } from '../data/constants';
 import { SAMPLE_COURSES, SAMPLE_PROFESSORS, SAMPLE_REVIEWS, SAMPLE_THREADS } from '../data/sampleData';

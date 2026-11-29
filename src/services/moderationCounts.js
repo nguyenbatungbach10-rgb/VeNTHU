@@ -1,12 +1,12 @@
 // How much is waiting for the moderators, shown next to the Admin link in the menu.
 // Kept apart from adminService.js so the menu doesn't load all the admin code for every visitor.
 // Owner: Tung Bach
-import { collection, getCountFromServer, query, where } from 'firebase/firestore';
+import { collection, getCount, query, where } from 'firebase/firestore/lite';
 import { db } from '../firebase';
 
 // A count query costs 1 read per 1,000 matching documents, so this stays cheap.
 async function count(q) {
-  const snap = await getCountFromServer(q);
+  const snap = await getCount(q);
   return snap.data().count;
 }
 
