@@ -37,6 +37,9 @@ export const signOut = async () => setUser(null);
 export const sendEmailVerification = async () => {};
 export const sendPasswordResetEmail = async () => {};
 export const reload = async () => {};
+export const EmailAuthProvider = { credential: (email, password) => ({ email, password }) };
+export const reauthenticateWithCredential = async () => {};
+export const deleteUser = async () => setUser(null);
 
 // ---------- firebase/firestore ----------
 export class Timestamp {

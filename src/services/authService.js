@@ -1,7 +1,10 @@
 // Sign up, sign in, email verification and password reset.
 // Owner: Thinh
 import {
+  EmailAuthProvider,
   createUserWithEmailAndPassword,
+  deleteUser,
+  reauthenticateWithCredential,
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
@@ -63,6 +66,19 @@ export function resetPassword(email) {
   return withContinueUrl((settings) => sendPasswordResetEmail(auth, cleanEmail(email), settings), '/login');
 }
 
+// Deleting an account needs a fresh sign-in, so we ask for the password again first.
+export async function confirmPassword(password) {
+  const user = auth.currentUser;
+  if (!user) throw venthuError('venthu/not-signed-in');
+  await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
+}
+
+// Removes the sign-in account itself (the email address). Call confirmPassword first.
+export async function deleteCurrentAccount() {
+  if (!auth.currentUser) throw venthuError('venthu/not-signed-in');
+  await deleteUser(auth.currentUser);
+}
+
 // Turns a Firebase error into a translation key (see src/i18n/translations.js -> "authErr.*").
 const ERROR_KEYS = {
   'venthu/not-signed-in': 'authErr.notSignedIn',
@@ -74,6 +90,8 @@ const ERROR_KEYS = {
   'auth/weak-password': 'authErr.weakPassword',
   'auth/too-many-requests': 'authErr.tooMany',
   'auth/network-request-failed': 'authErr.network',
+  'auth/missing-password': 'authErr.wrongPassword',
+  'auth/requires-recent-login': 'authErr.recentLogin',
 };
 
 export function authErrorKey(error) {

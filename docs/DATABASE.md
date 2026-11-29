@@ -228,7 +228,7 @@ enough for roughly 2,000 professors + courses. Beyond that, split it (e.g. one s
 | reports | – | create (once per review) | read, resolve, delete |
 | forumThreads, replies | read **visible** | create; mark best answer (asker); delete own | read all, hide/unhide, delete |
 | forumReports | – | create (once per post) | read, resolve, delete |
-| postLimits | – | read/write **own**, at most one forum post every 30 s | delete |
+| postLimits | – | read/write/delete **own**, at most one forum post every 30 s | delete |
 | admins | – | check if **self** is admin | (console only) |
 | banned | – | – | read, write |
 

@@ -1,4 +1,4 @@
-// "My account": the student's own reviews (with their status) and account settings.
+// "My account": the student's own reviews (with their status) and deleting the account.
 // Only the author can see their pending or rejected reviews (see ownsReview in firestore.rules).
 // Owner: Tung Bach
 import { useCallback, useEffect, useState } from 'react';
@@ -6,7 +6,15 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getCatalog } from '../services/catalogService';
-import { deleteMyOwnerRecord, deleteMyReview, getMyReviews, requestReviewRemoval } from '../services/reviewService';
+import {
+  deleteMyOwnerRecord,
+  deleteMyReview,
+  deleteMyUnpublishedReviews,
+  getMyReviews,
+  requestReviewRemoval,
+} from '../services/reviewService';
+import { authErrorKey, confirmPassword, deleteCurrentAccount } from '../services/authService';
+import { deleteMyPostLimit } from '../services/forumService';
 import ReviewCard from '../components/ReviewCard';
 import { Alert, EmptyState, Loading } from '../components/Feedback';
 
@@ -166,6 +174,86 @@ function MyReviews() {
   );
 }
 
+// Deletes the sign-in account and the private data linked to it.
+function DeleteAccount() {
+  const { t } = useLanguage();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [password, setPassword] = useState('');
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    if (!confirming) {
+      setConfirming(true);
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      await confirmPassword(password);
+    } catch (err) {
+      setError(t(authErrorKey(err)));
+      setBusy(false);
+      setConfirming(false);
+      return;
+    }
+    try {
+      const uid = user.uid;
+      await deleteMyUnpublishedReviews(uid);
+      await deleteMyPostLimit(uid).catch(() => {});
+      try {
+        window.localStorage.removeItem(`venthu.nickname.${uid}`);
+      } catch {
+        // storage blocked: nothing to remove
+      }
+      await deleteCurrentAccount();
+      navigate('/', { replace: true });
+    } catch (err) {
+      setError(t(authErrorKey(err)));
+      setBusy(false);
+      setConfirming(false);
+    }
+  }
+
+  return (
+    <form className="card stack" onSubmit={handleSubmit}>
+      <p>{t('account.deleteText')}</p>
+      <ul className="muted small">
+        <li>{t('account.deleteRemoved')}</li>
+        <li>{t('account.deleteKept')}</li>
+        <li>{t('account.deleteForum')}</li>
+      </ul>
+      <label className="field">
+        <span>{t('account.deletePassword')}</span>
+        <input
+          type="password"
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(e) => {
+            setPassword(e.target.value);
+            setConfirming(false);
+          }}
+        />
+      </label>
+      {error && <Alert type="error">{error}</Alert>}
+      <div className="row wrap">
+        <button type="submit" className="btn btn-danger" disabled={busy || !password}>
+          {busy ? t('common.pleaseWait') : confirming ? t('account.deleteConfirm') : t('account.deleteButton')}
+        </button>
+        {confirming && !busy && (
+          <button type="button" className="btn btn-ghost" onClick={() => setConfirming(false)}>
+            {t('common.cancel')}
+          </button>
+        )}
+      </div>
+    </form>
+  );
+}
+
 export default function AccountPage() {
   const { t } = useLanguage();
   const { user } = useAuth();
@@ -183,6 +271,13 @@ export default function AccountPage() {
         </div>
         <p className="muted small">{t('account.privateNote')}</p>
         <MyReviews />
+      </section>
+
+      <section className="stack">
+        <div className="section-head">
+          <h2>{t('account.deleteTitle')}</h2>
+        </div>
+        <DeleteAccount />
       </section>
     </div>
   );

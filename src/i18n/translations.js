@@ -507,6 +507,15 @@ const en = {
   'write.alreadyLink': 'See your reviews',
   'admin.status.removalRequested': 'Removal requests',
   'admin.removalHelp': 'The authors asked to take these reviews down. Click Remove: the averages update automatically.',
+  'account.deleteTitle': 'Delete my account',
+  'account.deleteText': 'This removes your sign-in account and your email address from VeNTHU. It cannot be undone.',
+  'account.deleteRemoved': 'Reviews that are not published (waiting, not approved or removed) are deleted.',
+  'account.deleteKept': 'Published reviews stay on the site, still anonymous. To remove one first, use “Ask to take it down” above.',
+  'account.deleteForum': 'Your forum questions and answers stay under their nickname. Delete them first if you want them gone.',
+  'account.deletePassword': 'Your password',
+  'account.deleteButton': 'Delete my account',
+  'account.deleteConfirm': 'Click again to delete for good',
+  'authErr.recentLogin': 'For your safety, sign out, sign in again and retry.',
   'report.reason.author_request': 'The author asked to remove it',
 };
 
@@ -1008,6 +1017,15 @@ const vi = {
   'write.alreadyLink': 'Xem đánh giá của bạn',
   'admin.status.removalRequested': 'Yêu cầu gỡ',
   'admin.removalHelp': 'Tác giả muốn gỡ các đánh giá này. Bấm Gỡ: điểm trung bình sẽ tự cập nhật.',
+  'account.deleteTitle': 'Xóa tài khoản',
+  'account.deleteText': 'Thao tác này xóa tài khoản đăng nhập và địa chỉ email của bạn khỏi VeNTHU. Không thể hoàn tác.',
+  'account.deleteRemoved': 'Các đánh giá chưa được đăng (đang chờ, không được duyệt hoặc đã bị gỡ) sẽ bị xóa.',
+  'account.deleteKept': 'Các đánh giá đã đăng vẫn ở lại trên web, vẫn ẩn danh. Muốn gỡ trước thì dùng nút “Yêu cầu gỡ” ở trên.',
+  'account.deleteForum': 'Câu hỏi và câu trả lời trên diễn đàn vẫn giữ dưới biệt danh. Hãy tự xóa trước nếu bạn muốn.',
+  'account.deletePassword': 'Mật khẩu của bạn',
+  'account.deleteButton': 'Xóa tài khoản',
+  'account.deleteConfirm': 'Bấm lần nữa để xóa vĩnh viễn',
+  'authErr.recentLogin': 'Để an toàn, hãy đăng xuất, đăng nhập lại rồi thử lại.',
   'report.reason.author_request': 'Tác giả yêu cầu gỡ',
 };
 

@@ -5,6 +5,7 @@
 // Owner: Tung Bach
 import {
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocs,
@@ -168,6 +169,11 @@ async function commitWithPostLimit(uid, batch) {
     }
     throw error;
   }
+}
+
+// Used when an account is deleted.
+export function deleteMyPostLimit(uid) {
+  return deleteDoc(doc(db, 'postLimits', uid));
 }
 
 export async function createThread(uid, form) {

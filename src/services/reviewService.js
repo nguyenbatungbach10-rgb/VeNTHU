@@ -171,3 +171,18 @@ export function deleteMyOwnerRecord(ownerId) {
 export function requestReviewRemoval(reviewId) {
   return updateDoc(doc(db, 'reviews', reviewId), { removalRequested: true });
 }
+
+// Used when an account is deleted: removes every review that is not published (pending, rejected,
+// removed) with its owner record. Published reviews stay on the site, anonymous as always: once the
+// sign-in account is gone, nothing links them to an email address any more.
+// Returns how many reviews stay published.
+export async function deleteMyUnpublishedReviews(uid) {
+  const items = await getMyReviews(uid);
+  let published = 0;
+  for (const { owner, review } of items) {
+    if (review?.status === 'approved') published += 1;
+    else if (review) await deleteMyReview(uid, review);
+    else await deleteMyOwnerRecord(owner.id).catch(() => {});
+  }
+  return published;
+}
