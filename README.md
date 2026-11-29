@@ -90,7 +90,7 @@ venthu/
     │   ├── adminService.js    ← approve/reject, reports, bans, demo data, import
     │   └── forumService.js    ← questions, answers, best answer, forum reports
     ├── components/            ← reusable pieces of UI
-    │   ├── wind/              ← the artwork: kites, clouds, hills and the kite sky
+    │   ├── wind/              ← the artwork: the artwork components and the kite sky (drawings are in src/assets/art)
     │   ├── Icon.jsx           ← the few SVG icons
     │   ├── Layout.jsx         ← navbar, language toggle, footer
     │   ├── RequireAuth.jsx    ← protects pages (verified students / admins only)

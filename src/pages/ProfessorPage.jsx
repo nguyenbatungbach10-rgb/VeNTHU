@@ -15,6 +15,7 @@ import Disclaimer from '../components/Disclaimer';
 import { initials } from '../components/ItemCards';
 import { ScoreBadge } from '../components/Stars';
 import { Alert, EmptyState, Loading } from '../components/Feedback';
+import { PageBand } from '../components/wind/WindArt';
 
 export default function ProfessorPage() {
   const { professorId } = useParams();
@@ -73,25 +74,27 @@ export default function ProfessorPage() {
 
   return (
     <div className="stack-lg">
-      <nav className="breadcrumb small" aria-label="breadcrumb">
-        <Link to="/browse">{t('nav.browse')}</Link> › <Link to="/browse?tab=professors">{t('browse.professors')}</Link> ›{' '}
-        <span>{professor.name}</span>
-      </nav>
+      <PageBand tone="rose" departmentId={dept.id}>
+        <nav className="breadcrumb small" aria-label="breadcrumb">
+          <Link to="/browse">{t('nav.browse')}</Link> › <Link to="/browse?tab=professors">{t('browse.professors')}</Link> ›{' '}
+          <span>{professor.name}</span>
+        </nav>
 
-      <header className="profile-head">
-        <div className="avatar avatar-lg" aria-hidden="true"><span>{initials(professor.name)}</span></div>
-        <div className="profile-title">
-          <h1>
-            {professor.name} {professor.nameZh && <span className="muted">{professor.nameZh}</span>}
-          </h1>
-          <p className="muted">
-            {professor.title ? `${professor.title} · ` : ''}
-            <Link to={`/browse?dept=${dept.id}`}>{pick(dept.name)}</Link>
-          </p>
-          {professor.isDemo && <span className="badge badge-demo">{t('common.demoProfile')}</span>}
-        </div>
-        <Link to={`/write?professor=${professor.id}`} className="btn btn-primary">{t('professor.write')}</Link>
-      </header>
+        <header className="profile-head">
+          <div className="avatar avatar-lg" aria-hidden="true"><span>{initials(professor.name)}</span></div>
+          <div className="profile-title">
+            <h1>
+              {professor.name} {professor.nameZh && <span className="muted">{professor.nameZh}</span>}
+            </h1>
+            <p className="muted">
+              {professor.title ? `${professor.title} · ` : ''}
+              <Link to={`/browse?dept=${dept.id}`}>{pick(dept.name)}</Link>
+            </p>
+            {professor.isDemo && <span className="badge badge-demo">{t('common.demoProfile')}</span>}
+          </div>
+          <Link to={`/write?professor=${professor.id}`} className="btn btn-primary">{t('professor.write')}</Link>
+        </header>
+      </PageBand>
 
       <div className="grid sidebar">
         <div className="stack">

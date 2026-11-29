@@ -10,6 +10,7 @@ import { getCatalog, matchesSearch } from '../services/catalogService';
 import { getStats } from '../services/stats';
 import { CourseCard, ProfessorCard } from '../components/ItemCards';
 import { Alert, EmptyState, Loading } from '../components/Feedback';
+import { PageBand } from '../components/wind/WindArt';
 
 function passesDifficulty(stats, level) {
   if (!level) return true;
@@ -128,10 +129,12 @@ export default function BrowsePage() {
 
   return (
     <div className="stack-lg">
-      <header className="page-head">
-        <h1>{t('browse.title')}</h1>
-        <p className="muted">{t('browse.subtitle')}</p>
-      </header>
+      <PageBand tone="rose" kite="swallow">
+        <header className="page-head">
+          <h1>{t('browse.title')}</h1>
+          <p className="muted">{t('browse.subtitle')}</p>
+        </header>
+      </PageBand>
 
       <div className="tabs" role="tablist">
         <button

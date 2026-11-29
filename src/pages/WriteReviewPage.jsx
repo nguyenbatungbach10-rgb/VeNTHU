@@ -11,6 +11,7 @@ import { charCount, findContentProblems, hasReviewedCourse, submitReview, valida
 import RatingInput from '../components/RatingInput';
 import Icon from '../components/Icon';
 import { Alert, EmptyState, Loading } from '../components/Feedback';
+import { PageBand } from '../components/wind/WindArt';
 
 const EMPTY_FORM = {
   courseId: '',
@@ -169,10 +170,12 @@ export default function WriteReviewPage() {
 
   return (
     <div className="write-page">
-      <header className="page-head">
-        <h1>{t('write.title')}</h1>
-        <p className="muted">{t('write.subtitle')}</p>
-      </header>
+      <PageBand tone="sky" kite="flute">
+        <header className="page-head">
+          <h1>{t('write.title')}</h1>
+          <p className="muted">{t('write.subtitle')}</p>
+        </header>
+      </PageBand>
 
       <Alert type="info">
         {t('write.rulesReminder')} <Link to="/rules" target="_blank">{t('nav.rules')}</Link>

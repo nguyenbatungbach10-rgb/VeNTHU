@@ -27,6 +27,7 @@ import {
 } from '../services/forumService';
 import ReviewCard from '../components/ReviewCard';
 import { Alert, EmptyState, Loading } from '../components/Feedback';
+import { PageBand } from '../components/wind/WindArt';
 
 const TABS = ['pending', 'reports', 'forum', 'data'];
 
@@ -36,10 +37,12 @@ export default function AdminPage() {
 
   return (
     <div className="stack-lg">
-      <header>
-        <h1>{t('admin.title')}</h1>
-        <p className="muted">{t('admin.subtitle')}</p>
-      </header>
+      <PageBand tone="butter">
+        <header>
+          <h1>{t('admin.title')}</h1>
+          <p className="muted">{t('admin.subtitle')}</p>
+        </header>
+      </PageBand>
       <div className="tabs" role="tablist">
         {TABS.map((id) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>

@@ -124,8 +124,7 @@ export default function Layout() {
       </main>
 
       <footer className="footer">
-        <SkyEdge shape="hill-back" className="edge-back" />
-        <SkyEdge shape="hill" />
+        <SkyEdge shape="waves" />
         <div className="container footer-inner">
           <p className="footer-name">{SITE_NAME}</p>
           <div>

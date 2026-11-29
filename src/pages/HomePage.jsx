@@ -15,10 +15,11 @@ import ThreadCard from '../components/ThreadCard';
 import SignInPrompt from '../components/SignInPrompt';
 import Disclaimer from '../components/Disclaimer';
 import KiteSky from '../components/wind/KiteSky';
-import { Cloud, SkyEdge } from '../components/wind/WindArt';
+import { Cloud, Kite, SkyEdge, Spot } from '../components/wind/WindArt';
 import { Alert, EmptyState, Loading } from '../components/Feedback';
 
 const KITE_COUNT = 5;
+const STEP_SPOTS = ['reel', 'compare', 'note'];
 const HERO_GUSTS = [
   'M-40 150 C120 60 250 220 430 140 C590 66 560 -60 470 -30 C410 -8 440 62 500 44',
   'M-40 330 C160 230 330 440 560 320 C760 214 706 90 606 124 C544 148 574 224 636 200',
@@ -56,11 +57,12 @@ function HowItWorks() {
       <svg className="how-gust" viewBox="0 0 1200 300" preserveAspectRatio="none" aria-hidden="true">
         <motion.path
           style={{ pathLength: drawn }}
-          d="M-20 90 C150 10 260 190 450 130 C620 74 690 250 880 190 C1060 134 1130 40 1040 34 C980 32 985 96 1040 92"
+          d="M-20 90 C150 10 260 190 450 130 C590 86 640 214 730 174 C800 142 768 72 832 64"
         />
       </svg>
       {[1, 2, 3].map((n) => (
         <div key={n} className="how-step">
+          <Spot name={STEP_SPOTS[n - 1]} />
           <h2>{t(`home.how${n}Title`)}</h2>
           <p>{t(`home.how${n}Text`)}</p>
         </div>
@@ -131,19 +133,19 @@ export default function HomePage() {
     <div className="home">
       <section className="hero bleed">
         <svg className="hero-gusts" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          {HERO_GUSTS.map((d, i) => (
+          {HERO_GUSTS.flatMap((d) => [0, 15, 30].map((y) => ({ d, y }))).map(({ d, y }, i) => (
             <motion.path
-              key={d}
+              key={`${d}-${y}`}
               d={d}
+              transform={`translate(${y * -1.4} ${y})`}
               initial={{ pathLength: 0 }}
               animate={{ pathLength: 1 }}
-              transition={{ duration: 1.1, delay: i * 0.14, ease: [0.3, 0.7, 0.2, 1] }}
+              transition={{ duration: 1.1, delay: i * 0.09, ease: [0.3, 0.7, 0.2, 1] }}
             />
           ))}
         </svg>
         <Cloud className="cloud-a" />
         <Cloud className="cloud-b" />
-        <SkyEdge shape="hill-back" className="edge-back" />
 
         <div className="hero-text">
           <WindyTitle text={t('home.title')} />
@@ -166,7 +168,7 @@ export default function HomePage() {
         </div>
         {kiteCourses.length > 1 && <KiteSky courses={kiteCourses} />}
         <div className="hero-ground">
-          <SkyEdge shape="hill" />
+          <SkyEdge shape="bank" />
           {kiteCourses.length > 1 && <p className="kite-hint">{t('home.kiteHint')}</p>}
         </div>
       </section>
@@ -244,8 +246,8 @@ export default function HomePage() {
       )}
 
       <section className="mentor bleed">
-        <SkyEdge shape="clouds" />
         <div className="container mentor-inner">
+          <Kite kind="butterfly" />
           <h2>{t('home.mentorTitle')}</h2>
           <p>{t('home.mentorText')}</p>
           <div className="row wrap">

@@ -16,6 +16,7 @@ import SignInPrompt from '../components/SignInPrompt';
 import Disclaimer from '../components/Disclaimer';
 import { ScoreBadge } from '../components/Stars';
 import { Alert, EmptyState, Loading } from '../components/Feedback';
+import { Cloth, PageBand } from '../components/wind/WindArt';
 
 export default function CoursePage() {
   const { courseId } = useParams();
@@ -86,25 +87,30 @@ export default function CoursePage() {
 
   return (
     <div className="stack-lg">
-      <nav className="breadcrumb small" aria-label="breadcrumb">
-        <Link to="/browse">{t('nav.browse')}</Link> › <Link to="/browse?tab=courses">{t('browse.courses')}</Link> ›{' '}
-        <span>{course.code}</span>
-      </nav>
+      <PageBand tone="sky" departmentId={dept.id}>
+        <nav className="breadcrumb small" aria-label="breadcrumb">
+          <Link to="/browse">{t('nav.browse')}</Link> › <Link to="/browse?tab=courses">{t('browse.courses')}</Link> ›{' '}
+          <span>{course.code}</span>
+        </nav>
 
-      <header className="profile-head">
-        <div className="course-code course-code-lg">{course.code}</div>
-        <div className="profile-title">
-          <h1>
-            {course.name} {course.nameZh && <span className="muted">{course.nameZh}</span>}
-          </h1>
-          <p className="muted">
-            <Link to={`/browse?tab=courses&dept=${dept.id}`}>{pick(dept.name)}</Link> · {t('card.credits', { n: course.credits })}
-            {language && ` · ${pick(language)}`}
-          </p>
-          {course.isDemo && <span className="badge badge-demo">{t('common.demo')}</span>}
-        </div>
-        <Link to={`/write?course=${course.id}`} className="btn btn-primary">{t('course.write')}</Link>
-      </header>
+        <header className="profile-head">
+          <div className="course-code course-code-lg">
+            <Cloth departmentId={dept.id} />
+            <span>{course.code}</span>
+          </div>
+          <div className="profile-title">
+            <h1>
+              {course.name} {course.nameZh && <span className="muted">{course.nameZh}</span>}
+            </h1>
+            <p className="muted">
+              <Link to={`/browse?tab=courses&dept=${dept.id}`}>{pick(dept.name)}</Link> · {t('card.credits', { n: course.credits })}
+              {language && ` · ${pick(language)}`}
+            </p>
+            {course.isDemo && <span className="badge badge-demo">{t('common.demo')}</span>}
+          </div>
+          <Link to={`/write?course=${course.id}`} className="btn btn-primary">{t('course.write')}</Link>
+        </header>
+      </PageBand>
 
       <div className="grid sidebar">
         <div className="stack">

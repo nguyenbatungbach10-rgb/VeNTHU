@@ -8,6 +8,7 @@ import { getCatalog, matchesSearch, toMillis } from '../services/catalogService'
 import { getThreads } from '../services/forumService';
 import ThreadCard from '../components/ThreadCard';
 import { Alert, EmptyState, Loading } from '../components/Feedback';
+import { PageBand } from '../components/wind/WindArt';
 
 export default function ForumPage() {
   const { t, pick } = useLanguage();
@@ -51,13 +52,15 @@ export default function ForumPage() {
 
   return (
     <div className="stack-lg">
-      <header className="page-head row between wrap">
-        <div>
-          <h1>{t('forum.title')}</h1>
-          <p className="muted">{t('forum.subtitle')}</p>
-        </div>
-        <Link to="/forum/new" className="btn btn-primary">{t('forum.ask')}</Link>
-      </header>
+      <PageBand tone="gold" kite="fish">
+        <header className="page-head row between wrap">
+          <div>
+            <h1>{t('forum.title')}</h1>
+            <p className="muted">{t('forum.subtitle')}</p>
+          </div>
+          <Link to="/forum/new" className="btn btn-primary">{t('forum.ask')}</Link>
+        </header>
+      </PageBand>
 
       <aside className="disclaimer compact" role="note">
         <p>{t('forum.note')}</p>

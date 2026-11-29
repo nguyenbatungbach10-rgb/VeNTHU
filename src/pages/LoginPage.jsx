@@ -74,8 +74,8 @@ export default function LoginPage() {
       <div className="auth-poster" aria-hidden="true">
         <p>{t('home.title')}</p>
         <Cloud />
-        <Kite tail />
-        <SkyEdge shape="hill" />
+        <Kite kind="fish" />
+        <SkyEdge shape="bank" />
       </div>
       <div className="card auth-card">
         <h1>{mode === 'signup' ? t('login.signupTitle') : mode === 'reset' ? t('login.resetTitle') : t('login.title')}</h1>
