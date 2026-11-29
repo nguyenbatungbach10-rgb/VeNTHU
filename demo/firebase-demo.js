@@ -91,6 +91,11 @@ export async function getDocs({ path, filters }) {
   return { docs, size: docs.length, empty: docs.length === 0 };
 }
 
+export async function getCountFromServer(q) {
+  const { size } = await getDocs(q);
+  return { data: () => ({ count: size }) };
+}
+
 export async function setDoc(ref, data, options) {
   store.set(ref.path, options?.merge ? { ...store.get(ref.path), ...data } : { ...data });
 }

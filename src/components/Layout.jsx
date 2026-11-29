@@ -6,6 +6,7 @@ import { motion } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
 import { LANGUAGES, useLanguage } from '../i18n/LanguageContext';
 import { signOutUser } from '../services/authService';
+import { getModerationCounts } from '../services/moderationCounts';
 import { SITE_NAME } from '../config';
 import Icon from './Icon';
 import { BrandMark, SkyEdge } from './wind/WindArt';
@@ -23,6 +24,22 @@ export default function Layout() {
     setMenuOpen(false);
   }, [pathname]);
 
+  // Admins see how many reviews and reports are waiting, e.g. "Admin (3)". Refreshed on every page change.
+  const [waiting, setWaiting] = useState(0);
+  useEffect(() => {
+    if (!isAdmin) {
+      setWaiting(0);
+      return undefined;
+    }
+    let active = true;
+    getModerationCounts()
+      .then((counts) => active && setWaiting(counts.total))
+      .catch(() => active && setWaiting(0));
+    return () => {
+      active = false;
+    };
+  }, [isAdmin, pathname]);
+
   async function handleSignOut() {
     await signOutUser();
     navigate('/');
@@ -34,7 +51,7 @@ export default function Layout() {
     { to: '/write', label: t('nav.write') },
     { to: '/rules', label: t('nav.rules') },
   ];
-  if (isAdmin) links.push({ to: '/admin', label: t('nav.admin') });
+  if (isAdmin) links.push({ to: '/admin', label: waiting > 0 ? `${t('nav.admin')} (${waiting})` : t('nav.admin') });
 
   return (
     <div className="app-shell">
