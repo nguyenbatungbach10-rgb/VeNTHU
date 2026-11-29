@@ -452,6 +452,7 @@ const en = {
   'forum.errNickname': 'The nickname must be {nmin}–{nmax} characters and must not be an email address.',
   'forum.errAgree': 'Tick the box to confirm your post follows the rules.',
   'forum.errReply': 'Your answer must be {min}–{max} characters.',
+  'forum.errTooFast': 'You just posted. Please wait {s} seconds before posting again.',
   'forum.errDenied':
     'The server refused this post. Check that your email is verified. Accounts that broke the rules may be blocked.',
   'forum.notFound': 'This question doesn’t exist or was removed',
@@ -953,6 +954,7 @@ const vi = {
   'forum.errNickname': 'Biệt danh cần từ {nmin} đến {nmax} ký tự và không được là địa chỉ email.',
   'forum.errAgree': 'Hãy đánh dấu ô xác nhận bài viết tuân thủ quy định.',
   'forum.errReply': 'Câu trả lời cần từ {min} đến {max} ký tự.',
+  'forum.errTooFast': 'Bạn vừa đăng bài. Vui lòng chờ {s} giây rồi đăng tiếp.',
   'forum.errDenied':
     'Máy chủ từ chối bài viết. Hãy kiểm tra email đã được xác minh. Tài khoản vi phạm quy định có thể đã bị khóa.',
   'forum.notFound': 'Câu hỏi không tồn tại hoặc đã bị gỡ',

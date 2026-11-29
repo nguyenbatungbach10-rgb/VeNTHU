@@ -1,7 +1,7 @@
 # VeNTHU database (Cloud Firestore)
 
 Firestore stores **documents** (like JSON objects) inside **collections** (like folders).
-VeNTHU uses 10 collections (plus one sub-collection). The ones marked 🔒 are private.
+VeNTHU uses 11 collections (plus one sub-collection). The ones marked 🔒 are private.
 
 ```
 professors/{professorId}          public catalog
@@ -13,6 +13,7 @@ forumThreads/{threadId}           forum questions (public)
   └─ replies/{replyId}            answers to one question (public)
 forumReports/{threadId}_{target}_{uid} 🔒 reports on forum posts
 meta/catalog                      public summary of all professors + courses (saves reads)
+postLimits/{uid}               🔒 when this account last posted in the forum (spam limit)
 admins/{uid}                   🔒 moderators (added by hand in the Firebase console)
 banned/{uid}                   🔒 accounts that may no longer post
 ```
@@ -227,6 +228,7 @@ enough for roughly 2,000 professors + courses. Beyond that, split it (e.g. one s
 | reports | – | create (once per review) | read, resolve, delete |
 | forumThreads, replies | read **visible** | create; mark best answer (asker); delete own | read all, hide/unhide, delete |
 | forumReports | – | create (once per post) | read, resolve, delete |
+| postLimits | – | read/write **own**, at most one forum post every 30 s | delete |
 | admins | – | check if **self** is admin | (console only) |
 | banned | – | – | read, write |
 

@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { findDepartment } from '../data/constants';
-import { FORUM_REPLY_MAX, NICKNAME_MAX, NICKNAME_MIN, FORUM_REPLY_MIN } from '../config';
+import { FORUM_POST_GAP_SECONDS, FORUM_REPLY_MAX, FORUM_REPLY_MIN, NICKNAME_MAX, NICKNAME_MIN } from '../config';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getCatalog } from '../services/catalogService';
@@ -96,7 +96,7 @@ export default function ThreadPage() {
       setReply((r) => ({ ...r, body: '' }));
       await load();
     } catch (err) {
-      setErrors([err?.code === 'permission-denied' ? 'forum.errDenied' : 'write.errGeneric']);
+      setErrors([err?.code === 'venthu/too-fast' ? 'forum.errTooFast' : err?.code === 'permission-denied' ? 'forum.errDenied' : 'write.errGeneric']);
     } finally {
       setBusy(false);
     }
@@ -117,7 +117,7 @@ export default function ThreadPage() {
   const dept = thread.departmentId ? findDepartment(thread.departmentId) : null;
   // Best answer first, then oldest to newest.
   const sorted = [...replies].sort((a, b) => (b.id === thread.acceptedReplyId) - (a.id === thread.acceptedReplyId));
-  const vars = { min: FORUM_REPLY_MIN, max: FORUM_REPLY_MAX, nmin: NICKNAME_MIN, nmax: NICKNAME_MAX };
+  const vars = { min: FORUM_REPLY_MIN, max: FORUM_REPLY_MAX, nmin: NICKNAME_MIN, nmax: NICKNAME_MAX, s: FORUM_POST_GAP_SECONDS };
 
   return (
     <div className="stack-lg thread-page">

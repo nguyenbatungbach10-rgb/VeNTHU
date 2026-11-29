@@ -31,6 +31,8 @@ export const FORUM_REPLY_MAX = 2000;
 export const NICKNAME_MIN = 2;
 export const NICKNAME_MAX = 30;
 export const FORUM_MAX_COURSES = 3; // courses a question can be linked to
+// One forum post (question or answer) per account every N seconds, against spam (also in firestore.rules -> postLimits).
+export const FORUM_POST_GAP_SECONDS = 30;
 export const FORUM_PAGE_SIZE = 100; // threads loaded on the forum page (most recent activity first)
 
 // A professor or course needs at least this many reviews before we highlight it on the home page.

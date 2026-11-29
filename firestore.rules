@@ -107,6 +107,13 @@ service cloud.firestore {
         && d.acceptedReplyId == '';
     }
 
+    // Spam limit: every new forum question or answer must also stamp postLimits/{uid} with the
+    // current time in the same batch. The postLimits rule below refuses the stamp if the previous
+    // post was less than 30 seconds ago. (Also in src/config.js -> FORUM_POST_GAP_SECONDS.)
+    function stampsPostLimit() {
+      return getAfter(/databases/$(database)/documents/postLimits/$(request.auth.uid)).data.lastPostAt == request.time;
+    }
+
     // Forum: someone answered. The answer is created in the same batch, and the question's
     // counter goes up by exactly 1 (see the replies rule, which checks lastReplyId).
     function isReplyCounterUpdate(threadId) {
@@ -230,7 +237,7 @@ service cloud.firestore {
     match /forumThreads/{threadId} {
       allow read: if resource.data.status == 'visible' || isAdmin();
       // Admins can create questions directly (used by Admin -> Data -> Load demo data).
-      allow create: if isAdmin() || (isVerifiedUser() && notBanned() && validNewThread());
+      allow create: if isAdmin() || (isVerifiedUser() && notBanned() && validNewThread() && stampsPostLimit());
       allow update: if isAdmin()
         || isReplyCounterUpdate(threadId)
         || isBestAnswerChange(threadId)
@@ -250,7 +257,8 @@ service cloud.firestore {
           && request.resource.data.status == 'visible'
           && request.resource.data.createdAt == request.time
           && get(/databases/$(database)/documents/forumThreads/$(threadId)).data.status == 'visible'
-          && getAfter(/databases/$(database)/documents/forumThreads/$(threadId)).data.lastReplyId == replyId);
+          && getAfter(/databases/$(database)/documents/forumThreads/$(threadId)).data.lastReplyId == replyId
+          && stampsPostLimit());
         allow update: if isAdmin() || isOwnDeletion();
         allow delete: if isAdmin();
       }
@@ -268,6 +276,19 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time
         && exists(/databases/$(database)/documents/forumThreads/$(request.resource.data.threadId));
       allow read, update, delete: if isAdmin();
+    }
+
+    // One document per account: when it last posted in the forum (see stampsPostLimit above).
+    match /postLimits/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['lastPostAt'])
+        && request.resource.data.lastPostAt == request.time;
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['lastPostAt'])
+        && request.resource.data.lastPostAt == request.time
+        && request.time > resource.data.lastPostAt + duration.value(30, 's');
+      allow delete: if isAdmin();
     }
 
     // ---------- admin-only collections ----------
