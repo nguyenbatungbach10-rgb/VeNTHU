@@ -14,7 +14,6 @@ import {
   requestReviewRemoval,
 } from '../services/reviewService';
 import { authErrorKey, confirmPassword, deleteCurrentAccount } from '../services/authService';
-import { deleteMyPostLimit } from '../services/forumService';
 import ReviewCard from '../components/ReviewCard';
 import { Alert, EmptyState, Loading } from '../components/Feedback';
 import useDocumentTitle from '../hooks/useDocumentTitle';
@@ -204,7 +203,6 @@ function DeleteAccount() {
     try {
       const uid = user.uid;
       await deleteMyUnpublishedReviews(uid);
-      await deleteMyPostLimit(uid).catch(() => {});
       try {
         window.localStorage.removeItem(`venthu.nickname.${uid}`);
       } catch {

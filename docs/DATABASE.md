@@ -190,6 +190,12 @@ and that `replyCount` grows by exactly 1.
 **Who can change what:** the asker can mark/unmark the best answer and delete their question; any author can delete
 their own post (status → `"deleted"`); moderators can hide or unhide anything. Nobody can edit someone else's text.
 
+**Privacy note (known limitation):** forum posts are public and store `authorId`, the Firebase UID. A UID is a random
+string, not an email, and reviews never store it, so nobody can link a forum post to a person or to their reviews. But
+someone reading the raw database can tell that two posts with different nicknames come from the same account. Hiding
+that would need a private `forumOwners` collection like `reviewOwners`, and changes to the rules and the thread page.
+We chose not to do it for now: most people keep one nickname anyway, so it would add little.
+
 ### 🔒 `forumReports/{threadId}_{target}_{uid}`
 `target` is `"thread"` for the question itself, or the reply ID. Same fields as review reports, with `threadId` and
 `target` instead of `reviewId`. One report per post per account.
@@ -228,7 +234,7 @@ enough for roughly 2,000 professors + courses. Beyond that, split it (e.g. one s
 | reports | – | create (once per review) | read, resolve, delete |
 | forumThreads, replies | read **visible** | create; mark best answer (asker); delete own | read all, hide/unhide, delete |
 | forumReports | – | create (once per post) | read, resolve, delete |
-| postLimits | – | read/write/delete **own**, at most one forum post every 30 s | delete |
+| postLimits | – | read/write **own**, at most one forum post every 30 s (cannot delete it: that would reset the limit) | delete |
 | admins | – | check if **self** is admin | (console only) |
 | banned | – | – | read, write |
 

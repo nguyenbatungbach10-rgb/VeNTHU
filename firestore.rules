@@ -288,7 +288,8 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['lastPostAt'])
         && request.resource.data.lastPostAt == request.time
         && request.time > resource.data.lastPostAt + duration.value(30, 's');
-      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      // Not even by its owner: deleting it would reset the 30-second limit.
+      allow delete: if isAdmin();
     }
 
     // ---------- admin-only collections ----------
