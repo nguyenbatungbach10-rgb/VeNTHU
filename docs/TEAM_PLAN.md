@@ -67,8 +67,9 @@ firebase.json  .firebaserc  firestore.rules  firestore.indexes.json  vercel.json
 src/main.jsx  src/App.jsx  src/firebase.js  src/config.js  src/styles.css
 src/context/AuthContext.jsx  src/services/authService.js
 src/i18n/LanguageContext.jsx  src/i18n/translations.js  src/data/constants.js
-src/components/Layout.jsx  Feedback.jsx  Disclaimer.jsx  RequireAuth.jsx  SignInPrompt.jsx
-src/pages/LoginPage.jsx  VerifyEmailPage.jsx  RulesPage.jsx  NotFoundPage.jsx  SetupNeededPage.jsx
+src/components/Layout.jsx  Feedback.jsx  Disclaimer.jsx  RequireAuth.jsx  SignInPrompt.jsx  LegalText.jsx
+src/pages/LoginPage.jsx  VerifyEmailPage.jsx  RulesPage.jsx  PrivacyPage.jsx  TermsPage.jsx
+src/pages/NotFoundPage.jsx  SetupNeededPage.jsx
 ```
 
 **Understand these ideas:** React context (`useAuth`, `useLanguage`), protected routes (`RequireAuth`), Firebase email
@@ -76,6 +77,8 @@ verification and why we refresh the token (`refreshUser`), and how `firestore.ru
 
 **Test checklist**
 - [ ] Sign up with any email (Gmail, Outlook, school) → verification page. The same email twice → "already exists".
+- [ ] Sign-up is refused until both boxes are ticked: the rules, and the Terms of Service + Privacy Policy.
+- [ ] `/privacy` and `/terms` open from the footer and from `/rules`, in both languages, with the email address from `src/config.js`.
 - [ ] Before clicking the email link: "I’ve clicked the link" says not verified; `/write` and `/forum/new` redirect to `/verify`.
 - [ ] After verifying: sign out, sign in, wrong password message, "Forgot your password?" email arrives.
 - [ ] EN/ZH toggle changes every page, and the choice is remembered after a reload.
@@ -111,6 +114,8 @@ from one summary document (`meta/catalog`).
 - [ ] A shared link like `/browse?dept=phys` opens with the same filters.
 - [ ] Course page numbers match the reviews (count them by hand for one course).
 - [ ] Course page with two professors (General Physics I) lists both names without scores, and the reviews can be filtered by professor.
+- [ ] A course with 1 or 2 approved reviews shows "Not enough reviews yet (n/3)" and no averages. It comes last in "Highest rated" and "Easiest first", and the rating and difficulty filters leave it out.
+- [ ] Home page: only courses with 3 or more reviews fly as kites. With fewer than two such courses there are no kites and no kite hint.
 - [ ] Signed out: averages visible, review text replaced by the sign-in card.
 - [ ] Old professor links: `/professors/elena-hsu` opens the courses Elena Hsu teaches, and `/professors/nobody` opens `/browse`.
 

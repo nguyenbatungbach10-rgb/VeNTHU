@@ -1,5 +1,6 @@
 // Rating display (five small kites) and the score kite.
 // Owner: Quang
+import { hasEnoughReviews } from '../services/stats';
 
 function Kites() {
   return [0, 1, 2, 3, 4].map((n) => (
@@ -21,7 +22,7 @@ export default function Stars({ value = 0, max = 5, size = 'md' }) {
   );
 }
 
-// A blue kite for 4+, yellow for 3+, pink below 3, grey when there are no reviews yet.
+// A blue kite for 4+, yellow for 3+, pink below 3, grey when there are not enough reviews yet.
 // No warning colours on purpose: a low score is information, not an alarm. The number is always shown.
 export function scoreTone(value, count = 1) {
   if (!count) return 'none';
@@ -29,9 +30,10 @@ export function scoreTone(value, count = 1) {
 }
 
 export function ScoreBadge({ value = 0, count = 0, size = 'md' }) {
+  const shown = hasEnoughReviews({ count });
   return (
-    <span className={`score-badge score-${scoreTone(value, count)} score-badge-${size}`}>
-      <span>{count > 0 ? value.toFixed(1) : '–'}</span>
+    <span className={`score-badge score-${scoreTone(value, shown ? count : 0)} score-badge-${size}`}>
+      <span>{shown ? value.toFixed(1) : '–'}</span>
     </span>
   );
 }

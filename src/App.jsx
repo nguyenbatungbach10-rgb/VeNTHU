@@ -20,6 +20,8 @@ const ForumPage = lazy(() => import('./pages/ForumPage'));
 const NewThreadPage = lazy(() => import('./pages/NewThreadPage'));
 const ThreadPage = lazy(() => import('./pages/ThreadPage'));
 const RulesPage = lazy(() => import('./pages/RulesPage'));
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage'));
+const TermsPage = lazy(() => import('./pages/TermsPage'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const VerifyEmailPage = lazy(() => import('./pages/VerifyEmailPage'));
 const AdminPage = lazy(() => import('./pages/AdminPage'));
@@ -64,6 +66,8 @@ export default function App() {
             }
           />
           <Route path="rules" element={<RulesPage />} />
+          <Route path="privacy" element={<PrivacyPage />} />
+          <Route path="terms" element={<TermsPage />} />
           <Route path="login" element={<LoginPage />} />
           <Route path="verify" element={<VerifyEmailPage />} />
           <Route

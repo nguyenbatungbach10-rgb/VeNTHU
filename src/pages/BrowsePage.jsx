@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { COURSE_LANGUAGES, DEPARTMENTS, findDepartment } from '../data/constants';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getCatalog, matchesSearch } from '../services/catalogService';
-import { getStats } from '../services/stats';
+import { getStats, hasEnoughReviews } from '../services/stats';
 import { CourseCard, ProfessorCard } from '../components/ItemCards';
 import { Alert, EmptyState, Loading } from '../components/Feedback';
 import { PageBand } from '../components/wind/WindArt';
@@ -15,7 +15,7 @@ import useDocumentTitle from '../hooks/useDocumentTitle';
 
 function passesDifficulty(stats, level) {
   if (!level) return true;
-  if (!stats.count) return false;
+  if (!hasEnoughReviews(stats)) return false;
   if (level === 'easy') return stats.difficulty <= 2.5;
   if (level === 'medium') return stats.difficulty > 2.5 && stats.difficulty <= 3.5;
   return stats.difficulty > 3.5; // 'hard'
@@ -23,16 +23,18 @@ function passesDifficulty(stats, level) {
 
 function passesRating(stats, minRating) {
   if (!minRating) return true;
-  return stats.count > 0 && stats.overall >= Number(minRating);
+  return hasEnoughReviews(stats) && stats.overall >= Number(minRating);
 }
 
 function sortItems(items, sort, nameOf) {
   const unratedLast = (a, b, compare) => {
     const sa = getStats(a);
     const sb = getStats(b);
-    if (!sa.count && !sb.count) return nameOf(a).localeCompare(nameOf(b));
-    if (!sa.count) return 1;
-    if (!sb.count) return -1;
+    const shownA = hasEnoughReviews(sa);
+    const shownB = hasEnoughReviews(sb);
+    if (!shownA && !shownB) return nameOf(a).localeCompare(nameOf(b));
+    if (!shownA) return 1;
+    if (!shownB) return -1;
     return compare(sa, sb);
   };
   const list = [...items];
