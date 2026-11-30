@@ -329,6 +329,19 @@ const en = {
   'rules.privacy4': 'Forum posts show the nickname you choose, never your email.',
   'rules.legal': 'Full details: [Privacy Policy](/privacy) and [Terms of Service](/terms).',
 
+  // first-visit notice: the posting rules in short (it reuses the rules.do/dont lines above)
+  'notice.title': 'Before you post on {site}',
+  'notice.intro':
+    'Reviews only help when they are honest, fair and safe for everyone, professors included. When you write a review or post in the forum:',
+  'notice.warnTitle': 'If you break the rules',
+  'notice.warn1':
+    'A moderator checks every review and forum post first. Posts that break the rules are rejected, and published ones can be removed at any time.',
+  'notice.warn2': 'Accounts that break the rules can be suspended or deleted. Repeat offenders lose the right to post.',
+  'notice.warn3':
+    'Posts are anonymous, but you are still legally responsible for them. Defamation, privacy violations or copyright infringement can lead to liability under Taiwanese law and to discipline by NTHU.',
+  'notice.agree': 'I understand and will follow the rules',
+  'notice.readAll': 'Read all the rules',
+
   // page not found
   'notFound.title': 'Page not found',
   'notFound.text': 'The link may be old or mistyped.',
@@ -969,6 +982,16 @@ const zh = {
   'rules.privacy3': '匿名不代表不必負責。撰寫時請想像教授會讀到，因為真的有可能。',
   'rules.privacy4': '討論區的貼文會顯示你選擇的暱稱，絕不會顯示電子郵件。',
   'rules.legal': '完整內容請見[隱私權政策](/privacy)及[服務條款](/terms)。',
+
+  // first-visit notice
+  'notice.title': '在 {site} 發文之前',
+  'notice.intro': '評價必須誠實、公正，並且對每個人（包括教授）都安全，才能真正幫助同學。撰寫評價或在討論區發文時，請遵守以下規範：',
+  'notice.warnTitle': '違反規範的後果',
+  'notice.warn1': '每則評價和討論區貼文都會先經過版主審核。違規的貼文不會被刊登，已公開的內容也可能隨時被刪除。',
+  'notice.warn2': '違規帳號可能被停權或刪除，屢次違規者將失去發文權限。',
+  'notice.warn3': '貼文是匿名的，但你仍須負法律責任。損害他人名譽、侵害隱私或侵害著作權，可能依中華民國法律負擔民事或刑事責任，也可能受到清大的懲處。',
+  'notice.agree': '我已了解，並會遵守規範',
+  'notice.readAll': '閱讀完整規範',
   'rules.contactTitle': '聯絡我們',
   'rules.contactText': '如果教授或同學認為某則評價違反規範，也可以寄信給團隊：',
   'rules.forumTitle': '討論區規範',
