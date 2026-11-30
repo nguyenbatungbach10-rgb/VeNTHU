@@ -4,9 +4,25 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="VeNTHU: honest experiences from NTHU students who already took the course." />
+    <meta name="description" content="VENTHU: honest experiences from NTHU students who already took the course." />
     <meta name="robots" content="noindex" />
-    <title>VeNTHU · Know before you enroll</title>
+    <title>VENTHU · Know before you enroll</title>
+    <script>
+      // Set light or dark before anything is drawn, so the page never flashes the wrong colours.
+      // The button that changes it is in src/hooks/useTheme.js.
+      (function () {
+        var theme;
+        try {
+          theme = localStorage.getItem('venthu.theme');
+        } catch (error) {
+          // storage is blocked: follow the device
+        }
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

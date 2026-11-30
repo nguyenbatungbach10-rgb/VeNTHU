@@ -1,6 +1,6 @@
-// The drawings that make VeNTHU look like VeNTHU: block-printed kites over Hsinchu's windy coast.
+// The drawings that make VENTHU look like VENTHU: block-printed kites over Hsinchu's windy coast.
 // The artwork itself is in src/assets/art (SVG files: open them in Figma, Illustrator or Inkscape).
-// Scenery with a day and a night version is set in styles.css (--art-...).
+// Scenery with a day and a night version is set in styles.css (see "artwork"). Shore.jsx draws the coast.
 import butterfly from '../../assets/art/kite-butterfly.svg';
 import fish from '../../assets/art/kite-fish.svg';
 import flute from '../../assets/art/kite-flute.svg';

@@ -4,7 +4,7 @@ export default function SetupNeededPage() {
   return (
     <main className="container main">
       <article className="card prose setup-card">
-        <h1>VeNTHU needs Firebase settings</h1>
+        <h1>VENTHU needs Firebase settings</h1>
         <p>The app could not find your Firebase keys. To fix it:</p>
         <ol>
           <li>Copy <code>.env.example</code> to a new file called <code>.env.local</code> (in the project root, next to <code>package.json</code>).</li>

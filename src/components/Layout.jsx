@@ -1,12 +1,13 @@
-// The frame around every page: top navigation, language toggle, footer.
+// The frame around every page: top navigation, language and light/dark toggles, footer.
 // Owner: Thinh
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
 import { LANGUAGES, useLanguage } from '../i18n/LanguageContext';
 import { signOutUser } from '../services/authService';
 import { getModerationCounts } from '../services/moderationCounts';
+import useTheme from '../hooks/useTheme';
 import { SITE_NAME } from '../config';
 import Icon from './Icon';
 import { Loading } from './Feedback';
@@ -14,8 +15,11 @@ import { BrandMark, SkyEdge } from './wind/WindArt';
 
 export default function Layout() {
   const { t, lang, setLang } = useLanguage();
+  const { theme, toggleTheme } = useTheme();
   const { user, isAdmin } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef(null);
+  const still = useReducedMotion();
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
@@ -40,6 +44,18 @@ export default function Layout() {
       active = false;
     };
   }, [isAdmin, pathname]);
+
+  // On a phone, the open menu pushes the horizon off the home page's first screen.
+  // Close it and glide down, so the visitor sees the sun or the moon rise.
+  function handleTheme() {
+    const ground = menuOpen && !still && document.querySelector('.hero-ground');
+    if (ground && ground.getBoundingClientRect().bottom > window.innerHeight) {
+      setMenuOpen(false);
+      menuButton.current.focus({ preventScroll: true });
+      requestAnimationFrame(() => ground.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+    }
+    toggleTheme();
+  }
 
   async function handleSignOut() {
     await signOutUser();
@@ -66,6 +82,7 @@ export default function Layout() {
           </Link>
 
           <button
+            ref={menuButton}
             type="button"
             className="menu-button"
             aria-expanded={menuOpen}
@@ -102,6 +119,22 @@ export default function Layout() {
                   </button>
                 ))}
               </div>
+
+              <button type="button" className="theme-toggle" onClick={handleTheme}>
+                <span className="sr-only">{t(theme === 'dark' ? 'nav.toLight' : 'nav.toDark')}</span>
+                {/* The icon is what is in the sky now. It leaves and rises the same way as on the home page. */}
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={theme}
+                    className="theme-icon"
+                    initial={{ y: 40 }}
+                    animate={{ y: 0, transition: { duration: 0.5, ease: [0.16, 0.84, 0.3, 1] } }}
+                    exit={{ y: -40, transition: { duration: 0.35, ease: [0.55, 0, 0.8, 0.5] } }}
+                  >
+                    <Icon name={theme === 'dark' ? 'moon' : 'sun'} />
+                  </motion.span>
+                </AnimatePresence>
+              </button>
 
               {user ? (
                 <>

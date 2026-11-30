@@ -1,11 +1,11 @@
 // Owner: Thinh
 // ------------------------------------------------------------
-// VeNTHU site settings. Change things here, not all over the code.
+// VENTHU site settings. Change things here, not all over the code.
 // If you change a rule marked "(also in firestore.rules)", change it there too,
 // because the server checks are the ones that really protect the data.
 // ------------------------------------------------------------
 
-export const SITE_NAME = 'VeNTHU';
+export const SITE_NAME = 'VENTHU';
 
 // Accounts: any email address works, but it must be verified (the student clicks the link
 // in the verification email) before they can read review text, write reviews or post in the forum.

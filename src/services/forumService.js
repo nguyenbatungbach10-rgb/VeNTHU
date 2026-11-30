@@ -300,7 +300,7 @@ export function banUser(uid, reason) {
 
 // ---------- display helper ----------
 
-// "3 hours ago" / "3 giờ trước"
+// "3 hours ago" / "3 小時前"
 export function timeAgo(value, lang = 'en') {
   const date = toDate(value);
   if (!date) return '';
@@ -313,7 +313,7 @@ export function timeAgo(value, lang = 'en') {
     ['hour', 3600],
     ['minute', 60],
   ];
-  const format = new Intl.RelativeTimeFormat(lang === 'vi' ? 'vi' : 'en', { numeric: 'auto' });
+  const format = new Intl.RelativeTimeFormat(lang === 'zh' ? 'zh-TW' : 'en', { numeric: 'auto' });
   for (const [unit, size] of units) {
     if (Math.abs(seconds) >= size) return format.format(Math.round(seconds / size), unit);
   }

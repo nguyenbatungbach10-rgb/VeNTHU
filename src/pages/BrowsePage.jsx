@@ -97,7 +97,7 @@ export default function BrowsePage() {
           p.name,
           p.nameZh,
           deptInfo.name.en,
-          deptInfo.name.vi,
+          deptInfo.name.zh,
           ...taught.flatMap((c) => [c.code, c.name, c.nameZh]),
         ];
         return (
@@ -114,7 +114,7 @@ export default function BrowsePage() {
       const s = getStats(c);
       const deptInfo = findDepartment(c.departmentId);
       const teachers = (c.professorIds || []).map((id) => catalog.professorMap[id]?.name);
-      const searchable = [c.code, c.name, c.nameZh, deptInfo.name.en, deptInfo.name.vi, ...teachers];
+      const searchable = [c.code, c.name, c.nameZh, deptInfo.name.en, deptInfo.name.zh, ...teachers];
       return (
         (!dept || c.departmentId === dept)
         && (!language || c.language === language)
