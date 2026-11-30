@@ -2716,6 +2716,13 @@ textarea:focus {
 .prose li + li {
   margin-top: 8px;
 }
+.legal ul + p,
+.legal ol + p {
+  margin-top: 18px;
+}
+.legal li > ul {
+  margin-top: 8px;
+}
 .setup-card {
   gap: 16px;
 }

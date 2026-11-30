@@ -2,6 +2,7 @@
 // Owner: Thinh
 import { useLanguage } from '../i18n/LanguageContext';
 import { CONTACT_EMAIL, SITE_NAME } from '../config';
+import { InlineText } from '../components/LegalText';
 import { PageBand } from '../components/wind/WindArt';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 
@@ -58,6 +59,7 @@ export default function RulesPage() {
           <li>{t('rules.privacy4')}</li>
           <li>{t('rules.privacy3')}</li>
         </ul>
+        <p><InlineText text={t('rules.legal')} /></p>
       </section>
 
       <section>
