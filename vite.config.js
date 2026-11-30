@@ -10,6 +10,9 @@ export default defineConfig(({ mode, command }) => {
   const demo = mode === 'demo' && command === 'serve';
   return {
     plugins: [react()],
+    // The kite-cloth prints stay separate files, so a page downloads only the departments it shows
+    // (inlined, all 43 would be in the stylesheet every page waits for).
+    build: { assetsInlineLimit: (file) => (/[\\/]cloth-[\w-]+\.svg$/.test(file) ? false : undefined) },
     resolve: demo ? { alias: [{ find: /^firebase\/(app|auth|firestore|firestore\/lite)$/, replacement: demoBackend }] } : {},
     define: demo
       ? {

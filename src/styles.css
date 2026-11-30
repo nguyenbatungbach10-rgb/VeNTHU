@@ -663,10 +663,11 @@ button {
   height: auto;
 }
 
-/* kite cloth: one print per department */
+/* kite cloth: one print per department. A department without its own print yet gets the "other" one. */
 .cloth {
   display: inline-block;
   flex-shrink: 0;
+  background-image: url('./assets/art/cloth-other.svg');
   background-size: 48px;
   border: 2px solid var(--ink);
   border-radius: var(--cut-small);
@@ -697,6 +698,108 @@ button {
 }
 .cloth-other {
   background-image: url('./assets/art/cloth-other.svg');
+}
+.cloth-astr {
+  background-image: url('./assets/art/cloth-astr.svg');
+}
+.cloth-bme {
+  background-image: url('./assets/art/cloth-bme.svg');
+}
+.cloth-bmes {
+  background-image: url('./assets/art/cloth-bmes.svg');
+}
+.cloth-che {
+  background-image: url('./assets/art/cloth-che.svg');
+}
+.cloth-cl {
+  background-image: url('./assets/art/cloth-cl.svg');
+}
+.cloth-coe {
+  background-image: url('./assets/art/cloth-coe.svg');
+}
+.cloth-eecs {
+  background-image: url('./assets/art/cloth-eecs.svg');
+}
+.cloth-ipmt {
+  background-image: url('./assets/art/cloth-ipmt.svg');
+}
+.cloth-kee {
+  background-image: url('./assets/art/cloth-kee.svg');
+}
+.cloth-kipe {
+  background-image: url('./assets/art/cloth-kipe.svg');
+}
+.cloth-kel {
+  background-image: url('./assets/art/cloth-kel.svg');
+}
+.cloth-ess {
+  background-image: url('./assets/art/cloth-ess.svg');
+}
+.cloth-keni {
+  background-image: url('./assets/art/cloth-keni.svg');
+}
+.cloth-hss {
+  background-image: url('./assets/art/cloth-hss.svg');
+}
+.cloth-ieem {
+  background-image: url('./assets/art/cloth-ieem.svg');
+}
+.cloth-ibp {
+  background-image: url('./assets/art/cloth-ibp.svg');
+}
+.cloth-imba {
+  background-image: url('./assets/art/cloth-imba.svg');
+}
+.cloth-kss {
+  background-image: url('./assets/art/cloth-kss.svg');
+}
+.cloth-lang {
+  background-image: url('./assets/art/cloth-lang.svg');
+}
+.cloth-lst {
+  background-image: url('./assets/art/cloth-lst.svg');
+}
+.cloth-ls {
+  background-image: url('./assets/art/cloth-ls.svg');
+}
+.cloth-ms {
+  background-image: url('./assets/art/cloth-ms.svg');
+}
+.cloth-dms {
+  background-image: url('./assets/art/cloth-dms.svg');
+}
+.cloth-pe {
+  background-image: url('./assets/art/cloth-pe.svg');
+}
+.cloth-pme {
+  background-image: url('./assets/art/cloth-pme.svg');
+}
+.cloth-qf {
+  background-image: url('./assets/art/cloth-qf.svg');
+}
+.cloth-iss {
+  background-image: url('./assets/art/cloth-iss.svg');
+}
+.cloth-kspe {
+  background-image: url('./assets/art/cloth-kspe.svg');
+}
+.cloth-stat {
+  background-image: url('./assets/art/cloth-stat.svg');
+}
+.cloth-aia {
+  background-image: url('./assets/art/cloth-aia.svg');
+}
+.cloth-teacher {
+  background-image: url('./assets/art/cloth-teacher.svg');
+}
+.cloth-jita {
+  background-image: url('./assets/art/cloth-jita.svg');
+}
+.cloth-tm {
+  background-image: url('./assets/art/cloth-tm.svg');
+}
+.cloth-thc {
+  background-image: url('./assets/art/cloth-thc.svg');
 }
 
 /* ---------- page band: the coloured strip behind a page title ---------- */
