@@ -9,6 +9,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { getCatalog } from '../services/catalogService';
 import { charCount, findContentProblems, hasReviewedCourse, submitReview, validateReview } from '../services/reviewService';
 import RatingInput from '../components/RatingInput';
+import CoursePicker from '../components/CoursePicker';
 import Icon from '../components/Icon';
 import { Alert, EmptyState, Loading } from '../components/Feedback';
 import { PageBand } from '../components/wind/WindArt';
@@ -175,6 +176,13 @@ function WriteReviewForm() {
   const course = catalog.courseMap[form.courseId];
   const teachers = (course?.professorIds || []).map((id) => catalog.professorMap[id]).filter(Boolean);
   const length = charCount(form.comment.trim());
+  // Coming from a professor's page: list the courses they teach first.
+  const pickerCourses = form.professorId && !form.courseId
+    ? [
+      ...catalog.courses.filter((c) => (c.professorIds || []).includes(form.professorId)),
+      ...catalog.courses.filter((c) => !(c.professorIds || []).includes(form.professorId)),
+    ]
+    : catalog.courses;
 
   return (
     <div className="write-page">
@@ -192,17 +200,16 @@ function WriteReviewForm() {
       <form className="stack-lg" onSubmit={handleSubmit} noValidate>
         <section className="card stack">
           <h2 className="h3">1. {t('write.stepWhat')}</h2>
-          <label className="field">
-            <span>{t('write.course')}</span>
-            <select value={form.courseId} onChange={(e) => chooseCourse(e.target.value)} required>
-              <option value="">{t('write.chooseCourse')}</option>
-              {catalog.courses.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.code} · {c.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="field">
+            <label className="field-label" htmlFor="write-course">{t('write.course')}</label>
+            <CoursePicker
+              id="write-course"
+              courses={pickerCourses}
+              professorMap={catalog.professorMap}
+              value={form.courseId}
+              onChange={chooseCourse}
+            />
+          </div>
           <label className="field">
             <span>{t('write.professor')}</span>
             <select value={form.professorId} onChange={(e) => set('professorId', e.target.value)} disabled={!course} required>
