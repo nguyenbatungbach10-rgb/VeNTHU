@@ -5,6 +5,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import { authErrorKey, resetPassword, signIn, signUp } from '../services/authService';
+import Shore from '../components/wind/Shore';
 import { Cloud, Kite, SkyEdge } from '../components/wind/WindArt';
 import { Alert } from '../components/Feedback';
 import useDocumentTitle from '../hooks/useDocumentTitle';
@@ -74,6 +75,7 @@ export default function LoginPage() {
   return (
     <div className="auth-page">
       <div className="auth-poster" aria-hidden="true">
+        <Shore />
         <p>{t('home.title')}</p>
         <Cloud />
         <Kite kind="fish" />

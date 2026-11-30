@@ -1,4 +1,4 @@
-// Sets the text in the browser tab, e.g. "Elena Hsu · VeNTHU". It also shows in bookmarks,
+// Sets the text in the browser tab, e.g. "Elena Hsu · VENTHU". It also shows in bookmarks,
 // in the browser history and when a link is shared. Without a title: the default from index.html.
 // Owner: Thinh
 import { useEffect } from 'react';

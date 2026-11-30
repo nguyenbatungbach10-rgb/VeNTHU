@@ -1,4 +1,4 @@
-# VeNTHU team plan: Thinh, Quang, Tung Bach
+# VENTHU team plan: Thinh, Quang, Tung Bach
 
 The code is complete and was tested end to end in a browser against a simulated Firebase backend. Your first job is to
 run it against your real Firebase project (Day 1 below). The split gives each person **their own files**, so you can
@@ -7,7 +7,7 @@ work in parallel without Git conflicts. Each person can then understand, test an
 ```
                 ┌─────────────────────── Thinh: foundation ───────────────────────┐
                 │ Firebase project · firestore.rules · login & verification      │
-                │ Layout/navbar · EN/VI language system · styles · deploy        │
+                │ Layout/navbar · EN/ZH language system · styles · deploy        │
                 └───────────────┬───────────────────────────────┬─────────────────┘
                                 │ uses                          │ uses
    ┌──────────── Quang: read side ───────────┐   ┌──────── Tung Bach: write side ────────┐
@@ -78,7 +78,7 @@ verification and why we refresh the token (`refreshUser`), and how `firestore.ru
 - [ ] Sign up with any email (Gmail, Outlook, school) → verification page. The same email twice → "already exists".
 - [ ] Before clicking the email link: "I’ve clicked the link" says not verified; `/write` and `/forum/new` redirect to `/verify`.
 - [ ] After verifying: sign out, sign in, wrong password message, "Forgot your password?" email arrives.
-- [ ] EN/VI toggle changes every page, and the choice is remembered after a reload.
+- [ ] EN/ZH toggle changes every page, and the choice is remembered after a reload.
 - [ ] Phone width (Chrome DevTools → device toolbar, 390 px): menu button works, nothing overflows.
 - [ ] Rules really protect the data: Firebase console → Firestore → **Rules → Rules Playground**. Simulate a `create` on `/reviews/test` as an authenticated user with data `{ "status": "approved" }` → **denied**. Simulate a `get` on `/reports/abc_uid` as an unauthenticated user → **denied**.
 - [ ] `npm run build` + `firebase deploy --only hosting` works, and refreshing `/courses/cs1350` on the live site works.

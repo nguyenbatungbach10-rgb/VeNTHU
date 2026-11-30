@@ -20,7 +20,7 @@ export default function ReviewCard({
 }) {
   const { t, lang } = useLanguage();
   const date = toDate(review.createdAt);
-  const locale = lang === 'vi' ? 'vi-VN' : 'en-US';
+  const locale = lang === 'zh' ? 'zh-TW' : 'en-US';
   const grade = review.grade === 'W' ? t('grade.W') : review.grade === 'P' ? t('grade.P') : review.grade;
 
   return (

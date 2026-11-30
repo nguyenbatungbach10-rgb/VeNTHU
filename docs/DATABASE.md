@@ -1,7 +1,7 @@
-# VeNTHU database (Cloud Firestore)
+# VENTHU database (Cloud Firestore)
 
 Firestore stores **documents** (like JSON objects) inside **collections** (like folders).
-VeNTHU uses 11 collections (plus one sub-collection). The ones marked 🔒 are private.
+VENTHU uses 11 collections (plus one sub-collection). The ones marked 🔒 are private.
 
 ```
 professors/{professorId}          public catalog

@@ -205,7 +205,7 @@ function ReportGroup({ group, catalog, onDone }) {
           <li key={r.id}>
             <strong>{t(`report.reason.${r.reason}`)}</strong>
             {r.details && ` — “${r.details}”`}
-            {toDate(r.createdAt) && <span className="muted"> · {toDate(r.createdAt).toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-US')}</span>}
+            {toDate(r.createdAt) && <span className="muted"> · {toDate(r.createdAt).toLocaleDateString(lang === 'zh' ? 'zh-TW' : 'en-US')}</span>}
           </li>
         ))}
       </ul>

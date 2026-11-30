@@ -1,8 +1,8 @@
-# VeNTHU
+# VENTHU
 
-**Know the course before you enroll.** VeNTHU is a place where NTHU students read and write honest reviews of professors and courses, and ask each other for course recommendations in a forum, so first-year students can choose classes that fit them instead of withdrawing halfway through the semester.
+**Know the course before you enroll.** VENTHU is a place where NTHU students read and write honest reviews of professors and courses, and ask each other for course recommendations in a forum, so first-year students can choose classes that fit them instead of withdrawing halfway through the semester.
 
-> VeNTHU is a student project, not an official National Tsing Hua University website. Reviews are personal, subjective opinions, and the site says so on every page that shows them.
+> VENTHU is a student project, not an official National Tsing Hua University website. Reviews are personal, subjective opinions, and the site says so on every page that shows them.
 
 ---
 
@@ -17,11 +17,11 @@
 | 5 | Accounts: sign up with **any email address**, which must be verified (link sent by email). Reviews are anonymous, one review per account per course | `/login` |
 | 6 | Moderation: every review waits for approval, a Report button on every review and forum post, an admin page, posting rules, banning repeat offenders | `/admin`, `/rules` |
 | 7 | **Course advice forum**: anyone can read; signed-in users ask for recommendations, link up to 3 courses, answer with a nickname; the asker marks the best answer. Questions also appear on each course page | `/forum` |
-| + | English / Vietnamese toggle, mobile-first design, dark mode, demo data (5 professors, 8 courses, 20 reviews, 4 forum questions) | everywhere |
+| + | English / Traditional Chinese toggle, light / dark toggle, mobile-first design, demo data (5 professors, 8 courses, 20 reviews, 4 forum questions) | everywhere |
 
 ### Lessons from Người Đi Trước
 
-Người Đi Trước (a similar site for Vietnamese universities) shut down in November 2026, a little over a month after launch. Its admin could not keep up with toxic comments. VeNTHU is built to avoid that:
+Người Đi Trước (a similar site for Vietnamese universities) shut down in November 2026, a little over a month after launch. Its admin could not keep up with toxic comments. VENTHU is built to avoid that:
 
 - Only accounts with a **verified email** can post or read review text. Averages and the forum stay public.
 - Every review is **pending** until a moderator approves it. Nothing toxic goes live automatically.
@@ -38,7 +38,7 @@ Người Đi Trước (a similar site for Vietnamese universities) shut down in 
 
 - **React 19 + Vite 8**: the website. Plain JavaScript, no TypeScript.
 - **Motion** (`motion/react`): animations. They are switched off for visitors who prefer reduced motion.
-- **Protest Strike, Be Vietnam Pro** (Fontsource): self-hosted fonts that support Vietnamese.
+- **Protest Strike, Be Vietnam Pro** (Fontsource): self-hosted fonts. **Noto Sans TC** (heavy weight only) is used for Chinese headings and loads only when the site is in Chinese.
 - **React Router 7**: page addresses like `/courses/cs1350`.
 - **Firebase Authentication**: email + password accounts, email verification.
 - **Cloud Firestore**: the database. `firestore.rules` protects it.
@@ -77,8 +77,8 @@ venthu/
     ├── context/
     │   └── AuthContext.jsx    ← who is signed in, are they admin/verified
     ├── i18n/
-    │   ├── LanguageContext.jsx← EN/VI toggle: t('key') and pick({en, vi})
-    │   └── translations.js    ← every piece of text in English and Vietnamese
+    │   ├── LanguageContext.jsx← EN/中文 toggle: t('key') and pick({en, zh})
+    │   └── translations.js    ← every piece of text in English and Traditional Chinese
     ├── data/
     │   ├── constants.js       ← departments, tags, grades, skills, semesters
     │   └── sampleData.js      ← demo professors, courses, reviews, forum questions
@@ -261,7 +261,7 @@ Your site is live at `https://<your-project-id>.web.app`. Run both commands agai
 
 | Problem | Fix |
 |---|---|
-| Page says **"VeNTHU needs Firebase settings"** | `.env.local` is missing or misspelled. It must sit next to `package.json`. Stop `npm run dev` (Ctrl+C) and start it again. |
+| Page says **"VENTHU needs Firebase settings"** | `.env.local` is missing or misspelled. It must sit next to `package.json`. Stop `npm run dev` (Ctrl+C) and start it again. |
 | **"Missing or insufficient permissions"** in the browser console | Rules not deployed (`firebase deploy --only firestore`), email not verified yet, or you are not in `admins`. |
 | Verification email never arrives | Look in Spam/Junk, then press "Send the email again". It can take a few minutes. Some school mail servers delay or block automatic emails, so try a personal address (Gmail, Outlook…). |
 | "Latest reviews" or the forum is empty and the console mentions **an index** | Run `firebase deploy --only firestore` and wait 2–5 minutes while Firebase builds the indexes. |

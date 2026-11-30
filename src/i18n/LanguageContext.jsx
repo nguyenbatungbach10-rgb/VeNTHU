@@ -1,11 +1,11 @@
 // Owner: Thinh
-// Language toggle (English / Vietnamese).
+// Language toggle (English / Traditional Chinese).
 // Use it in any component:
 //   const { t, pick, lang } = useLanguage();
-//   t('nav.browse')                -> "Browse" or "Tra cứu"
+//   t('nav.browse')                -> "Browse" or "查詢課程"
 //   t('card.reviews', { n: 5 })    -> "5 reviews" (fills {n} in the text)
 //   t('card.reviews', { n: 1 })    -> "1 review"  (uses the key 'card.reviews_one' when n is 1, if it exists)
-//   pick({ en: 'Math', vi: 'Toán' }) -> the label in the current language
+//   pick({ en: 'Math', zh: '數學' }) -> the label in the current language
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { translations } from './translations';
 
@@ -13,8 +13,8 @@ const LanguageContext = createContext(null);
 const STORAGE_KEY = 'venthu.lang';
 
 export const LANGUAGES = [
-  { id: 'en', label: 'EN' },
-  { id: 'vi', label: 'VI' },
+  { id: 'en', label: 'EN', htmlLang: 'en' },
+  { id: 'zh', label: '中文', htmlLang: 'zh-Hant-TW' },
 ];
 
 function readSavedLang() {
@@ -24,7 +24,7 @@ function readSavedLang() {
   } catch {
     // localStorage can be blocked (private mode). Fall through to the browser language.
   }
-  if (typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('vi')) return 'vi';
+  if (typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('zh')) return 'zh';
   return 'en';
 }
 
@@ -32,7 +32,9 @@ export function LanguageProvider({ children }) {
   const [lang, setLangState] = useState(readSavedLang);
 
   useEffect(() => {
-    document.documentElement.lang = lang;
+    document.documentElement.lang = LANGUAGES.find((option) => option.id === lang).htmlLang;
+    // The heavy Chinese headline font is only downloaded by people who read Chinese.
+    if (lang === 'zh') import('@fontsource/noto-sans-tc/900.css');
   }, [lang]);
 
   const setLang = useCallback((next) => {

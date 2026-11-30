@@ -144,7 +144,7 @@ export const SAMPLE_REVIEWS = [
     id: 'demo-02', courseId: 'math1010', professorId: 'elena-hsu', semester: '113-1', createdAt: '2025-01-18',
     overall: 4, difficulty: 4, clarity: 4, fairness: 4, hoursPerWeek: 8, wouldTakeAgain: true, grade: 'B+',
     tags: ['heavy_homework', 'helpful_tas', 'exam_heavy'],
-    comment: 'Cô dạy rất kỹ nhưng tốc độ khá nhanh vào nửa sau học kỳ (phần tích phân). Bài tập mỗi tuần nhiều, mình mất khoảng 8 tiếng. Thi giữa kỳ và cuối kỳ chiếm 70% điểm nên đừng chủ quan. Mẹo: làm hết bài tập trong sách trước khi thi và hỏi trợ giảng ngay khi chưa hiểu.',
+    comment: '老師教得很仔細，但後半學期（積分的部分）進度蠻快的。每週作業很多，我大概要花 8 小時。期中考和期末考占 70%，千萬不要大意。建議考前把課本習題全部做完，有不懂的地方馬上問助教。',
   },
   {
     id: 'demo-03', courseId: 'math1010', professorId: 'elena-hsu', semester: '114-1', createdAt: '2026-01-25',
@@ -174,7 +174,7 @@ export const SAMPLE_REVIEWS = [
     id: 'demo-07', courseId: 'cs1350', professorId: 'marcus-lee', semester: '113-1', createdAt: '2025-01-22',
     overall: 4, difficulty: 3, clarity: 4, fairness: 4, hoursPerWeek: 7, wouldTakeAgain: true, grade: 'A-',
     tags: ['lots_of_quizzes', 'slides_online', 'group_projects'],
-    comment: 'Thầy giảng dễ hiểu, slide và video được đăng lên eLearn nên nếu nghỉ một buổi vẫn theo kịp. Cuối kỳ có project nhóm, nên chọn nhóm sớm. Mình chưa từng code trước đó mà vẫn được A-, chỉ cần làm lab đều đặn mỗi tuần.',
+    comment: '老師講解得很清楚，投影片和錄影都會放上 eLearn，缺一次課也跟得上。期末有小組專題，建議早點找好組員。我之前完全沒寫過程式，也拿到了 A-，只要每週認真做實習作業就好。',
   },
   {
     id: 'demo-08', courseId: 'cs1350', professorId: 'marcus-lee', semester: '114-1', createdAt: '2026-02-02',
@@ -204,7 +204,7 @@ export const SAMPLE_REVIEWS = [
     id: 'demo-12', courseId: 'phys1010', professorId: 'hana-kuo', semester: '113-1', createdAt: '2025-01-21',
     overall: 4, difficulty: 3, clarity: 4, fairness: 4, hoursPerWeek: 6, wouldTakeAgain: true, grade: 'B+',
     tags: ['attendance_matters', 'lots_of_quizzes'],
-    comment: 'Có bài kiểm tra nhanh đầu giờ gần như mỗi buổi nên phải đi học đầy đủ. Bù lại, điểm quiz chiếm khá nhiều nên rất dễ giữ điểm. Cô nói tiếng Anh rõ ràng, phù hợp với sinh viên quốc tế.',
+    comment: '幾乎每堂課一開始都有小考，所以一定要到課。不過小考占分不少，分數很容易維持。老師的英文講得很清楚，很適合國際學生。',
   },
   {
     id: 'demo-13', courseId: 'phys1010', professorId: 'david-tsai', semester: '114-1', createdAt: '2026-01-23',
@@ -228,7 +228,7 @@ export const SAMPLE_REVIEWS = [
     id: 'demo-16', courseId: 'phys1110', professorId: 'hana-kuo', semester: '114-1', createdAt: '2026-01-28',
     overall: 3, difficulty: 2, clarity: 3, fairness: 3, hoursPerWeek: 5, wouldTakeAgain: true, grade: 'B+',
     tags: ['group_projects'],
-    comment: 'Môn không khó nhưng viết báo cáo khá mất thời gian, nhất là phần phân tích sai số. Hướng dẫn thí nghiệm đôi khi chỉ có tiếng Trung, nên hãy hỏi trợ giảng hoặc bạn cùng nhóm. Điểm khá công bằng nếu nộp đúng hạn.',
+    comment: '這門課不難，但寫報告很花時間，尤其是誤差分析的部分。實驗說明有時只有中文版，看不懂可以問助教或組員。只要準時交報告，評分算公平。',
   },
   {
     id: 'demo-17', courseId: 'ee2140', professorId: 'david-tsai', semester: '114-2', createdAt: '2026-07-01',
@@ -252,7 +252,7 @@ export const SAMPLE_REVIEWS = [
     id: 'demo-20', courseId: 'econ1000', professorId: 'sophie-lin', semester: '113-1', createdAt: '2025-01-24',
     overall: 4, difficulty: 2, clarity: 4, fairness: 4, hoursPerWeek: 4, wouldTakeAgain: true, grade: 'A-',
     tags: ['attendance_matters', 'fair_grading'],
-    comment: 'Môn nhẹ nhàng, phù hợp để cân bằng với các môn nặng như Giải tích hay Vật lý. Cô có điểm danh và tính điểm thảo luận trên lớp. Bài luận chấm theo rubric rõ ràng, chỉ cần đọc kỹ yêu cầu là được điểm tốt.',
+    comment: '這門課比較輕鬆，很適合搭配微積分或物理這種比較重的課。老師會點名，課堂討論也算分。報告的評分標準很清楚，仔細看過要求就能拿到不錯的分數。',
   },
 ];
 
@@ -305,19 +305,19 @@ export const SAMPLE_THREADS = [
   },
   {
     id: 'demo-q3',
-    title: 'Môn tự chọn nào nhẹ để cân bằng học kỳ đầu?',
+    title: '第一學期想平衡課業，有推薦哪門比較輕鬆的選修嗎？',
     body:
-      'Học kỳ tới mình học Giải tích 1 và Vật lý đại cương, khá nặng. Có môn tự chọn nào dạy bằng tiếng Anh mà nhẹ nhàng không? Mình thích môn có thảo luận hơn là thi nhiều.',
+      '我下學期要修微積分一和普通物理，課業會蠻重的。有沒有英文授課又比較輕鬆的選修？比起考很多試，我更喜歡有討論的課。',
     departmentId: '',
     courseIds: ['econ1000'],
     authorId: 'demo-u6',
-    authorName: 'Cáo 2207',
+    authorName: '狐狸 2207',
     createdAt: '2026-11-26T21:00:00+08:00',
     acceptedReply: 'r1',
     replies: [
       {
         id: 'r1', authorId: 'demo-u3', authorName: 'Koi 7710', createdAt: '2026-11-27T09:20:00+08:00',
-        body: 'Nguyên lý kinh tế học (ECON 1000) của cô Lin khá hợp: dạy bằng tiếng Anh, khoảng 4 giờ/tuần, chủ yếu đọc tài liệu, viết luận ngắn và thuyết trình nhóm.',
+        body: '林老師的經濟學原理（ECON 1000）蠻適合的：英文授課，每週大約 4 小時，主要是閱讀、寫短篇報告和小組報告。',
       },
     ],
   },

@@ -15,6 +15,7 @@ import ThreadCard from '../components/ThreadCard';
 import SignInPrompt from '../components/SignInPrompt';
 import Disclaimer from '../components/Disclaimer';
 import KiteSky from '../components/wind/KiteSky';
+import Shore from '../components/wind/Shore';
 import { Cloud, Kite, SkyEdge, Spot } from '../components/wind/WindArt';
 import { Alert, EmptyState, Loading } from '../components/Feedback';
 import useDocumentTitle from '../hooks/useDocumentTitle';
@@ -26,11 +27,11 @@ const HERO_GUSTS = [
   'M-40 330 C160 230 330 440 560 320 C760 214 706 90 606 124 C544 148 574 224 636 200',
 ];
 
-// The headline blows in from the left, one word at a time.
+// The headline blows in from the left, one word at a time (in Chinese, one phrase at a time).
 function WindyTitle({ text }) {
   return (
     <h1 key={text}>
-      {text.split(' ').map((word, i) => (
+      {text.split(/ |(?<=，)/).map((word, i) => (
         <span key={`${word}-${i}`}>
           <motion.span
             className="hero-word"
@@ -39,7 +40,7 @@ function WindyTitle({ text }) {
             transition={{ type: 'spring', stiffness: 170, damping: 17, delay: 0.05 + i * 0.045 }}
           >
             {word}
-          </motion.span>{' '}
+          </motion.span>{/[a-z]/i.test(text) && ' '}
         </span>
       ))}
     </h1>
@@ -134,6 +135,7 @@ export default function HomePage() {
   return (
     <div className="home">
       <section className="hero bleed">
+        <Shore />
         <svg className="hero-gusts" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           {HERO_GUSTS.flatMap((d) => [0, 15, 30].map((y) => ({ d, y }))).map(({ d, y }, i) => (
             <motion.path
