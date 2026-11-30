@@ -3,6 +3,7 @@
 import { useLanguage } from '../i18n/LanguageContext';
 import { CONTACT_EMAIL, SITE_NAME } from '../config';
 import { PageBand } from '../components/wind/WindArt';
+import useDocumentTitle from '../hooks/useDocumentTitle';
 
 const DO_RULES = ['rules.do1', 'rules.do2', 'rules.do3', 'rules.do4'];
 const DONT_RULES = ['rules.dont1', 'rules.dont2', 'rules.dont3', 'rules.dont4', 'rules.dont5', 'rules.dont6'];
@@ -11,6 +12,7 @@ const FORUM_RULES = ['rules.forum1', 'rules.forum2', 'rules.forum3'];
 
 export default function RulesPage() {
   const { t } = useLanguage();
+  useDocumentTitle(t('nav.rules'));
 
   return (
     <article className="prose">

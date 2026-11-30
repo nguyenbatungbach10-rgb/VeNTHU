@@ -37,6 +37,9 @@ export const signOut = async () => setUser(null);
 export const sendEmailVerification = async () => {};
 export const sendPasswordResetEmail = async () => {};
 export const reload = async () => {};
+export const EmailAuthProvider = { credential: (email, password) => ({ email, password }) };
+export const reauthenticateWithCredential = async () => {};
+export const deleteUser = async () => setUser(null);
 
 // ---------- firebase/firestore ----------
 export class Timestamp {
@@ -70,6 +73,9 @@ const snapshot = (path) => ({
   data: () => ({ ...store.get(path) }),
 });
 export const getDoc = async (ref) => snapshot(ref.path);
+export const deleteDoc = async (ref) => {
+  store.delete(ref.path);
+};
 
 const sortable = (value) => (value instanceof Timestamp ? value.date.getTime() : value);
 export const where = (field, op, value) => (docs) =>
@@ -86,6 +92,11 @@ export async function getDocs({ path, filters }) {
     .map(snapshot);
   const docs = filters.reduce((list, filter) => filter(list), all);
   return { docs, size: docs.length, empty: docs.length === 0 };
+}
+
+export async function getCount(q) {
+  const { size } = await getDocs(q);
+  return { data: () => ({ count: size }) };
 }
 
 export async function setDoc(ref, data, options) {

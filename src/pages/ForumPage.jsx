@@ -9,9 +9,11 @@ import { getThreads } from '../services/forumService';
 import ThreadCard from '../components/ThreadCard';
 import { Alert, EmptyState, Loading } from '../components/Feedback';
 import { PageBand } from '../components/wind/WindArt';
+import useDocumentTitle from '../hooks/useDocumentTitle';
 
 export default function ForumPage() {
   const { t, pick } = useLanguage();
+  useDocumentTitle(t('nav.forum'));
   const [threads, setThreads] = useState(null);
   const [catalog, setCatalog] = useState(null);
   const [failed, setFailed] = useState(false);

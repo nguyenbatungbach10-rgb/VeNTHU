@@ -40,6 +40,12 @@ service cloud.firestore {
       return v is string && v.size() >= min && v.size() <= max;
     }
 
+    // True if the signed-in student wrote this review (their private reviewOwners record points to it).
+    function ownsReview(reviewId, courseId) {
+      return signedIn()
+        && get(/databases/$(database)/documents/reviewOwners/$(request.auth.uid + '_' + courseId)).data.reviewId == reviewId;
+    }
+
     // A new review. Keep in sync with src/services/reviewService.js and src/config.js.
     // The last line checks that the private "who wrote this" record (reviewOwners) is created
     // in the same batch and points to this review.
@@ -101,6 +107,13 @@ service cloud.firestore {
         && d.acceptedReplyId == '';
     }
 
+    // Spam limit: every new forum question or answer must also stamp postLimits/{uid} with the
+    // current time in the same batch. The postLimits rule below refuses the stamp if the previous
+    // post was less than 30 seconds ago. (Also in src/config.js -> FORUM_POST_GAP_SECONDS.)
+    function stampsPostLimit() {
+      return getAfter(/databases/$(database)/documents/postLimits/$(request.auth.uid)).data.lastPostAt == request.time;
+    }
+
     // Forum: someone answered. The answer is created in the same batch, and the question's
     // counter goes up by exactly 1 (see the replies rule, which checks lastReplyId).
     function isReplyCounterUpdate(threadId) {
@@ -157,12 +170,26 @@ service cloud.firestore {
       // Approved reviews are readable by signed-in accounts with a verified email.
       // To make review text public to everyone, replace isVerifiedUser() below with true
       // and set REVIEWS_REQUIRE_LOGIN = false in src/config.js.
-      allow read: if isAdmin()
+      allow list: if isAdmin()
         || (resource.data.status == 'approved' && isVerifiedUser());
+      // The author can also open their own review in any status (the "My account" page).
+      allow get: if isAdmin()
+        || (resource.data.status == 'approved' && isVerifiedUser())
+        || ownsReview(reviewId, resource.data.courseId);
       allow create: if isAdmin()
         || (isVerifiedUser() && notBanned() && validNewReview(reviewId));
-      // Only moderators can approve, reject or delete.
-      allow update, delete: if isAdmin();
+      // Moderators approve, reject and remove. The author can only ask for an approved review
+      // to be taken down (a moderator then removes it, which also updates the averages).
+      allow update: if isAdmin()
+        || (ownsReview(reviewId, resource.data.courseId)
+            && resource.data.status == 'approved'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['removalRequested'])
+            && request.resource.data.removalRequested == true);
+      // The author can delete their review while it is NOT counted in the averages
+      // (pending, rejected or removed), together with its reviewOwners record.
+      allow delete: if isAdmin()
+        || (ownsReview(reviewId, resource.data.courseId)
+            && resource.data.status in ['pending', 'rejected', 'removed']);
     }
 
     // One document per (account, course). Its ID is "<uid>_<courseId>", so a second review
@@ -170,7 +197,9 @@ service cloud.firestore {
     match /reviewOwners/{ownerId} {
       allow get: if isAdmin()
         || (signedIn() && (resource == null || resource.data.uid == request.auth.uid));
-      allow list: if isAdmin();
+      // Each student can list their own records (the "My account" page). The query must filter on uid.
+      allow list: if isAdmin()
+        || (signedIn() && resource.data.uid == request.auth.uid);
       allow create: if isVerifiedUser()
         && notBanned()
         && request.resource.data.keys().hasOnly(['uid', 'courseId', 'reviewId', 'createdAt'])
@@ -179,7 +208,11 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time
         && existsAfter(/databases/$(database)/documents/reviews/$(request.resource.data.reviewId));
       allow update: if false;
-      allow delete: if isAdmin();
+      // The student removes their record only together with (or after) the review itself,
+      // so they can write a new review of this course.
+      allow delete: if isAdmin()
+        || (signedIn() && resource.data.uid == request.auth.uid
+            && !existsAfter(/databases/$(database)/documents/reviews/$(resource.data.reviewId)));
     }
 
     // ID is "<reviewId>_<uid>", so each account can report a review only once.
@@ -203,7 +236,8 @@ service cloud.firestore {
 
     match /forumThreads/{threadId} {
       allow read: if resource.data.status == 'visible' || isAdmin();
-      allow create: if isVerifiedUser() && notBanned() && validNewThread();
+      // Admins can create questions directly (used by Admin -> Data -> Load demo data).
+      allow create: if isAdmin() || (isVerifiedUser() && notBanned() && validNewThread() && stampsPostLimit());
       allow update: if isAdmin()
         || isReplyCounterUpdate(threadId)
         || isBestAnswerChange(threadId)
@@ -212,7 +246,8 @@ service cloud.firestore {
 
       match /replies/{replyId} {
         allow read: if resource.data.status == 'visible' || isAdmin();
-        allow create: if isVerifiedUser()
+        // Admins can create answers directly (used by Load demo data).
+        allow create: if isAdmin() || (isVerifiedUser()
           && notBanned()
           && request.resource.data.keys().hasOnly(['body', 'authorId', 'authorName', 'status', 'createdAt'])
           && request.resource.data.keys().hasAll(['body', 'authorId', 'authorName', 'status', 'createdAt'])
@@ -222,7 +257,8 @@ service cloud.firestore {
           && request.resource.data.status == 'visible'
           && request.resource.data.createdAt == request.time
           && get(/databases/$(database)/documents/forumThreads/$(threadId)).data.status == 'visible'
-          && getAfter(/databases/$(database)/documents/forumThreads/$(threadId)).data.lastReplyId == replyId;
+          && getAfter(/databases/$(database)/documents/forumThreads/$(threadId)).data.lastReplyId == replyId
+          && stampsPostLimit());
         allow update: if isAdmin() || isOwnDeletion();
         allow delete: if isAdmin();
       }
@@ -240,6 +276,20 @@ service cloud.firestore {
         && request.resource.data.createdAt == request.time
         && exists(/databases/$(database)/documents/forumThreads/$(request.resource.data.threadId));
       allow read, update, delete: if isAdmin();
+    }
+
+    // One document per account: when it last posted in the forum (see stampsPostLimit above).
+    match /postLimits/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['lastPostAt'])
+        && request.resource.data.lastPostAt == request.time;
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['lastPostAt'])
+        && request.resource.data.lastPostAt == request.time
+        && request.time > resource.data.lastPostAt + duration.value(30, 's');
+      // Not even by its owner: deleting it would reset the 30-second limit.
+      allow delete: if isAdmin();
     }
 
     // ---------- admin-only collections ----------

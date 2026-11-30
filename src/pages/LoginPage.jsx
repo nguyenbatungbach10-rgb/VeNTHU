@@ -7,6 +7,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { authErrorKey, resetPassword, signIn, signUp } from '../services/authService';
 import { Cloud, Kite, SkyEdge } from '../components/wind/WindArt';
 import { Alert } from '../components/Feedback';
+import useDocumentTitle from '../hooks/useDocumentTitle';
 
 // Only allow redirects inside our own site (protects against "open redirect" tricks).
 function safePath(path) {
@@ -15,6 +16,7 @@ function safePath(path) {
 
 export default function LoginPage() {
   const { t } = useLanguage();
+  useDocumentTitle(t('nav.signIn'));
   const { user } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();

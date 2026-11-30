@@ -7,6 +7,7 @@ import {
   FORUM_BODY_MAX,
   FORUM_BODY_MIN,
   FORUM_MAX_COURSES,
+  FORUM_POST_GAP_SECONDS,
   FORUM_TITLE_MAX,
   FORUM_TITLE_MIN,
   NICKNAME_MAX,
@@ -20,9 +21,11 @@ import { createThread, savedNickname, validateThread } from '../services/forumSe
 import Icon from '../components/Icon';
 import { Alert, Loading } from '../components/Feedback';
 import { PageBand } from '../components/wind/WindArt';
+import useDocumentTitle from '../hooks/useDocumentTitle';
 
 export default function NewThreadPage() {
   const { t, pick } = useLanguage();
+  useDocumentTitle(t('forum.askTitle'));
   const { user } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
@@ -84,7 +87,7 @@ export default function NewThreadPage() {
       const id = await createThread(user.uid, form);
       navigate(`/forum/${id}`);
     } catch (err) {
-      setErrors([err?.code === 'permission-denied' ? 'forum.errDenied' : 'write.errGeneric']);
+      setErrors([err?.code === 'venthu/too-fast' ? 'forum.errTooFast' : err?.code === 'permission-denied' ? 'forum.errDenied' : 'write.errGeneric']);
       setBusy(false);
     }
     return undefined;
@@ -100,6 +103,7 @@ export default function NewThreadPage() {
     nmin: NICKNAME_MIN,
     nmax: NICKNAME_MAX,
     n: FORUM_MAX_COURSES,
+    s: FORUM_POST_GAP_SECONDS,
   };
 
   return (

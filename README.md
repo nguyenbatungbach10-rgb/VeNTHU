@@ -226,6 +226,9 @@ Your site is live at `https://<your-project-id>.web.app`. Run both commands agai
 3. Before clicking Deploy, open **Environment Variables** and add the six `VITE_FIREBASE_…` values from your `.env.local`.
 4. Click **Deploy**. `vercel.json` makes page refreshes on addresses like `/courses/cs1350` work.
 5. You still upload security rules with `firebase deploy --only firestore` (Vercel only hosts the website).
+6. Firebase console → **Authentication → Settings → Authorized domains → Add domain** → your Vercel address
+   (e.g. `venthu.vercel.app`). Then the verification and password-reset emails end with a **Continue** button
+   that brings students back to the site. Without it the emails still work, just without that button.
 
 ---
 

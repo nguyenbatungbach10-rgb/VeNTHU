@@ -1,20 +1,39 @@
 // After sign-up: "check your NTHU inbox and click the link".
 // Owner: Thinh
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import { resendVerificationEmail } from '../services/authService';
 import Icon from '../components/Icon';
 import { Alert, Loading } from '../components/Feedback';
+import useDocumentTitle from '../hooks/useDocumentTitle';
 
 export default function VerifyEmailPage() {
   const { user, loading, refreshUser } = useAuth();
   const { t } = useLanguage();
+  useDocumentTitle(t('verify.title'));
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null); // { type, text }
   const [resent, setResent] = useState(false);
+
+  // Check again automatically when the student comes back to this tab from their inbox,
+  // and once when the page opens (the "Continue" button in the email opens it in a new tab).
+  const waiting = Boolean(user && !user.emailVerified);
+  useEffect(() => {
+    if (!waiting) return undefined;
+    const check = () => {
+      if (document.visibilityState === 'visible') refreshUser().catch(() => {});
+    };
+    check();
+    window.addEventListener('focus', check);
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      window.removeEventListener('focus', check);
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, [waiting, refreshUser]);
 
   if (loading) return <Loading />;
   if (!user) return <Navigate to="/login" replace />;

@@ -17,13 +17,14 @@ import {
   updateDoc,
   where,
   writeBatch,
-} from 'firebase/firestore';
+} from 'firebase/firestore/lite';
 import { db } from '../firebase';
 import {
   FORUM_BODY_MAX,
   FORUM_BODY_MIN,
   FORUM_MAX_COURSES,
   FORUM_PAGE_SIZE,
+  FORUM_POST_GAP_SECONDS,
   FORUM_REPLY_MAX,
   FORUM_REPLY_MIN,
   FORUM_TITLE_MAX,
@@ -139,9 +140,40 @@ export function validateReply(form) {
   return errors;
 }
 
+// ---------- spam limit ----------
+// Each account can post once every FORUM_POST_GAP_SECONDS. Every new question or answer also
+// stamps postLimits/{uid} in the same batch, and firestore.rules refuses the stamp (and so the
+// whole post) if the previous one is too recent.
+
+async function postedRecently(uid) {
+  try {
+    const snap = await getDoc(doc(db, 'postLimits', uid));
+    const last = toMillis(snap.data()?.lastPostAt);
+    // A few extra seconds in case this computer's clock differs from Google's.
+    return Date.now() - last < (FORUM_POST_GAP_SECONDS + 5) * 1000;
+  } catch {
+    return false;
+  }
+}
+
+async function commitWithPostLimit(uid, batch) {
+  batch.set(doc(db, 'postLimits', uid), { lastPostAt: serverTimestamp() });
+  try {
+    await batch.commit();
+  } catch (error) {
+    if (error?.code === 'permission-denied' && (await postedRecently(uid))) {
+      const tooFast = new Error('venthu/too-fast');
+      tooFast.code = 'venthu/too-fast';
+      throw tooFast;
+    }
+    throw error;
+  }
+}
+
 export async function createThread(uid, form) {
   const ref = doc(collection(db, 'forumThreads'));
-  await setDoc(ref, {
+  const batch = writeBatch(db);
+  batch.set(ref, {
     title: form.title.trim(),
     body: form.body.trim(),
     departmentId: form.departmentId || '',
@@ -155,6 +187,7 @@ export async function createThread(uid, form) {
     lastReplyId: '',
     acceptedReplyId: '',
   });
+  await commitWithPostLimit(uid, batch);
   rememberNickname(uid, form.nickname);
   return ref.id;
 }
@@ -176,7 +209,7 @@ export async function createReply(uid, threadId, form) {
     lastReplyAt: serverTimestamp(),
     lastReplyId: replyRef.id,
   });
-  await batch.commit();
+  await commitWithPostLimit(uid, batch);
   rememberNickname(uid, form.nickname);
   return replyRef.id;
 }

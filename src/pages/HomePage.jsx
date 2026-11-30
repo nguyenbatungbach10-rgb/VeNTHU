@@ -17,6 +17,7 @@ import Disclaimer from '../components/Disclaimer';
 import KiteSky from '../components/wind/KiteSky';
 import { Cloud, Kite, SkyEdge, Spot } from '../components/wind/WindArt';
 import { Alert, EmptyState, Loading } from '../components/Feedback';
+import useDocumentTitle from '../hooks/useDocumentTitle';
 
 const KITE_COUNT = 5;
 const STEP_SPOTS = ['reel', 'compare', 'note'];
@@ -73,6 +74,7 @@ function HowItWorks() {
 
 export default function HomePage() {
   const { t } = useLanguage();
+  useDocumentTitle('');
   const { isVerifiedUser, isAdmin } = useAuth();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');

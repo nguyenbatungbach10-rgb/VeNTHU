@@ -10,7 +10,7 @@ export default defineConfig(({ mode, command }) => {
   const demo = mode === 'demo' && command === 'serve';
   return {
     plugins: [react()],
-    resolve: demo ? { alias: [{ find: /^firebase\/(app|auth|firestore)$/, replacement: demoBackend }] } : {},
+    resolve: demo ? { alias: [{ find: /^firebase\/(app|auth|firestore|firestore\/lite)$/, replacement: demoBackend }] } : {},
     define: demo
       ? {
           'import.meta.env.VITE_FIREBASE_API_KEY': '"demo"',

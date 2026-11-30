@@ -1,7 +1,7 @@
 # VeNTHU database (Cloud Firestore)
 
 Firestore stores **documents** (like JSON objects) inside **collections** (like folders).
-VeNTHU uses 10 collections (plus one sub-collection). The ones marked 🔒 are private.
+VeNTHU uses 11 collections (plus one sub-collection). The ones marked 🔒 are private.
 
 ```
 professors/{professorId}          public catalog
@@ -13,6 +13,7 @@ forumThreads/{threadId}           forum questions (public)
   └─ replies/{replyId}            answers to one question (public)
 forumReports/{threadId}_{target}_{uid} 🔒 reports on forum posts
 meta/catalog                      public summary of all professors + courses (saves reads)
+postLimits/{uid}               🔒 when this account last posted in the forum (spam limit)
 admins/{uid}                   🔒 moderators (added by hand in the Firebase console)
 banned/{uid}                   🔒 accounts that may no longer post
 ```
@@ -99,6 +100,7 @@ Document ID: random (Firestore creates it).
 | `status` | string | `"pending"` → `"approved"` / `"rejected"`, and `"approved"` → `"removed"` |
 | `createdAt` | timestamp | set by the server |
 | `moderatedAt`, `moderatorNote` | timestamp, string | set by moderators |
+| `removalRequested` | boolean | the author asked to take an approved review down (My account page) |
 | `isDemo` | boolean | demo data only |
 
 There is **no author field**. That is how reviews stay anonymous even to someone reading the raw database.
@@ -132,7 +134,12 @@ Example:
 
 **How "one review per student per course" works:** the review and this document are saved together in one batch. The document ID is `uid_courseId`, and the rules allow **creating** it but never **updating** it. A second review of the same course would need to overwrite this document, so the server refuses it. The rules also check that the review points to this owner document and the owner document points to the review.
 
-Only the author (their own document) and admins can read it. Admins use it only to ban someone who abuses the site.
+Only the author (their own documents) and admins can read it. Admins use it only to ban someone who abuses the site.
+
+**My account page:** the author lists their own records (`where('uid', '==', uid)`) and opens each review, in any status
+(rule `ownsReview`). They can delete a **pending, rejected or removed** review together with this record, which lets them
+write a new review of that course. An **approved** review counts in the averages, so the author can only set
+`removalRequested: true`; a moderator then removes it (Admin → Reviews → Removal requests) and the averages update.
 
 ### 🔒 `reports/{reviewId}_{uid}`
 
@@ -183,6 +190,12 @@ and that `replyCount` grows by exactly 1.
 **Who can change what:** the asker can mark/unmark the best answer and delete their question; any author can delete
 their own post (status → `"deleted"`); moderators can hide or unhide anything. Nobody can edit someone else's text.
 
+**Privacy note (known limitation):** forum posts are public and store `authorId`, the Firebase UID. A UID is a random
+string, not an email, and reviews never store it, so nobody can link a forum post to a person or to their reviews. But
+someone reading the raw database can tell that two posts with different nicknames come from the same account. Hiding
+that would need a private `forumOwners` collection like `reviewOwners`, and changes to the rules and the thread page.
+We chose not to do it for now: most people keep one nickname anyway, so it would add little.
+
 ### 🔒 `forumReports/{threadId}_{target}_{uid}`
 `target` is `"thread"` for the question itself, or the reply ID. Same fields as review reports, with `threadId` and
 `target` instead of `reviewId`. One report per post per account.
@@ -216,11 +229,12 @@ enough for roughly 2,000 professors + courses. Beyond that, split it (e.g. one s
 | Collection | Anyone | Verified account | Admin |
 |---|---|---|---|
 | professors, courses, meta | read | read | read, write |
-| reviews | – | read **approved**; create **one pending** review per course (if not banned) | read all, approve/reject/remove, delete |
-| reviewOwners | – | read **own**; create together with a review | read, delete |
+| reviews | – | read **approved** + **own**; create **one pending** review per course (if not banned); delete own pending/rejected/removed; ask to remove own approved | read all, approve/reject/remove, delete |
+| reviewOwners | – | read **own**; create together with a review; delete together with own review | read, delete |
 | reports | – | create (once per review) | read, resolve, delete |
 | forumThreads, replies | read **visible** | create; mark best answer (asker); delete own | read all, hide/unhide, delete |
 | forumReports | – | create (once per post) | read, resolve, delete |
+| postLimits | – | read/write **own**, at most one forum post every 30 s (cannot delete it: that would reset the limit) | delete |
 | admins | – | check if **self** is admin | (console only) |
 | banned | – | – | read, write |
 

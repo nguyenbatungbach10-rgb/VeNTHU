@@ -1,13 +1,15 @@
 // The frame around every page: top navigation, language toggle, footer.
 // Owner: Thinh
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
 import { LANGUAGES, useLanguage } from '../i18n/LanguageContext';
 import { signOutUser } from '../services/authService';
+import { getModerationCounts } from '../services/moderationCounts';
 import { SITE_NAME } from '../config';
 import Icon from './Icon';
+import { Loading } from './Feedback';
 import { BrandMark, SkyEdge } from './wind/WindArt';
 
 export default function Layout() {
@@ -23,6 +25,22 @@ export default function Layout() {
     setMenuOpen(false);
   }, [pathname]);
 
+  // Admins see how many reviews and reports are waiting, e.g. "Admin (3)". Refreshed on every page change.
+  const [waiting, setWaiting] = useState(0);
+  useEffect(() => {
+    if (!isAdmin) {
+      setWaiting(0);
+      return undefined;
+    }
+    let active = true;
+    getModerationCounts()
+      .then((counts) => active && setWaiting(counts.total))
+      .catch(() => active && setWaiting(0));
+    return () => {
+      active = false;
+    };
+  }, [isAdmin, pathname]);
+
   async function handleSignOut() {
     await signOutUser();
     navigate('/');
@@ -34,7 +52,7 @@ export default function Layout() {
     { to: '/write', label: t('nav.write') },
     { to: '/rules', label: t('nav.rules') },
   ];
-  if (isAdmin) links.push({ to: '/admin', label: t('nav.admin') });
+  if (isAdmin) links.push({ to: '/admin', label: waiting > 0 ? `${t('nav.admin')} (${waiting})` : t('nav.admin') });
 
   return (
     <div className="app-shell">
@@ -87,9 +105,9 @@ export default function Layout() {
 
               {user ? (
                 <>
-                  <span className="nav-email" title={user.email}>
+                  <Link to="/account" className="nav-email" title={t('nav.account')}>
                     {user.email.split('@')[0]}
-                  </span>
+                  </Link>
                   <button type="button" className="btn btn-ghost btn-sm" onClick={handleSignOut}>
                     {t('nav.signOut')}
                   </button>
@@ -119,7 +137,9 @@ export default function Layout() {
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.28, ease: [0.2, 0.8, 0.2, 1] }}
         >
-          <Outlet />
+          <Suspense fallback={<Loading />}>
+            <Outlet />
+          </Suspense>
         </motion.div>
       </main>
 
