@@ -1608,6 +1608,19 @@ textarea:focus {
   position: relative;
   padding-bottom: calc(var(--person) * 0.88);
 }
+/* While fewer than five courses have enough reviews, the kites fly in the middle of the sky,
+   not against its left edge: 1 in the middle, 2 spaced apart, 3 or 4 from the second column. */
+.flying-kite:only-child {
+  grid-column: 3;
+}
+.flying-kite:first-child:nth-last-child(2),
+.flying-kite:first-child:nth-last-child(3),
+.flying-kite:first-child:nth-last-child(4) {
+  grid-column: 2;
+}
+.flying-kite:first-child:nth-last-child(2) + .flying-kite {
+  grid-column: 4;
+}
 .flyer {
   position: absolute;
   bottom: 0;
