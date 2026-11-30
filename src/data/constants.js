@@ -11,6 +11,7 @@ export const DEPARTMENTS = [
   { id: 'bmes', code: 'BMES', name: { en: 'Biomedical Engineering and Environmental Sciences', zh: '生醫工程與環境科學' } },
   { id: 'che', code: 'CHE', name: { en: 'Chemical Engineering', zh: '化學工程' } },
   { id: 'chem', code: 'CHEM', name: { en: 'Chemistry', zh: '化學' } },
+  { id: 'clc', code: 'CLC', name: { en: 'Chinese Language Center', zh: '華語中心' } },
   { id: 'cl', code: 'CL', name: { en: 'Chinese Literature', zh: '中國文學' } },
   { id: 'coe', code: 'E', name: { en: 'College of Engineering', zh: '工學院' } },
   { id: 'eecs', code: 'EECS', name: { en: 'College of EECS', zh: '電機資訊學院' } },

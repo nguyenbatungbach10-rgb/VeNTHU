@@ -714,6 +714,9 @@ button {
 .cloth-cl {
   background-image: url('./assets/art/cloth-cl.svg');
 }
+.cloth-clc {
+  background-image: url('./assets/art/cloth-clc.svg');
+}
 .cloth-coe {
   background-image: url('./assets/art/cloth-coe.svg');
 }
