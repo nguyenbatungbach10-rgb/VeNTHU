@@ -1,5 +1,6 @@
 // One forum question with its answers. Everyone can read; verified accounts can answer;
-// the person who asked can mark the best answer; moderators can hide posts.
+// the person who asked can mark the best answer; moderators approve, reject and hide posts.
+// A pending post is only shown to its author and to moderators.
 // Owner: Tung Bach
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -23,6 +24,7 @@ import {
   validateReply,
 } from '../services/forumService';
 import { getStats } from '../services/stats';
+import { ReviewCount } from '../components/ItemCards';
 import Icon from '../components/Icon';
 import ReportButton from '../components/ReportButton';
 import SignInPrompt from '../components/SignInPrompt';
@@ -33,13 +35,34 @@ import useDocumentTitle from '../hooks/useDocumentTitle';
 function StatusBadge({ status }) {
   const { t } = useLanguage();
   if (status === 'visible') return null;
-  return <span className="badge badge-closed">{t(`forum.status.${status}`)}</span>;
+  return (
+    <span className={`badge ${status === 'pending' ? 'badge-open' : 'badge-closed'}`}>{t(`forum.status.${status}`)}</span>
+  );
 }
+
+// Moderators only: approve or reject a pending post, hide or unhide the others.
+// A post its author deleted can't be brought back.
+function ModeratorButtons({ status, onChange }) {
+  const { t } = useLanguage();
+  if (status === 'deleted') return null;
+  return (
+    <>
+      {status === 'pending' && (
+        <button type="button" className="btn btn-success btn-sm" onClick={() => onChange('visible')}>{t('admin.approve')}</button>
+      )}
+      <button type="button" className="btn btn-danger btn-sm" onClick={() => onChange(status === 'hidden' ? 'visible' : 'hidden')}>
+        {status === 'pending' ? t('admin.reject') : status === 'hidden' ? t('forum.unhide') : t('forum.hide')}
+      </button>
+    </>
+  );
+}
+
+const canDelete = (status) => status === 'visible' || status === 'pending';
 
 export default function ThreadPage() {
   const { threadId } = useParams();
   const { t, pick, lang } = useLanguage();
-  const { user, isVerifiedUser, isAdmin } = useAuth();
+  const { user, loading, isVerifiedUser, isAdmin } = useAuth();
   const navigate = useNavigate();
   const [thread, setThread] = useState(undefined); // undefined = loading, null = not found
   const [replies, setReplies] = useState([]);
@@ -49,6 +72,7 @@ export default function ThreadPage() {
   const [errors, setErrors] = useState([]);
   const [insults, setInsults] = useState([]);
   const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(null); // 'thread' or a reply id
   useDocumentTitle(thread?.title);
 
@@ -57,15 +81,16 @@ export default function ThreadPage() {
       const [found, data] = await Promise.all([getThread(threadId), getCatalog()]);
       setCatalog(data);
       setThread(found);
-      if (found) setReplies(await getReplies(threadId, { includeHidden: isAdmin }));
+      if (found) setReplies(await getReplies(threadId, { uid: user?.uid, includeHidden: isAdmin }));
     } catch {
       setFailed(true);
     }
-  }, [threadId, isAdmin]);
+  }, [threadId, isAdmin, user?.uid]);
 
+  // Wait until we know who is signed in: only the author and moderators can open a pending question.
   useEffect(() => {
-    load();
-  }, [load]);
+    if (!loading) load();
+  }, [load, loading]);
 
   // Each account has its own remembered nickname.
   useEffect(() => {
@@ -83,6 +108,7 @@ export default function ThreadPage() {
 
   async function sendReply(allowInsults) {
     setInsults([]);
+    setSent(false);
     const problems = validateReply(reply);
     if (problems.length) return setErrors(problems);
     const content = findContentProblems(reply.body);
@@ -96,6 +122,7 @@ export default function ThreadPage() {
     try {
       await createReply(user.uid, threadId, reply);
       setReply((r) => ({ ...r, body: '' }));
+      setSent(true);
       await load();
     } catch (err) {
       setErrors([err?.code === 'venthu/too-fast' ? 'forum.errTooFast' : err?.code === 'permission-denied' ? 'forum.errDenied' : 'write.errGeneric']);
@@ -153,7 +180,7 @@ export default function ThreadPage() {
                     <ScoreBadge value={s.overall} count={s.count} size="sm" />
                     <span>
                       <strong>{course.code}</strong> {course.name}
-                      <small className="muted"> · {t('card.reviews', { n: s.count })}</small>
+                      <small className="muted"> · <ReviewCount count={s.count} /></small>
                     </span>
                   </Link>
                 );
@@ -166,7 +193,7 @@ export default function ThreadPage() {
           <span className="muted small">{t('forum.answersCount', { n: replies.filter((r) => r.status === 'visible').length })}</span>
           <div className="row wrap">
             {!isAsker && <ReportButton threadId={thread.id} target="thread" />}
-            {isAsker && thread.status === 'visible' && (
+            {isAsker && canDelete(thread.status) && (
               <button
                 type="button"
                 className="link-button small danger"
@@ -180,11 +207,7 @@ export default function ThreadPage() {
                 {confirmDelete === 'thread' ? t('admin.confirmDelete') : t('forum.delete')}
               </button>
             )}
-            {isAdmin && (
-              <button type="button" className="btn btn-danger btn-sm" onClick={() => run(() => setThreadStatus(thread.id, thread.status === 'hidden' ? 'visible' : 'hidden'))}>
-                {thread.status === 'hidden' ? t('forum.unhide') : t('forum.hide')}
-              </button>
-            )}
+            {isAdmin && <ModeratorButtons status={thread.status} onChange={(status) => run(() => setThreadStatus(thread.id, status))} />}
           </div>
         </footer>
       </article>
@@ -214,7 +237,7 @@ export default function ThreadPage() {
                   </button>
                 )}
                 {!mine && <ReportButton threadId={thread.id} target={r.id} />}
-                {mine && r.status === 'visible' && (
+                {mine && canDelete(r.status) && (
                   <button
                     type="button"
                     className="link-button small danger"
@@ -226,11 +249,7 @@ export default function ThreadPage() {
                     {confirmDelete === r.id ? t('admin.confirmDelete') : t('forum.delete')}
                   </button>
                 )}
-                {isAdmin && (
-                  <button type="button" className="btn btn-danger btn-sm" onClick={() => run(() => setReplyStatus(thread.id, r.id, r.status === 'visible' ? 'hidden' : 'visible'))}>
-                    {r.status === 'visible' ? t('forum.hide') : t('forum.unhide')}
-                  </button>
-                )}
+                {isAdmin && <ModeratorButtons status={r.status} onChange={(status) => run(() => setReplyStatus(thread.id, r.id, status))} />}
               </footer>
             </article>
           );
@@ -242,7 +261,7 @@ export default function ThreadPage() {
         {!isVerifiedUser ? (
           <SignInPrompt titleKey="forum.signInTitle" textKey="forum.signInText" buttonKey="forum.signInButton" />
         ) : thread.status !== 'visible' ? (
-          <p className="muted">{t('forum.closed')}</p>
+          <p className="muted">{t(thread.status === 'pending' ? 'forum.notOpenYet' : 'forum.closed')}</p>
         ) : (
           <form
             className="stack"
@@ -274,6 +293,7 @@ export default function ThreadPage() {
                 </div>
               </Alert>
             )}
+            {sent && <Alert type="success">{t('forum.sent')}</Alert>}
             <button type="submit" className="btn btn-primary" disabled={busy}>
               {busy ? t('common.pleaseWait') : t('forum.postAnswer')}
             </button>

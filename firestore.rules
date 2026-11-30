@@ -98,7 +98,7 @@ service cloud.firestore {
         && d.departmentId.size() <= 20
         && d.courseIds is list
         && d.courseIds.size() <= 3
-        && d.status == 'visible'
+        && d.status == 'pending'
         && d.createdAt == request.time
         && d.lastReplyAt == request.time
         && d.replyCount == 0
@@ -113,29 +113,17 @@ service cloud.firestore {
       return getAfter(/databases/$(database)/documents/postLimits/$(request.auth.uid)).data.lastPostAt == request.time;
     }
 
-    // Forum: someone answered. The answer is created in the same batch, and the question's
-    // counter goes up by exactly 1 (see the replies rule, which checks lastReplyId).
-    function isReplyCounterUpdate(threadId) {
-      let replyId = request.resource.data.lastReplyId;
-      return isVerifiedUser() && notBanned()
-        && resource.data.status == 'visible'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replyCount', 'lastReplyAt', 'lastReplyId'])
-        && request.resource.data.replyCount == resource.data.replyCount + 1
-        && request.resource.data.lastReplyAt == request.time
-        && !exists(/databases/$(database)/documents/forumThreads/$(threadId)/replies/$(replyId))
-        && existsAfter(/databases/$(database)/documents/forumThreads/$(threadId)/replies/$(replyId));
-    }
-
     // Forum: the person who asked marks (or un-marks with '') the best answer.
+    // Only an approved answer can be marked.
     function isBestAnswerChange(threadId) {
       let accepted = request.resource.data.acceptedReplyId;
       return signedIn() && resource.data.authorId == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['acceptedReplyId'])
         && (accepted == ''
-            || exists(/databases/$(database)/documents/forumThreads/$(threadId)/replies/$(accepted)));
+            || get(/databases/$(database)/documents/forumThreads/$(threadId)/replies/$(accepted)).data.status == 'visible');
     }
 
-    // Forum: authors delete their own question or answer by setting status to 'deleted'.
+    // Forum: authors delete their own question or answer (also while it is pending) by setting status to 'deleted'.
     function isOwnDeletion() {
       return signedIn() && resource.data.authorId == request.auth.uid
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
@@ -229,22 +217,27 @@ service cloud.firestore {
     }
 
     // ---------- forum ----------
-    // Questions and answers are public to read. Posting needs a verified account.
+    // New questions and answers start as 'pending'. A moderator approves ('visible') or rejects
+    // ('hidden') them. Visible posts are public to read. Authors can also read their own posts in
+    // any status. Posting needs a verified account.
+    // The question's reply counter only changes when a moderator approves an answer
+    // (see setReplyStatus in forumService.js), so students can't change it.
     // Posts show a nickname; authorId is the Firebase UID (not the email) so authors can
     // manage their own posts and moderators can ban abusers.
 
     match /forumThreads/{threadId} {
-      allow read: if resource.data.status == 'visible' || isAdmin();
+      allow read: if resource.data.status == 'visible' || isAdmin()
+        || (signedIn() && resource.data.authorId == request.auth.uid);
       // Admins can create questions directly (used by Admin -> Data -> Load demo data).
       allow create: if isAdmin() || (isVerifiedUser() && notBanned() && validNewThread() && stampsPostLimit());
       allow update: if isAdmin()
-        || isReplyCounterUpdate(threadId)
         || isBestAnswerChange(threadId)
         || isOwnDeletion();
       allow delete: if isAdmin();
 
       match /replies/{replyId} {
-        allow read: if resource.data.status == 'visible' || isAdmin();
+        allow read: if resource.data.status == 'visible' || isAdmin()
+          || (signedIn() && resource.data.authorId == request.auth.uid);
         // Admins can create answers directly (used by Load demo data).
         allow create: if isAdmin() || (isVerifiedUser()
           && notBanned()
@@ -253,14 +246,19 @@ service cloud.firestore {
           && request.resource.data.authorId == request.auth.uid
           && textBetween(request.resource.data.authorName, 2, 30)
           && textBetween(request.resource.data.body, 2, 2000)
-          && request.resource.data.status == 'visible'
+          && request.resource.data.status == 'pending'
           && request.resource.data.createdAt == request.time
           && get(/databases/$(database)/documents/forumThreads/$(threadId)).data.status == 'visible'
-          && getAfter(/databases/$(database)/documents/forumThreads/$(threadId)).data.lastReplyId == replyId
           && stampsPostLimit());
         allow update: if isAdmin() || isOwnDeletion();
         allow delete: if isAdmin();
       }
+    }
+
+    // Queries across the answers of every question: the moderators' queue, and "my pending posts".
+    match /{path=**}/replies/{replyId} {
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.authorId == request.auth.uid);
     }
 
     // ID is "<threadId>_<target>_<uid>" where target is 'thread' or a reply ID: one report per post per account.

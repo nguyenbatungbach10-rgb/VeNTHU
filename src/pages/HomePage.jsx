@@ -8,7 +8,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { getCatalog, getRecentReviews } from '../services/catalogService';
 import { getThreads } from '../services/forumService';
 import { getStats } from '../services/stats';
-import { SITE_NAME } from '../config';
+import { MIN_REVIEWS_TO_RANK, SITE_NAME } from '../config';
 import { CourseCard } from '../components/ItemCards';
 import ReviewCard from '../components/ReviewCard';
 import ThreadCard from '../components/ThreadCard';
@@ -123,7 +123,7 @@ export default function HomePage() {
   const courses = catalog?.courses || [];
   const popularCourses = [...courses].sort((a, b) => getStats(b).count - getStats(a).count).slice(0, 4);
   const kiteCourses = [...courses]
-    .filter((c) => getStats(c).count > 0)
+    .filter((c) => getStats(c).count >= MIN_REVIEWS_TO_RANK)
     .sort((a, b) => getStats(b).count - getStats(a).count)
     .slice(0, KITE_COUNT);
 

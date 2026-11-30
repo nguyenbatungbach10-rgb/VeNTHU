@@ -1,7 +1,7 @@
 // Ask the community for course advice. Only signed-in accounts with a verified email get here (RequireAuth).
 // Owner: Tung Bach
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { DEPARTMENTS } from '../data/constants';
 import {
   FORUM_BODY_MAX,
@@ -20,7 +20,7 @@ import { charCount, findContentProblems } from '../services/reviewService';
 import { createThread, savedNickname, validateThread } from '../services/forumService';
 import Icon from '../components/Icon';
 import CoursePicker from '../components/CoursePicker';
-import { Alert, Loading } from '../components/Feedback';
+import { Alert, EmptyState, Loading } from '../components/Feedback';
 import { PageBand } from '../components/wind/WindArt';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 
@@ -28,7 +28,6 @@ export default function NewThreadPage() {
   const { t, pick } = useLanguage();
   useDocumentTitle(t('forum.askTitle'));
   const { user } = useAuth();
-  const navigate = useNavigate();
   const [params] = useSearchParams();
   const [catalog, setCatalog] = useState(null);
   const [form, setForm] = useState(() => ({
@@ -42,6 +41,7 @@ export default function NewThreadPage() {
   const [errors, setErrors] = useState([]);
   const [insults, setInsults] = useState([]);
   const [busy, setBusy] = useState(false);
+  const [postedId, setPostedId] = useState('');
 
   useEffect(() => {
     let active = true;
@@ -85,8 +85,8 @@ export default function NewThreadPage() {
     setErrors([]);
     setBusy(true);
     try {
-      const id = await createThread(user.uid, form);
-      navigate(`/forum/${id}`);
+      setPostedId(await createThread(user.uid, form));
+      window.scrollTo(0, 0);
     } catch (err) {
       setErrors([err?.code === 'venthu/too-fast' ? 'forum.errTooFast' : err?.code === 'permission-denied' ? 'forum.errDenied' : 'write.errGeneric']);
       setBusy(false);
@@ -95,6 +95,18 @@ export default function NewThreadPage() {
   }
 
   if (!catalog) return <Loading />;
+
+  if (postedId) {
+    return (
+      <EmptyState title={t('write.thanksTitle')}>
+        <p className="muted">{t('forum.sent')}</p>
+        <div className="row wrap center">
+          <Link to={`/forum/${postedId}`} className="btn btn-primary">{t('forum.seeYourQuestion')}</Link>
+          <Link to="/forum" className="btn btn-ghost">{t('nav.forum')}</Link>
+        </div>
+      </EmptyState>
+    );
+  }
 
   const vars = {
     min: FORUM_TITLE_MIN,

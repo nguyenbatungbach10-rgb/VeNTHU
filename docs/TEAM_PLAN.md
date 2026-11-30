@@ -67,8 +67,9 @@ firebase.json  .firebaserc  firestore.rules  firestore.indexes.json  vercel.json
 src/main.jsx  src/App.jsx  src/firebase.js  src/config.js  src/styles.css
 src/context/AuthContext.jsx  src/services/authService.js
 src/i18n/LanguageContext.jsx  src/i18n/translations.js  src/data/constants.js
-src/components/Layout.jsx  Feedback.jsx  Disclaimer.jsx  RequireAuth.jsx  SignInPrompt.jsx
-src/pages/LoginPage.jsx  VerifyEmailPage.jsx  RulesPage.jsx  NotFoundPage.jsx  SetupNeededPage.jsx
+src/components/Layout.jsx  Feedback.jsx  Disclaimer.jsx  RequireAuth.jsx  SignInPrompt.jsx  LegalText.jsx
+src/pages/LoginPage.jsx  VerifyEmailPage.jsx  RulesPage.jsx  PrivacyPage.jsx  TermsPage.jsx
+src/pages/NotFoundPage.jsx  SetupNeededPage.jsx
 ```
 
 **Understand these ideas:** React context (`useAuth`, `useLanguage`), protected routes (`RequireAuth`), Firebase email
@@ -76,6 +77,8 @@ verification and why we refresh the token (`refreshUser`), and how `firestore.ru
 
 **Test checklist**
 - [ ] Sign up with any email (Gmail, Outlook, school) → verification page. The same email twice → "already exists".
+- [ ] Sign-up is refused until both boxes are ticked: the rules, and the Terms of Service + Privacy Policy.
+- [ ] `/privacy` and `/terms` open from the footer and from `/rules`, in both languages, with the email address from `src/config.js`.
 - [ ] Before clicking the email link: "I’ve clicked the link" says not verified; `/write` and `/forum/new` redirect to `/verify`.
 - [ ] After verifying: sign out, sign in, wrong password message, "Forgot your password?" email arrives.
 - [ ] EN/ZH toggle changes every page, and the choice is remembered after a reload.
@@ -111,6 +114,8 @@ from one summary document (`meta/catalog`).
 - [ ] A shared link like `/browse?dept=phys` opens with the same filters.
 - [ ] Course page numbers match the reviews (count them by hand for one course).
 - [ ] Course page with two professors (General Physics I) lists both names without scores, and the reviews can be filtered by professor.
+- [ ] A course with 1 or 2 approved reviews shows "Not enough reviews yet (n/3)" and no averages. It comes last in "Highest rated" and "Easiest first", and the rating and difficulty filters leave it out.
+- [ ] Home page: only courses with 3 or more reviews fly as kites. With fewer than two such courses there are no kites and no kite hint.
 - [ ] Signed out: averages visible, review text replaced by the sign-in card.
 - [ ] Old professor links: `/professors/elena-hsu` opens the courses Elena Hsu teaches, and `/professors/nobody` opens `/browse`.
 
@@ -132,7 +137,7 @@ src/pages/WriteReviewPage.jsx  ForumPage.jsx  NewThreadPage.jsx  ThreadPage.jsx 
 ```
 
 **Understand these ideas:** controlled forms in React, validating in the browser **and** in `firestore.rules`, batch writes
-(review + owner record saved together; forum answer + the question's counter saved together), sub-collections
+(review + owner record saved together; forum post + spam limit saved together), transactions (approving an answer also updates the question's counter), sub-collections
 (`forumThreads/{id}/replies`), why reviews have no author field while forum posts show a nickname, and how approving a
 review recalculates the averages and the catalog summary.
 
@@ -140,8 +145,9 @@ review recalculates the averages and the catalog summary.
 - [ ] Review form: empty → list of errors; phone number / email / student ID → blocked; "stupid" or "ngu" → warning.
 - [ ] Submit a valid review → "waiting for a moderator". Same course again → "already reviewed".
 - [ ] Admin → Reviews: approve → the course's averages change. Reject → stays hidden.
-- [ ] Forum: ask a question linked to 2 courses → it appears in the forum list, on the home page and on both course pages.
-- [ ] From a second account: answer it. The count goes to 1 and "No answers yet" disappears.
+- [ ] Forum: ask a question linked to 2 courses → "waiting for review", and only you see it. Admin → Forum posts → Approve → it appears in the forum list, on the home page and on both course pages.
+- [ ] From a second account: answer it. Only that account and moderators see the answer, and the count stays at 0. Approve it → the count goes to 1 and "No answers yet" disappears.
+- [ ] Reject an answer → visitors don't see it and the count doesn't change. Delete a pending post of your own → it leaves the moderators' list.
 - [ ] Back on the first account: mark the best answer → it moves to the top with a green border. Unmark it.
 - [ ] Delete your own answer → it disappears for others. Delete your own question → it leaves the list.
 - [ ] Signed out: the forum is readable, and the answer box says "Sign in to answer".
@@ -169,4 +175,4 @@ review recalculates the averages and the catalog summary.
 
 - [ ] Everyone can explain their part in 1 minute: what it does, one interesting piece of code, one thing you would improve.
 - [ ] Demo data loaded, demo script from README rehearsed on the **live** URL and on a phone.
-- [ ] Mention the disclaimer, moderation, and the lesson from Người Đi Trước. Judges will ask "what about toxic reviews?" and "what stops one person making many accounts?" (answer: verified email + pre-moderated reviews + bans).
+- [ ] Mention the disclaimer, moderation, and the lesson from Người Đi Trước. Judges will ask "what about toxic reviews?" and "what stops one person making many accounts?" (answer: verified email + pre-moderated reviews and forum posts + bans).

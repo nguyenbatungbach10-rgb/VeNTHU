@@ -5,6 +5,7 @@
 // Owner: Tung Bach
 import {
   collection,
+  collectionGroup,
   doc,
   getDoc,
   getDocs,
@@ -12,6 +13,7 @@ import {
   limit,
   orderBy,
   query,
+  runTransaction,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -40,6 +42,8 @@ function withId(snap) {
   return { id: snap.id, ...snap.data() };
 }
 
+// New questions and answers are "pending" until a moderator approves ("visible") or rejects ("hidden") them.
+
 // ---------- reading (public) ----------
 
 // Most recent activity first. Needs the index in firestore.indexes.json (status + lastReplyAt).
@@ -65,7 +69,8 @@ export async function getThreadsForCourse(courseId) {
   return snap.docs.map(withId).sort((a, b) => toMillis(b.lastReplyAt) - toMillis(a.lastReplyAt));
 }
 
-// Returns null if the question does not exist or was hidden/deleted (the rules refuse to send it).
+// Returns null if the question does not exist, or if it isn't visible and this account is neither
+// its author nor an admin (the rules refuse to send it).
 export async function getThread(threadId) {
   try {
     const snap = await getDoc(doc(db, 'forumThreads', threadId));
@@ -76,12 +81,47 @@ export async function getThread(threadId) {
   }
 }
 
-// Visitors get visible replies only; admins also get hidden and deleted ones (marked on the page).
-export async function getReplies(threadId, { includeHidden = false } = {}) {
+// Visitors get visible replies, and a signed-in author (uid) also gets their own pending ones.
+// Admins get every reply, whatever its status (marked on the page).
+export async function getReplies(threadId, { uid = '', includeHidden = false } = {}) {
   const replies = collection(db, 'forumThreads', threadId, 'replies');
-  const q = includeHidden ? query(replies) : query(replies, where('status', '==', 'visible'));
-  const snap = await getDocs(q);
-  return snap.docs.map(withId).sort((a, b) => toMillis(a.createdAt) - toMillis(b.createdAt));
+  const queries = includeHidden ? [query(replies)] : [query(replies, where('status', '==', 'visible'))];
+  if (uid && !includeHidden) {
+    queries.push(query(replies, where('authorId', '==', uid), where('status', '==', 'pending')));
+  }
+  const snaps = await Promise.all(queries.map((q) => getDocs(q)));
+  return snaps.flatMap((snap) => snap.docs.map(withId)).sort((a, b) => toMillis(a.createdAt) - toMillis(b.createdAt));
+}
+
+// ---------- pending posts ----------
+
+// Returns [{ key, threadId, target, post, thread }], oldest first. target = 'thread' or the reply id.
+// Answers are found across every question, which needs the "replies" indexes in firestore.indexes.json.
+async function findPendingPosts(...filters) {
+  const pending = where('status', '==', 'pending');
+  const [threadSnap, replySnap] = await Promise.all([
+    getDocs(query(collection(db, 'forumThreads'), ...filters, pending)),
+    getDocs(query(collectionGroup(db, 'replies'), ...filters, pending)),
+  ]);
+  const questions = threadSnap.docs.map(withId).map((thread) => ({
+    key: thread.id, threadId: thread.id, target: 'thread', post: thread, thread,
+  }));
+  const answers = await Promise.all(
+    replySnap.docs.map(async (snap) => {
+      const threadId = snap.ref.parent.parent.id;
+      return { key: `${threadId}_${snap.id}`, threadId, target: snap.id, post: withId(snap), thread: await getThread(threadId) };
+    }),
+  );
+  return [...questions, ...answers].sort((a, b) => toMillis(a.post.createdAt) - toMillis(b.post.createdAt));
+}
+
+// The moderators' queue (admins only).
+export function getPendingPosts() {
+  return findPendingPosts();
+}
+
+export function getMyPendingPosts(uid) {
+  return findPendingPosts(where('authorId', '==', uid));
 }
 
 // ---------- nickname ----------
@@ -180,7 +220,7 @@ export async function createThread(uid, form) {
     courseIds: form.courseIds.slice(0, FORUM_MAX_COURSES),
     authorId: uid,
     authorName: form.nickname.trim(),
-    status: 'visible',
+    status: 'pending',
     createdAt: serverTimestamp(),
     lastReplyAt: serverTimestamp(),
     replyCount: 0,
@@ -192,22 +232,16 @@ export async function createThread(uid, form) {
   return ref.id;
 }
 
-// The reply and the question's counter are saved together, so the counter can never be wrong.
+// The question's counter doesn't change yet: that happens when a moderator approves the answer.
 export async function createReply(uid, threadId, form) {
-  const threadRef = doc(db, 'forumThreads', threadId);
   const replyRef = doc(collection(db, 'forumThreads', threadId, 'replies'));
   const batch = writeBatch(db);
   batch.set(replyRef, {
     body: form.body.trim(),
     authorId: uid,
     authorName: form.nickname.trim(),
-    status: 'visible',
+    status: 'pending',
     createdAt: serverTimestamp(),
-  });
-  batch.update(threadRef, {
-    replyCount: increment(1),
-    lastReplyAt: serverTimestamp(),
-    lastReplyId: replyRef.id,
   });
   await commitWithPostLimit(uid, batch);
   rememberNickname(uid, form.nickname);
@@ -252,13 +286,40 @@ export async function reportForumPost(uid, threadId, target, reason, details) {
 
 // ---------- moderation (admins only) ----------
 
-// status: 'visible' | 'hidden'
+// status: 'visible' (approve or unhide) | 'hidden' (reject or hide)
+// The newest status is read first, so a post its author has just deleted never comes back.
 export function setThreadStatus(threadId, status) {
-  return updateDoc(doc(db, 'forumThreads', threadId), { status, moderatedAt: serverTimestamp() });
+  const threadRef = doc(db, 'forumThreads', threadId);
+  return runTransaction(db, async (transaction) => {
+    const thread = await transaction.get(threadRef);
+    if (thread.data()?.status === 'deleted') return;
+    transaction.update(threadRef, { status, moderatedAt: serverTimestamp() });
+  });
 }
 
+// The first time an answer becomes visible, the question's counter goes up in the same transaction.
+// So each answer counts once, even if two moderators approve it together.
+// neverShown marks a rejected answer: if a moderator unhides it later, it still has to be counted.
 export function setReplyStatus(threadId, replyId, status) {
-  return updateDoc(doc(db, 'forumThreads', threadId, 'replies', replyId), { status, moderatedAt: serverTimestamp() });
+  const threadRef = doc(db, 'forumThreads', threadId);
+  const replyRef = doc(db, 'forumThreads', threadId, 'replies', replyId);
+  return runTransaction(db, async (transaction) => {
+    const reply = (await transaction.get(replyRef)).data();
+    if (!reply || reply.status === 'deleted') return;
+    const notCounted = reply.status === 'pending' || reply.neverShown === true;
+    transaction.update(replyRef, {
+      status,
+      neverShown: notCounted && status !== 'visible',
+      moderatedAt: serverTimestamp(),
+    });
+    if (notCounted && status === 'visible') {
+      transaction.update(threadRef, {
+        replyCount: increment(1),
+        lastReplyAt: serverTimestamp(),
+        lastReplyId: replyId,
+      });
+    }
+  });
 }
 
 // Groups open reports by post: [{ key, threadId, target, thread, reply, reports }]
