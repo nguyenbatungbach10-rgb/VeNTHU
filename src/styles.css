@@ -365,10 +365,31 @@ button {
   content: '';
   position: absolute;
   inset: 0;
-  background-position: inherit;
-  background-size: inherit;
-  background-repeat: inherit;
   opacity: var(--night);
+}
+/* The same placement as each day drawing, written out again rather than with "inherit".
+   On a moving drawing, "inherit" here makes the browser redo the style on every frame,
+   about 15 times slower, and the home page drops frames. Keep these in step with the day rules. */
+.sky-edge::after {
+  background-position: center bottom;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+.cloud::after {
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+.shore-layer::after,
+.shore-piece::after {
+  background-position: center;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+.shore-swell::after {
+  background-position: 0 0;
+  background-size: 33.3333% 100%;
+  background-repeat: repeat-x;
 }
 :root[data-turning] :is(.sky-edge, .cloud, .shore-layer, .shore-piece, .shore-swell)::after {
   will-change: opacity;
@@ -1497,6 +1518,7 @@ textarea:focus {
   align-items: center;
   padding-bottom: calc(var(--string) + var(--rise) * var(--lift));
   transform-origin: 50% 100%;
+  will-change: transform; /* the kite swings every few seconds: turn the drawn kite, don't redraw it */
 }
 .kite-string {
   position: absolute;
@@ -1524,6 +1546,7 @@ textarea:focus {
   display: block;
   width: 108%;
   transform-origin: 50% 80%;
+  will-change: transform;
 }
 .kite-tag {
   position: relative;

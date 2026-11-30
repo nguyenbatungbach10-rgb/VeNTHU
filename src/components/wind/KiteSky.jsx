@@ -100,7 +100,8 @@ export default function KiteSky({ courses }) {
   }
 
   useMotionValueEvent(speed, 'change', (pixelsPerSecond) => {
-    if (Math.abs(pixelsPerSecond) > 40) blow(pixelsPerSecond / 180, 160);
+    // Off screen, nobody sees the kites swing, so the page saves the work.
+    if (inView.current && Math.abs(pixelsPerSecond) > 40) blow(pixelsPerSecond / 180, 160);
   });
 
   // One gust when the page opens, then another every few seconds. No gust comes while the kites
