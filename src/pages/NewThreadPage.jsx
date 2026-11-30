@@ -19,6 +19,7 @@ import { getCatalog } from '../services/catalogService';
 import { charCount, findContentProblems } from '../services/reviewService';
 import { createThread, savedNickname, validateThread } from '../services/forumService';
 import Icon from '../components/Icon';
+import CoursePicker from '../components/CoursePicker';
 import { Alert, Loading } from '../components/Feedback';
 import { PageBand } from '../components/wind/WindArt';
 import useDocumentTitle from '../hooks/useDocumentTitle';
@@ -153,17 +154,18 @@ export default function NewThreadPage() {
               ))}
             </select>
           </label>
-          <label className="field">
-            <span>{t('forum.coursesLabel', { n: FORUM_MAX_COURSES })}</span>
-            <select value="" onChange={(e) => addCourse(e.target.value)} disabled={form.courseIds.length >= FORUM_MAX_COURSES}>
-              <option value="">{t('forum.addCourse')}</option>
-              {catalog.courses
-                .filter((c) => !form.courseIds.includes(c.id))
-                .map((c) => (
-                  <option key={c.id} value={c.id}>{c.code} · {c.name}</option>
-                ))}
-            </select>
-          </label>
+          <div className="field">
+            <label className="field-label" htmlFor="thread-courses">{t('forum.coursesLabel', { n: FORUM_MAX_COURSES })}</label>
+            <CoursePicker
+              id="thread-courses"
+              courses={catalog.courses}
+              professorMap={catalog.professorMap}
+              value=""
+              onChange={addCourse}
+              excludeIds={form.courseIds}
+              disabled={form.courseIds.length >= FORUM_MAX_COURSES}
+            />
+          </div>
         </div>
         {form.courseIds.length > 0 && (
           <div className="tag-picker">

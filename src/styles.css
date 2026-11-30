@@ -2520,3 +2520,108 @@ kbd {
     animation-duration: 3s;
   }
 }
+
+/* ---------- course picker (type to search or pick from the list) ---------- */
+.combo {
+  position: relative;
+}
+.combo-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.combo-box input {
+  padding-right: 84px;
+  text-overflow: ellipsis;
+}
+.combo-btn {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.combo-btn + .combo-btn {
+  right: 6px;
+}
+.combo-btn:first-of-type:not(:last-of-type) {
+  right: 42px;
+}
+.combo-btn:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--tint);
+}
+.combo-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.combo.open .combo-chevron {
+  transform: rotate(180deg);
+}
+.combo-list {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: min(360px, 55vh);
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.18);
+  overscroll-behavior: contain;
+}
+.combo-option {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 10px 10px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  line-height: 1.35;
+}
+.combo-option.active {
+  background: var(--primary-soft);
+}
+.combo-option.chosen .combo-code {
+  color: var(--primary);
+}
+.combo-code {
+  flex: 0 0 auto;
+  min-width: 6.5em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.combo-name {
+  min-width: 0;
+}
+.combo-sub {
+  display: block;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.combo-empty {
+  padding: 10px;
+  color: var(--muted);
+  font-size: 0.925rem;
+}
+@media (max-width: 480px) {
+  .combo-option {
+    flex-direction: column;
+    gap: 2px;
+  }
+}

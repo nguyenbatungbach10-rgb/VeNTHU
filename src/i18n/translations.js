@@ -519,6 +519,11 @@ const en = {
   'account.deleteConfirm': 'Click again to delete for good',
   'authErr.recentLogin': 'For your safety, sign out, sign in again and retry.',
   'report.reason.author_request': 'The author asked to remove it',
+  // course picker (type to search or pick)
+  'picker.placeholder': 'Type a course code or name, e.g. CS 1355 or calculus',
+  'picker.showAll': 'Show all courses',
+  'picker.clear': 'Clear the chosen course',
+  'picker.noMatch': 'No course matches “{q}”.',
 };
 
 const zh = {
@@ -1016,6 +1021,11 @@ const zh = {
   'account.deleteButton': '刪除我的帳號',
   'account.deleteConfirm': '再按一次以永久刪除',
   'authErr.recentLogin': '為了安全，請先登出並重新登入，然後再試一次。',
+  // course picker (type to search or pick)
+  'picker.placeholder': '輸入科號或課名，例如 CS 1355 或 微積分',
+  'picker.showAll': '顯示所有課程',
+  'picker.clear': '清除已選的課程',
+  'picker.noMatch': '找不到符合「{q}」的課程。',
 };
 
 export const translations = { en, zh };
