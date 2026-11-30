@@ -153,10 +153,10 @@ export default function HomePage() {
             <Link to="/write">{t('home.writeOne')}</Link>
           </p>
         </div>
-        {kiteCourses.length > 1 && <KiteSky courses={kiteCourses} />}
+        {kiteCourses.length > 0 && <KiteSky courses={kiteCourses} />}
         <div className="hero-ground">
           <SkyEdge shape="bank" />
-          {kiteCourses.length > 1 && <p className="kite-hint">{t('home.kiteHint')}</p>}
+          {kiteCourses.length > 0 && <p className="kite-hint">{t('home.kiteHint')}</p>}
         </div>
       </section>
 
