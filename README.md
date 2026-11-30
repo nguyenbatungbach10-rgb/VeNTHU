@@ -252,7 +252,7 @@ Your site is live at `https://<your-project-id>.web.app`. Run both commands agai
 
 - [ ] **Admin → Data → Remove demo data.** Demo professors are fictional. Never publish invented reviews under a real person’s name.
 - [ ] Import the real professor/course list (**Admin → Data → Import**, JSON format shown on the page).
-- [ ] Change `CONTACT_EMAIL` in `src/config.js`. The Privacy Policy and the Terms show it as the only contact.
+- [ ] Make sure someone on the team reads the `CONTACT_EMAIL` inbox (set in `src/config.js`). The Privacy Policy and the Terms show it as the only contact.
 - [ ] Check that the Privacy Policy still matches the code, and that Firestore really is in **asia-east1**. If the site goes live on another date, change "Last updated" on both pages, in both languages.
 - [ ] Recruit **at least 3 moderators** and agree on how fast you review the queue. Moderation capacity is what killed Người Đi Trước.
 - [ ] Talk to the Division of Student Affairs / Office of Global Affairs / student association before launching publicly. Reviews of named people raise reputation and personal-data questions. Ask the university how they view it. (This README is not legal advice.)
