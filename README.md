@@ -270,6 +270,7 @@ Your site is live at `https://<your-project-id>.web.app`. Run both commands agai
 | Verification email never arrives | Look in Spam/Junk, then press "Send the email again". It can take a few minutes. Some school mail servers delay or block automatic emails, so try a personal address (Gmail, Outlook…). |
 | "Latest reviews", the forum or the list of pending forum posts fails to load and the console mentions **an index** | Run `firebase deploy --only firestore` and wait 2–5 minutes while Firebase builds the indexes. |
 | After a review is approved, the numbers look wrong | **Admin → Data → Recalculate all averages.** |
+| A question shows the wrong number of answers, or is still marked as solved after its best answer was hidden or deleted | **Admin → Data → Recount forum answers.** |
 | `npm install` fails | Check `node -v` (needs 20.19+). Delete `node_modules` and `package-lock.json`, then run `npm install` again. |
 | 404 when refreshing a page on the live site | Firebase: keep the `rewrites` in `firebase.json`. Vercel: keep `vercel.json`. |
 

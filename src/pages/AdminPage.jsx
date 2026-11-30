@@ -21,6 +21,7 @@ import {
   banUser,
   getOpenForumReports,
   getPendingPosts,
+  recountAnswers,
   resolveForumReports,
   setReplyStatus,
   setThreadStatus,
@@ -537,6 +538,18 @@ function DataTab() {
             })}
           >
             {t('admin.recompute')}
+          </button>
+          <p className="muted small">{t('admin.recountText')}</p>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            disabled={busy}
+            onClick={() => run(async () => {
+              const n = await recountAnswers();
+              setMessage({ type: 'success', text: t('admin.recountDone', { n }) });
+            })}
+          >
+            {t('admin.recount')}
           </button>
           <h2 className="h3">{t('admin.addAdminTitle')}</h2>
           <p className="muted small">{t('admin.addAdminText')}</p>

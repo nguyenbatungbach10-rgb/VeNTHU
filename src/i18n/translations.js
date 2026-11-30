@@ -382,6 +382,9 @@ const en = {
     'Averages update automatically when you approve or remove a review. Use this if the numbers ever look wrong.',
   'admin.recompute': 'Recalculate all averages',
   'admin.statsDone': 'All averages recalculated.',
+  'admin.recountText': 'Answer counts and “solved” labels in the forum update automatically. Use this if they look wrong.',
+  'admin.recount': 'Recount forum answers',
+  'admin.recountDone': 'Recount finished. Questions corrected: {n}.',
   'admin.addAdminTitle': 'Adding another admin',
   'admin.addAdminText':
     'In the Firebase console, open Authentication and copy the person’s User UID. Then in Firestore, add a document to the “admins” collection with that UID as the document ID.',
@@ -1026,6 +1029,9 @@ const zh = {
   'admin.statsText': '通過或移除評價時，平均分數會自動更新。如果發現數字有誤，請使用這個功能。',
   'admin.recompute': '重新計算所有平均分數',
   'admin.statsDone': '已重新計算所有平均分數。',
+  'admin.recountText': '討論區的回答數和「已解決」標籤會自動更新。如果發現有誤，請使用這個功能。',
+  'admin.recount': '重新計算討論區回答數',
+  'admin.recountDone': '重新計算完成，已修正 {n} 個問題。',
   'admin.addAdminTitle': '新增管理員',
   'admin.addAdminText':
     '在 Firebase console 開啟 Authentication，複製對方的 User UID。接著到 Firestore 的「admins」collection 新增一份 document，並以該 UID 作為 document ID。',
