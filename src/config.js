@@ -42,5 +42,5 @@ export const MIN_REVIEWS_TO_SHOW_SCORE = 3;
 // A kite shows the score, so never set this lower than MIN_REVIEWS_TO_SHOW_SCORE.
 export const MIN_REVIEWS_TO_RANK = MIN_REVIEWS_TO_SHOW_SCORE;
 
-// Shown on the Rules page so students and professors can reach the team. Change before launch.
-export const CONTACT_EMAIL = 'venthu.team@example.com';
+// Shown on the Rules page, the Privacy Policy and the Terms so students and professors can reach the team.
+export const CONTACT_EMAIL = 'venthudev@gmail.com';

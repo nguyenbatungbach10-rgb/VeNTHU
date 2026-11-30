@@ -15,7 +15,7 @@
 | 3 | Course page: description, prerequisites, who teaches it, difficulty, clarity, hours per week, reviews (can be filtered by professor) | `/courses/:id` |
 | 4 | Write a review: course, professor, semester, 3 ratings, hours/week, optional grade, up to 5 tags, comment with tips | `/write` |
 | 5 | Accounts: sign up with **any email address**, which must be verified (link sent by email). Reviews are anonymous, one review per account per course | `/login` |
-| 6 | Moderation: every review and forum post waits for approval, a Report button on every review and forum post, an admin page, posting rules, banning repeat offenders | `/admin`, `/rules` |
+| 6 | Moderation: every review and forum post waits for approval, a Report button on every review and forum post, an admin page, posting rules, Privacy Policy and Terms of Service (both must be accepted to sign up), banning repeat offenders | `/admin`, `/rules`, `/privacy`, `/terms` |
 | 7 | **Course advice forum**: anyone can read; signed-in users ask for recommendations, link up to 3 courses, answer with a nickname; every question and answer waits for approval; the asker marks the best answer. Questions also appear on each course page | `/forum` |
 | + | English / Traditional Chinese toggle, light / dark toggle, mobile-first design, demo data (5 professors, 8 courses, 20 reviews, 4 forum questions) | everywhere |
 
@@ -97,6 +97,7 @@ venthu/
     │   ├── RequireAuth.jsx    ← protects pages (verified students / admins only)
     │   ├── Feedback.jsx       ← Loading, EmptyState, Alert
     │   ├── Disclaimer.jsx     ← "reviews are opinions" notice
+    │   ├── LegalText.jsx      ← shows the Privacy Policy and the Terms
     │   ├── SignInPrompt.jsx   ← lock card shown instead of reviews
     │   ├── Stars.jsx          ← stars + coloured score badge
     │   ├── RatingSummary.jsx  ← big number + difficulty/clarity bars
@@ -110,7 +111,8 @@ venthu/
         ├── HomePage.jsx  BrowsePage.jsx  ProfessorPage.jsx  CoursePage.jsx
         ├── WriteReviewPage.jsx  AdminPage.jsx
         ├── ForumPage.jsx  NewThreadPage.jsx  ThreadPage.jsx
-        ├── LoginPage.jsx  VerifyEmailPage.jsx  RulesPage.jsx
+        ├── LoginPage.jsx  VerifyEmailPage.jsx
+        ├── RulesPage.jsx  PrivacyPage.jsx  TermsPage.jsx
         └── NotFoundPage.jsx  SetupNeededPage.jsx
 ```
 
@@ -250,7 +252,8 @@ Your site is live at `https://<your-project-id>.web.app`. Run both commands agai
 
 - [ ] **Admin → Data → Remove demo data.** Demo professors are fictional. Never publish invented reviews under a real person’s name.
 - [ ] Import the real professor/course list (**Admin → Data → Import**, JSON format shown on the page).
-- [ ] Change `CONTACT_EMAIL` in `src/config.js`.
+- [ ] Make sure someone on the team reads the `CONTACT_EMAIL` inbox (set in `src/config.js`). The Privacy Policy and the Terms show it as the only contact.
+- [ ] Check that the Privacy Policy still matches the code, and that Firestore really is in **asia-east1**. If the site goes live on another date, change "Last updated" on both pages, in both languages.
 - [ ] Recruit **at least 3 moderators** and agree on how fast you review the queue. Moderation capacity is what killed Người Đi Trước.
 - [ ] Talk to the Division of Student Affairs / Office of Global Affairs / student association before launching publicly. Reviews of named people raise reputation and personal-data questions. Ask the university how they view it. (This README is not legal advice.)
 - [ ] Decide whether review text should be public or only for signed-in accounts (default: signed-in). See `REVIEWS_REQUIRE_LOGIN` in `src/config.js` and the comment in `firestore.rules`.

@@ -188,6 +188,8 @@ export default function Layout() {
             <Link to="/browse">{t('nav.browse')}</Link>
             <Link to="/forum">{t('nav.forum')}</Link>
             <Link to="/rules">{t('nav.rules')}</Link>
+            <Link to="/privacy">{t('privacy.title')}</Link>
+            <Link to="/terms">{t('terms.title')}</Link>
           </nav>
         </div>
       </footer>

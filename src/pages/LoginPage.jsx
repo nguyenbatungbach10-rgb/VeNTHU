@@ -8,6 +8,7 @@ import { authErrorKey, resetPassword, signIn, signUp } from '../services/authSer
 import Shore from '../components/wind/Shore';
 import { Cloud, Kite, SkyEdge } from '../components/wind/WindArt';
 import { Alert } from '../components/Feedback';
+import { InlineText } from '../components/LegalText';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 
 // Only allow redirects inside our own site (protects against "open redirect" tricks).
@@ -28,6 +29,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [agree, setAgree] = useState(false);
+  const [agreeTerms, setAgreeTerms] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
@@ -54,6 +56,7 @@ export default function LoginPage() {
       if (password.length < 8) return setError(t('authErr.weakPassword'));
       if (password !== confirm) return setError(t('authErr.passwordMismatch'));
       if (!agree) return setError(t('authErr.mustAgree'));
+      if (!agreeTerms) return setError(t('authErr.mustAgreeTerms'));
     }
 
     setBusy(true);
@@ -135,6 +138,10 @@ export default function LoginPage() {
                 <span>
                   {t('login.agree')} <Link to="/rules" target="_blank">{t('nav.rules')}</Link>
                 </span>
+              </label>
+              <label className="checkbox">
+                <input type="checkbox" checked={agreeTerms} onChange={(e) => setAgreeTerms(e.target.checked)} />
+                <span><InlineText text={t('login.agreeTerms')} newTab /></span>
               </label>
             </>
           )}
