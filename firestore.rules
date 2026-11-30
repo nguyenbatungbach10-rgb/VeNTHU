@@ -130,6 +130,20 @@ service cloud.firestore {
         && request.resource.data.status == 'deleted';
     }
 
+    // Forum: when authors delete their own visible answer, the question's counter goes down by 1 in the
+    // same batch. lastRemovedReplyId names the answer. If it was the best answer, that mark is cleared too.
+    function isOwnAnswerRemoval(threadId) {
+      let d = request.resource.data;
+      let reply = /databases/$(database)/documents/forumThreads/$(threadId)/replies/$(d.lastRemovedReplyId);
+      return signedIn()
+        && d.diff(resource.data).affectedKeys().hasOnly(['replyCount', 'acceptedReplyId', 'lastRemovedReplyId'])
+        && get(reply).data.authorId == request.auth.uid
+        && get(reply).data.status == 'visible'
+        && getAfter(reply).data.status == 'deleted'
+        && d.replyCount == (resource.data.replyCount > 0 ? resource.data.replyCount - 1 : 0)
+        && d.acceptedReplyId == (resource.data.acceptedReplyId == d.lastRemovedReplyId ? '' : resource.data.acceptedReplyId);
+    }
+
     // ---------- public catalog (anyone can read, only admins can change) ----------
 
     match /professors/{professorId} {
@@ -220,8 +234,9 @@ service cloud.firestore {
     // New questions and answers start as 'pending'. A moderator approves ('visible') or rejects
     // ('hidden') them. Visible posts are public to read. Authors can also read their own posts in
     // any status. Posting needs a verified account.
-    // The question's reply counter only changes when a moderator approves an answer
-    // (see setReplyStatus in forumService.js), so students can't change it.
+    // The question's reply counter is the number of visible answers. Moderators change it when they
+    // approve, hide or unhide an answer (see setReplyStatus in forumService.js). Students can only
+    // lower it by 1, by deleting their own visible answer.
     // Posts show a nickname; authorId is the Firebase UID (not the email) so authors can
     // manage their own posts and moderators can ban abusers.
 
@@ -232,7 +247,8 @@ service cloud.firestore {
       allow create: if isAdmin() || (isVerifiedUser() && notBanned() && validNewThread() && stampsPostLimit());
       allow update: if isAdmin()
         || isBestAnswerChange(threadId)
-        || isOwnDeletion();
+        || isOwnDeletion()
+        || isOwnAnswerRemoval(threadId);
       allow delete: if isAdmin();
 
       match /replies/{replyId} {
@@ -250,7 +266,11 @@ service cloud.firestore {
           && request.resource.data.createdAt == request.time
           && get(/databases/$(database)/documents/forumThreads/$(threadId)).data.status == 'visible'
           && stampsPostLimit());
-        allow update: if isAdmin() || isOwnDeletion();
+        // Deleting a visible answer must also update the question (see isOwnAnswerRemoval above).
+        allow update: if isAdmin()
+          || (isOwnDeletion()
+            && (resource.data.status != 'visible'
+              || getAfter(/databases/$(database)/documents/forumThreads/$(threadId)).data.lastRemovedReplyId == replyId));
         allow delete: if isAdmin();
       }
     }

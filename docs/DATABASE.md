@@ -175,9 +175,10 @@ in any status, and moderators can read everything. The same goes for answers.
 | `status` | string | `"pending"` (every new question) → `"visible"` (approved) or `"hidden"` (rejected, or hidden later by a moderator), or `"deleted"` (by the author) |
 | `createdAt` | timestamp | set by the server |
 | `lastReplyAt` | timestamp | set when the question is sent, then updated each time an answer is approved (the forum is sorted by it) |
-| `replyCount` | number | goes up by 1 when an answer is approved, not when it is sent |
+| `replyCount` | number | how many answers are visible. A pending answer is not counted |
 | `lastReplyId` | string | ID of the last approved answer |
-| `acceptedReplyId` | string | the answer the asker marked as best, or `""` |
+| `acceptedReplyId` | string | the answer the asker marked as best, or `""`. Cleared if that answer is hidden or deleted |
+| `lastRemovedReplyId` | string | the last visible answer deleted by its author (missing if there is none). The rules use it to check the counter |
 | `moderatedAt` | timestamp | set by moderators |
 | `isDemo` | boolean | demo data only |
 
@@ -190,13 +191,15 @@ in any status, and moderators can read everything. The same goes for answers.
 | `status` | string | same as above. Every new answer is `"pending"`, and its question must be `"visible"` |
 | `createdAt` | timestamp | |
 | `moderatedAt` | timestamp | set by moderators |
-| `neverShown` | boolean | set by moderators. `true` on a rejected answer, which has never been counted |
+| `neverShown` | boolean | set by moderators. `true` on a rejected answer that has never been visible |
 
-**How the answer counter stays correct:** only moderators can change `replyCount`, `lastReplyAt` and `lastReplyId`.
-Approving an answer and the `+1` on its question happen in one transaction (`setReplyStatus()` in `forumService.js`).
-It reads the latest status first, so an answer counts once even if two moderators approve it together, and a post its
-author has deleted never comes back. If a moderator unhides a rejected answer later, `neverShown` tells the code to
-count it then. Hiding or deleting an answer does not lower the counter.
+**How the answer counter stays correct:** `replyCount` changes in the same transaction as the answer.
+Moderators add 1 when an answer becomes visible and subtract 1 when they hide it (`setReplyStatus()` in `forumService.js`).
+Students can only subtract 1, by deleting their own visible answer (`deleteOwnReply()`). The rules check both changes
+together, using `lastRemovedReplyId`. The latest status is read first, so each change counts once, even if two moderators
+click together, and a post its author has deleted never comes back. If the answer was marked as best, that mark is
+cleared too. Only an answer's first appearance updates `lastReplyAt` and `lastReplyId`; `neverShown` remembers a rejected
+answer for this. **Admin → Data → Recount forum answers** repairs old counters and best-answer marks.
 
 **Who can change what:** the asker can mark/unmark an approved answer as the best one and delete their question; any author can delete
 their own post, also while it is pending (status → `"deleted"`); moderators can approve, reject, hide or unhide anything. Nobody can edit someone else's text.

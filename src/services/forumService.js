@@ -9,7 +9,6 @@ import {
   doc,
   getDoc,
   getDocs,
-  increment,
   limit,
   orderBy,
   query,
@@ -248,6 +247,15 @@ export async function createReply(uid, threadId, form) {
   return replyRef.id;
 }
 
+// What changes on the question when a visible answer is hidden or deleted.
+// If it was the best answer, the question is no longer marked as solved.
+function withoutAnswer(thread, replyId) {
+  return {
+    replyCount: Math.max((thread.replyCount || 0) - 1, 0),
+    ...(thread.acceptedReplyId === replyId ? { acceptedReplyId: '' } : {}),
+  };
+}
+
 // Only the person who asked can do this (checked in firestore.rules). Pass '' to unmark.
 export function markBestAnswer(threadId, replyId) {
   return updateDoc(doc(db, 'forumThreads', threadId), { acceptedReplyId: replyId });
@@ -258,8 +266,19 @@ export function deleteOwnThread(threadId) {
   return updateDoc(doc(db, 'forumThreads', threadId), { status: 'deleted' });
 }
 
+// A visible answer also leaves the question's counter. lastRemovedReplyId tells firestore.rules which answer it was.
 export function deleteOwnReply(threadId, replyId) {
-  return updateDoc(doc(db, 'forumThreads', threadId, 'replies', replyId), { status: 'deleted' });
+  const threadRef = doc(db, 'forumThreads', threadId);
+  const replyRef = doc(db, 'forumThreads', threadId, 'replies', replyId);
+  return runTransaction(db, async (transaction) => {
+    const reply = (await transaction.get(replyRef)).data();
+    if (!reply || reply.status === 'deleted') return;
+    if (reply.status === 'visible') {
+      const thread = (await transaction.get(threadRef)).data();
+      transaction.update(threadRef, { ...withoutAnswer(thread, replyId), lastRemovedReplyId: replyId });
+    }
+    transaction.update(replyRef, { status: 'deleted' });
+  });
 }
 
 // ---------- reports ----------
@@ -297,29 +316,55 @@ export function setThreadStatus(threadId, status) {
   });
 }
 
-// The first time an answer becomes visible, the question's counter goes up in the same transaction.
-// So each answer counts once, even if two moderators approve it together.
-// neverShown marks a rejected answer: if a moderator unhides it later, it still has to be counted.
+// replyCount is the number of visible answers. It changes in the same transaction as the answer,
+// so each change counts once, even if two moderators click together.
+// neverShown marks a rejected answer: only its first appearance moves the question up the list.
 export function setReplyStatus(threadId, replyId, status) {
   const threadRef = doc(db, 'forumThreads', threadId);
   const replyRef = doc(db, 'forumThreads', threadId, 'replies', replyId);
   return runTransaction(db, async (transaction) => {
     const reply = (await transaction.get(replyRef)).data();
-    if (!reply || reply.status === 'deleted') return;
-    const notCounted = reply.status === 'pending' || reply.neverShown === true;
+    if (!reply || reply.status === 'deleted' || reply.status === status) return;
+    const thread = (await transaction.get(threadRef)).data();
+    const firstTime = reply.status === 'pending' || reply.neverShown === true;
     transaction.update(replyRef, {
       status,
-      neverShown: notCounted && status !== 'visible',
+      neverShown: firstTime && status !== 'visible',
       moderatedAt: serverTimestamp(),
     });
-    if (notCounted && status === 'visible') {
+    if (!thread) return;
+    if (status === 'visible') {
       transaction.update(threadRef, {
-        replyCount: increment(1),
-        lastReplyAt: serverTimestamp(),
-        lastReplyId: replyId,
+        replyCount: (thread.replyCount || 0) + 1,
+        ...(firstTime ? { lastReplyAt: serverTimestamp(), lastReplyId: replyId } : {}),
       });
+    } else if (reply.status === 'visible') {
+      transaction.update(threadRef, withoutAnswer(thread, replyId));
     }
   });
+}
+
+// Repairs counters and best answers saved before hidden and deleted answers were subtracted.
+// Every change to a counted answer also updates its question, so if one happens during
+// the count, the transaction starts again. Returns how many questions were corrected.
+export async function recountAnswers() {
+  const threads = await getDocs(collection(db, 'forumThreads'));
+  let fixed = 0;
+  for (const { id } of threads.docs) {
+    const ref = doc(db, 'forumThreads', id);
+    const changed = await runTransaction(db, async (transaction) => {
+      const thread = (await transaction.get(ref)).data();
+      if (!thread) return false;
+      const answers = await getDocs(query(collection(db, 'forumThreads', id, 'replies'), where('status', '==', 'visible')));
+      const best = thread.acceptedReplyId || '';
+      const acceptedReplyId = answers.docs.some((answer) => answer.id === best) ? best : '';
+      if (thread.replyCount === answers.size && best === acceptedReplyId) return false;
+      transaction.update(ref, { replyCount: answers.size, acceptedReplyId });
+      return true;
+    });
+    if (changed) fixed += 1;
+  }
+  return fixed;
 }
 
 // Groups open reports by post: [{ key, threadId, target, thread, reply, reports }]

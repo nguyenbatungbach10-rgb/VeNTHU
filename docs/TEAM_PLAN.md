@@ -153,7 +153,7 @@ review recalculates the averages and the catalog summary.
 - [ ] Signed out: the forum is readable, and the answer box says "Sign in to answer".
 - [ ] Report an answer → Admin → Forum reports → Hide → it disappears for visitors (admins still see it marked "Hidden").
 - [ ] Hide and ban → that account can still read but can no longer post (try it).
-- [ ] Admin → Data: Load demo data, Remove demo data (forum replies too), Recalculate, Import JSON (try one with a mistake → clear error).
+- [ ] Admin → Data: Load demo data, Remove demo data (forum replies too), Recalculate, Recount forum answers, Import JSON (try one with a mistake → clear error).
 
 **Next improvements (pick 1–2)**
 - "Helpful" votes on answers (needs a votes sub-collection so each account votes once; discuss the rules with Thinh).
