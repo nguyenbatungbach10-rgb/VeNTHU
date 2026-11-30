@@ -5,6 +5,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { isFirebaseConfigured } from './firebase';
 import Layout from './components/Layout';
 import RequireAuth from './components/RequireAuth';
+import RulesNotice from './components/RulesNotice';
 
 import HomePage from './pages/HomePage';
 import SetupNeededPage from './pages/SetupNeededPage';
@@ -81,6 +82,8 @@ export default function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
+      {/* First visit: the posting rules and what happens when they are broken. */}
+      <RulesNotice />
     </BrowserRouter>
   );
 }
