@@ -1,51 +1,40 @@
-// Cards used in lists: one for a professor, one for a course.
+// Used in lists: a professor's name, and a course with its score.
 // Owner: Quang
 import { Link } from 'react-router-dom';
 import { COURSE_LANGUAGES, findDepartment } from '../data/constants';
+import { MIN_REVIEWS_TO_SHOW_SCORE } from '../config';
 import { useLanguage } from '../i18n/LanguageContext';
-import { getStats } from '../services/stats';
+import { getStats, hasEnoughReviews } from '../services/stats';
 import { ScoreBadge } from './Stars';
-import TagList from './TagList';
-import { Cloth, Kite } from './wind/WindArt';
+import { Cloth } from './wind/WindArt';
 
-export function initials(name = '') {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join('');
-}
-
-// `featured` is the big pink version with a kite, used once on the home page.
-export function ProfessorCard({ professor, courseCount, featured = false }) {
+// Just a name, never a score. It opens the courses this professor teaches.
+export function ProfessorCard({ professor, courseCount }) {
   const { t, pick } = useLanguage();
-  const s = getStats(professor);
   const dept = findDepartment(professor.departmentId);
 
   return (
-    <Link to={`/professors/${professor.id}`} className={`card prof-card ${featured ? 'featured' : ''}`}>
-      <div className="prof-card-top">
-        <div className="prof-card-title">
-          <h3>{professor.name}</h3>
-          <p className="small">
-            {professor.title ? `${professor.title} · ` : ''}
-            {pick(dept.name)}
-          </p>
-        </div>
-        <ScoreBadge value={s.overall} count={s.count} />
+    <Link to={`/browse?q=${encodeURIComponent(professor.name)}`} className="card prof-card">
+      <div className="prof-card-title">
+        <h3>{professor.name}</h3>
+        <p className="small">
+          {professor.title ? `${professor.title} · ` : ''}
+          {pick(dept.name)}
+        </p>
       </div>
-      {featured && <Kite kind="swallow" />}
-      <TagList tags={s.topTags.slice(0, 3)} />
       <div className="card-facts small">
-        <span>{t('card.reviews', { n: s.count })}</span>
-        {s.count > 0 && <span>{t('card.difficulty', { d: s.difficulty.toFixed(1) })}</span>}
-        {s.count > 0 && <span>{t('card.takeAgain', { p: s.wouldTakeAgainPct })}</span>}
-        {typeof courseCount === 'number' && <span>{t('card.courses', { n: courseCount })}</span>}
+        <span>{t('card.courses', { n: courseCount })}</span>
         {professor.isDemo && <span className="badge badge-demo">{t('common.demo')}</span>}
       </div>
     </Link>
   );
+}
+
+// "5 reviews", or "Not enough reviews yet (2/3)" while the score is still hidden.
+export function ReviewCount({ count }) {
+  const { t } = useLanguage();
+  if (!count || hasEnoughReviews({ count })) return t('card.reviews', { n: count });
+  return t('stats.notEnough', { count, min: MIN_REVIEWS_TO_SHOW_SCORE });
 }
 
 // One line of a course list, like a row in a timetable. Put these inside <div className="course-list">.
@@ -69,9 +58,9 @@ export function CourseCard({ course }) {
         </p>
       </div>
       <div className="card-facts small">
-        {s.count > 0 && <span>{t('card.hours', { h: s.hours })}</span>}
-        {s.count > 0 && <span>{t('card.difficulty', { d: s.difficulty.toFixed(1) })}</span>}
-        <span>{t('card.reviews', { n: s.count })}</span>
+        {hasEnoughReviews(s) && <span>{t('card.hours', { h: s.hours })}</span>}
+        {hasEnoughReviews(s) && <span>{t('card.difficulty', { d: s.difficulty.toFixed(1) })}</span>}
+        <span><ReviewCount count={s.count} /></span>
       </div>
       <ScoreBadge value={s.overall} count={s.count} />
     </Link>

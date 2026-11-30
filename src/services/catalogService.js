@@ -54,11 +54,6 @@ export async function getCatalog({ fresh = false } = {}) {
   return cache;
 }
 
-export async function getProfessor(id) {
-  const snap = await getDoc(doc(db, 'professors', id));
-  return snap.exists() ? withId(snap) : null;
-}
-
 export async function getCourse(id) {
   const snap = await getDoc(doc(db, 'courses', id));
   return snap.exists() ? withId(snap) : null;

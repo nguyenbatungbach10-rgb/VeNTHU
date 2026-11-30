@@ -3,13 +3,55 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { DEPARTMENTS } from '../data/constants';
+import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getCatalog, matchesSearch, toMillis } from '../services/catalogService';
-import { getThreads } from '../services/forumService';
+import { getMyPendingPosts, getThreads } from '../services/forumService';
 import ThreadCard from '../components/ThreadCard';
 import { Alert, EmptyState, Loading } from '../components/Feedback';
 import { PageBand } from '../components/wind/WindArt';
 import useDocumentTitle from '../hooks/useDocumentTitle';
+
+// The signed-in student's own questions and answers that no moderator has approved yet.
+function MyPendingPosts() {
+  const { t } = useLanguage();
+  const { user } = useAuth();
+  const uid = user?.uid;
+  const [posts, setPosts] = useState([]);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setPosts([]);
+    setFailed(false);
+    if (!uid) return undefined;
+    let active = true;
+    getMyPendingPosts(uid)
+      .then((list) => active && setPosts(list))
+      .catch(() => active && setFailed(true));
+    return () => {
+      active = false;
+    };
+  }, [uid]);
+
+  if (failed) return <Alert type="error">{t('forum.pendingError')}</Alert>;
+  if (!posts.length) return null;
+  return (
+    <section className="card">
+      <h2 className="h3">{t('forum.myPending')}</h2>
+      <p className="muted small">{t('forum.myPendingHint')}</p>
+      <ul className="link-list">
+        {posts.map(({ key, threadId, target, post, thread }) => (
+          <li key={key}>
+            <Link to={`/forum/${threadId}`}>
+              <span>{target === 'thread' ? post.title : t('forum.answerTo', { title: thread?.title || '–' })}</span>
+              <span className="badge badge-open">{t('forum.status.pending')}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export default function ForumPage() {
   const { t, pick } = useLanguage();
@@ -67,6 +109,8 @@ export default function ForumPage() {
       <aside className="disclaimer compact" role="note">
         <p>{t('forum.note')}</p>
       </aside>
+
+      <MyPendingPosts />
 
       <div className="card filters forum-filters">
         <label className="field grow">

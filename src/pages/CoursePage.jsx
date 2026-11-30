@@ -1,4 +1,4 @@
-// One course: description, prerequisites, who teaches it (compared side by side) and reviews.
+// One course: description, prerequisites, who teaches it and reviews.
 // Owner: Quang
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -7,14 +7,13 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getApprovedReviewsFor, getCatalog, getCourse, sortReviews } from '../services/catalogService';
 import { getThreadsForCourse } from '../services/forumService';
-import { getStats } from '../services/stats';
+import { getStats, hasEnoughReviews } from '../services/stats';
 import RatingSummary from '../components/RatingSummary';
 import ReviewCard from '../components/ReviewCard';
 import TagList from '../components/TagList';
 import ThreadCard from '../components/ThreadCard';
 import SignInPrompt from '../components/SignInPrompt';
 import Disclaimer from '../components/Disclaimer';
-import { ScoreBadge } from '../components/Stars';
 import { Alert, EmptyState, Loading } from '../components/Feedback';
 import { Cloth, PageBand } from '../components/wind/WindArt';
 import useDocumentTitle from '../hooks/useDocumentTitle';
@@ -76,7 +75,7 @@ export default function CoursePage() {
   if (!page.course) {
     return (
       <EmptyState title={t('course.notFound')}>
-        <Link to="/browse?tab=courses" className="btn btn-primary">{t('nav.browse')}</Link>
+        <Link to="/browse" className="btn btn-primary">{t('nav.browse')}</Link>
       </EmptyState>
     );
   }
@@ -91,8 +90,7 @@ export default function CoursePage() {
     <div className="stack-lg">
       <PageBand tone="sky" departmentId={dept.id}>
         <nav className="breadcrumb small" aria-label="breadcrumb">
-          <Link to="/browse">{t('nav.browse')}</Link> › <Link to="/browse?tab=courses">{t('browse.courses')}</Link> ›{' '}
-          <span>{course.code}</span>
+          <Link to="/browse">{t('nav.browse')}</Link> › <span>{course.code}</span>
         </nav>
 
         <header className="profile-head">
@@ -105,7 +103,7 @@ export default function CoursePage() {
               {course.name} {course.nameZh && <span className="muted">{course.nameZh}</span>}
             </h1>
             <p className="muted">
-              <Link to={`/browse?tab=courses&dept=${dept.id}`}>{pick(dept.name)}</Link> · {t('card.credits', { n: course.credits })}
+              <Link to={`/browse?dept=${dept.id}`}>{pick(dept.name)}</Link> · {t('card.credits', { n: course.credits })}
               {language && ` · ${pick(language)}`}
             </p>
             {course.isDemo && <span className="badge badge-demo">{t('common.demo')}</span>}
@@ -138,7 +136,7 @@ export default function CoursePage() {
         </div>
         <div className="stack">
           <RatingSummary stats={stats} />
-          {stats.topTags.length > 0 && (
+          {hasEnoughReviews(stats) && stats.topTags.length > 0 && (
             <section className="card">
               <h2 className="h3">{t('professor.commonTags')}</h2>
               <TagList tags={stats.topTags} showCounts />
@@ -147,39 +145,12 @@ export default function CoursePage() {
         </div>
       </div>
 
-      <section className="card">
-        <h2 className="h3">{t('course.whoTeaches')}</h2>
-        <p className="muted small">{t('course.compareHint')}</p>
-        <div className="table-wrap">
-          <table className="compare-table">
-            <thead>
-              <tr>
-                <th scope="col">{t('course.professor')}</th>
-                <th scope="col">{t('course.overall')}</th>
-                <th scope="col">{t('stats.difficulty')}</th>
-                <th scope="col">{t('stats.hoursPerWeek')}</th>
-                <th scope="col">{t('stats.wouldTakeAgain')}</th>
-                <th scope="col">{t('course.reviewCount')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {teachers.map((prof) => {
-                const s = course.statsByProfessor?.[prof.id];
-                return (
-                  <tr key={prof.id}>
-                    <th scope="row"><Link to={`/professors/${prof.id}`}>{prof.name}</Link></th>
-                    <td><ScoreBadge value={s?.overall || 0} count={s?.count || 0} size="sm" /></td>
-                    <td>{s?.count ? s.difficulty.toFixed(1) : '–'}</td>
-                    <td>{s?.count ? t('stats.hoursValue', { h: s.hours }) : '–'}</td>
-                    <td>{s?.count ? `${s.wouldTakeAgainPct}%` : '–'}</td>
-                    <td>{s?.count || 0}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      {teachers.length > 0 && (
+        <section className="card">
+          <h2 className="h3">{t('course.whoTeaches')}</h2>
+          <ul>{teachers.map((prof) => <li key={prof.id}>{prof.name}</li>)}</ul>
+        </section>
+      )}
 
       <section className="stack">
         <div className="section-head">

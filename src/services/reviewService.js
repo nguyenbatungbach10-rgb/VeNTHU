@@ -35,7 +35,7 @@ export function validateReview(form) {
   if (!form.courseId) errors.push('write.errCourse');
   if (!form.professorId) errors.push('write.errProfessor');
   if (!form.semester) errors.push('write.errSemester');
-  if (![form.overall, form.difficulty, form.clarity, form.fairness].every(isScore)) errors.push('write.errRatings');
+  if (![form.overall, form.difficulty, form.clarity].every(isScore)) errors.push('write.errRatings');
   const hours = Number(form.hoursPerWeek);
   if (form.hoursPerWeek === '' || !Number.isInteger(hours) || hours < 0 || hours > MAX_HOURS_PER_WEEK) errors.push('write.errHours');
   if (typeof form.wouldTakeAgain !== 'boolean') errors.push('write.errTakeAgain');
@@ -92,7 +92,6 @@ export async function submitReview(uid, form) {
     overall: form.overall,
     difficulty: form.difficulty,
     clarity: form.clarity,
-    fairness: form.fairness,
     hoursPerWeek: Math.round(Number(form.hoursPerWeek)),
     wouldTakeAgain: form.wouldTakeAgain,
     grade: form.grade,

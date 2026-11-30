@@ -1,4 +1,4 @@
-// Landing page: search box with the kites, how it works, top professors, popular courses, recent reviews, latest forum questions.
+// Landing page: search box with the kites, how it works, popular courses, recent reviews, latest forum questions.
 // Owner: Quang
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -9,7 +9,7 @@ import { getCatalog, getRecentReviews } from '../services/catalogService';
 import { getThreads } from '../services/forumService';
 import { getStats } from '../services/stats';
 import { MIN_REVIEWS_TO_RANK, SITE_NAME } from '../config';
-import { CourseCard, ProfessorCard } from '../components/ItemCards';
+import { CourseCard } from '../components/ItemCards';
 import ReviewCard from '../components/ReviewCard';
 import ThreadCard from '../components/ThreadCard';
 import SignInPrompt from '../components/SignInPrompt';
@@ -121,13 +121,9 @@ export default function HomePage() {
 
   const professors = catalog?.professors || [];
   const courses = catalog?.courses || [];
-  const topProfessors = professors
-    .filter((p) => getStats(p).count >= MIN_REVIEWS_TO_RANK)
-    .sort((a, b) => getStats(b).overall - getStats(a).overall)
-    .slice(0, 3);
   const popularCourses = [...courses].sort((a, b) => getStats(b).count - getStats(a).count).slice(0, 4);
   const kiteCourses = [...courses]
-    .filter((c) => getStats(c).count > 0)
+    .filter((c) => getStats(c).count >= MIN_REVIEWS_TO_RANK)
     .sort((a, b) => getStats(b).count - getStats(a).count)
     .slice(0, KITE_COUNT);
 
@@ -178,23 +174,11 @@ export default function HomePage() {
         </EmptyState>
       )}
 
-      {topProfessors.length > 0 && (
-        <section>
-          <div className="section-head">
-            <h2>{t('home.topProfessors')}</h2>
-            <Link to="/browse?tab=professors">{t('common.seeAll')}</Link>
-          </div>
-          <div className="top-profs">
-            {topProfessors.map((p, i) => <ProfessorCard key={p.id} professor={p} featured={i === 0} />)}
-          </div>
-        </section>
-      )}
-
       {popularCourses.length > 0 && (
         <section>
           <div className="section-head">
             <h2>{t('home.popularCourses')}</h2>
-            <Link to="/browse?tab=courses">{t('common.seeAll')}</Link>
+            <Link to="/browse">{t('common.seeAll')}</Link>
           </div>
           <div className="course-list">
             {popularCourses.map((c) => <CourseCard key={c.id} course={c} />)}

@@ -18,7 +18,7 @@ import { db } from '../firebase';
 import { DEPARTMENTS, COURSE_LANGUAGES, SKILLS } from '../data/constants';
 import { SAMPLE_COURSES, SAMPLE_PROFESSORS, SAMPLE_REVIEWS, SAMPLE_THREADS } from '../data/sampleData';
 import { clearCatalogCache, getFullCatalogLists, toMillis } from './catalogService';
-import { computeStats, computeStatsByProfessor } from './stats';
+import { computeStats } from './stats';
 
 function withId(snap) {
   return { id: snap.id, ...snap.data() };
@@ -36,24 +36,16 @@ export async function getReviewsByStatus(status) {
   return snap.docs.map(withId).sort((a, b) => toMillis(a.createdAt) - toMillis(b.createdAt));
 }
 
-async function approvedReviews(field, id) {
+async function approvedReviews(courseId) {
   const snap = await getDocs(
-    query(collection(db, 'reviews'), where(field, '==', id), where('status', '==', 'approved')),
+    query(collection(db, 'reviews'), where('courseId', '==', courseId), where('status', '==', 'approved')),
   );
   return snap.docs.map(withId);
 }
 
-export async function recomputeProfessor(professorId) {
-  const list = await approvedReviews('professorId', professorId);
-  await updateDoc(doc(db, 'professors', professorId), { stats: computeStats(list) });
-}
-
 export async function recomputeCourse(courseId) {
-  const list = await approvedReviews('courseId', courseId);
-  await updateDoc(doc(db, 'courses', courseId), {
-    stats: computeStats(list),
-    statsByProfessor: computeStatsByProfessor(list),
-  });
+  const list = await approvedReviews(courseId);
+  await updateDoc(doc(db, 'courses', courseId), { stats: computeStats(list) });
 }
 
 // Averages only count approved reviews, so recompute whenever a review enters or leaves "approved".
@@ -64,15 +56,14 @@ export async function setReviewStatus(review, status, note = '') {
     moderatedAt: serverTimestamp(),
   });
   if (status === 'approved' || review.status === 'approved') {
-    await Promise.all([recomputeProfessor(review.professorId), recomputeCourse(review.courseId)]);
+    await recomputeCourse(review.courseId);
     await publishCatalogSummary();
   }
 }
 
 export async function recomputeAllStats() {
-  const { professors, courses } = await getFullCatalogLists();
+  const { courses } = await getFullCatalogLists();
   // One at a time keeps it simple and stays far below Firestore's write limits.
-  for (const p of professors) await recomputeProfessor(p.id);
   for (const c of courses) await recomputeCourse(c.id);
   await publishCatalogSummary();
 }
@@ -81,10 +72,10 @@ export async function recomputeAllStats() {
 // Visitors read this ONE document instead of every professor and course (saves thousands of reads).
 // A Firestore document can hold up to 1 MiB, which fits roughly 2,000 courses + professors.
 // Call it after anything that changes professors, courses or their averages.
-const SUMMARY_PROFESSOR_FIELDS = ['name', 'nameZh', 'title', 'departmentId', 'stats', 'isDemo'];
+const SUMMARY_PROFESSOR_FIELDS = ['name', 'nameZh', 'title', 'departmentId', 'isDemo'];
 const SUMMARY_COURSE_FIELDS = [
   'code', 'name', 'nameZh', 'departmentId', 'credits', 'language', 'level',
-  'professorIds', 'skills', 'stats', 'statsByProfessor', 'isDemo',
+  'professorIds', 'skills', 'stats', 'isDemo',
 ];
 
 function pickFields(item, fields) {
@@ -148,8 +139,7 @@ export async function loadDemoData() {
   const reviews = SAMPLE_REVIEWS.map((r) => ({ ...r, status: 'approved', isDemo: true }));
 
   SAMPLE_PROFESSORS.forEach(({ id, ...professor }) => {
-    const mine = reviews.filter((r) => r.professorId === id);
-    batch.set(doc(db, 'professors', id), { ...professor, isDemo: true, stats: computeStats(mine) });
+    batch.set(doc(db, 'professors', id), { ...professor, isDemo: true });
   });
 
   SAMPLE_COURSES.forEach(({ id, ...course }) => {
@@ -158,7 +148,6 @@ export async function loadDemoData() {
       ...course,
       isDemo: true,
       stats: computeStats(mine),
-      statsByProfessor: computeStatsByProfessor(mine),
     });
   });
 

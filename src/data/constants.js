@@ -52,16 +52,17 @@ export const DEPARTMENTS = [
 ];
 
 // tone: 'good' (green), 'info' (grey), 'heads_up' (amber). "Heads-up" is not "bad": it is useful to know.
+// Tags describe the course, never a person. Some older IDs (caring, inspiring…) are kept for saved reviews.
 // The list of IDs is also in firestore.rules -> validNewReview (tags.hasOnly).
 export const TAGS = {
   clear_lectures: { tone: 'good', en: 'Clear lectures', zh: '講解清楚' },
-  caring: { tone: 'good', en: 'Cares about students', zh: '關心學生' },
-  inspiring: { tone: 'good', en: 'Inspiring', zh: '啟發性高' },
+  caring: { tone: 'good', en: 'Supportive learning environment', zh: '學習環境友善' },
+  inspiring: { tone: 'good', en: 'Interesting content', zh: '課程內容有趣' },
   beginner_friendly: { tone: 'good', en: 'Beginner-friendly', zh: '適合初學者' },
   english_friendly: { tone: 'good', en: 'English-friendly', zh: '對英語學生友善' },
   slides_online: { tone: 'good', en: 'Slides / recordings online', zh: '提供投影片或錄影' },
-  fair_grading: { tone: 'good', en: 'Fair grading', zh: '評分公平' },
-  helpful_tas: { tone: 'good', en: 'Helpful TAs', zh: '助教很幫忙' },
+  fair_grading: { tone: 'good', en: 'Clear grading criteria', zh: '評分標準清楚' },
+  helpful_tas: { tone: 'good', en: 'Useful TA sessions', zh: '助教課有幫助' },
   group_projects: { tone: 'info', en: 'Group projects', zh: '有小組專題' },
   attendance_matters: { tone: 'info', en: 'Attendance matters', zh: '重視出席' },
   curved_grades: { tone: 'info', en: 'Grades are curved', zh: '成績會調分' },
@@ -69,7 +70,6 @@ export const TAGS = {
   heavy_homework: { tone: 'heads_up', en: 'Heavy homework', zh: '作業多' },
   exam_heavy: { tone: 'heads_up', en: 'Exams count a lot', zh: '考試占比高' },
   fast_paced: { tone: 'heads_up', en: 'Fast-paced', zh: '進度快' },
-  tough_grader: { tone: 'heads_up', en: 'Tough grader', zh: '評分嚴格' },
 };
 
 // '' = prefer not to say. W = withdrew, P = pass (pass/fail courses).

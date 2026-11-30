@@ -22,7 +22,6 @@ const EMPTY_FORM = {
   overall: 0,
   difficulty: 0,
   clarity: 0,
-  fairness: 0,
   hoursPerWeek: '',
   wouldTakeAgain: null,
   grade: '',
@@ -176,7 +175,7 @@ function WriteReviewForm() {
   const course = catalog.courseMap[form.courseId];
   const teachers = (course?.professorIds || []).map((id) => catalog.professorMap[id]).filter(Boolean);
   const length = charCount(form.comment.trim());
-  // Coming from a professor's page: list the courses they teach first.
+  // Opened with ?professor=...: list the courses they teach first.
   const pickerCourses = form.professorId && !form.courseId
     ? [
       ...catalog.courses.filter((c) => (c.professorIds || []).includes(form.professorId)),
@@ -240,7 +239,6 @@ function WriteReviewForm() {
           <RatingInput name="overall" label={t('write.overall')} value={form.overall} onChange={(n) => set('overall', n)} lowLabel={t('write.scaleBad')} highLabel={t('write.scaleGreat')} />
           <RatingInput name="difficulty" label={t('stats.difficulty')} value={form.difficulty} onChange={(n) => set('difficulty', n)} lowLabel={t('write.scaleEasy')} highLabel={t('write.scaleHard')} />
           <RatingInput name="clarity" label={t('stats.clarity')} value={form.clarity} onChange={(n) => set('clarity', n)} lowLabel={t('write.scaleConfusing')} highLabel={t('write.scaleClear')} />
-          <RatingInput name="fairness" label={t('stats.fairness')} value={form.fairness} onChange={(n) => set('fairness', n)} lowLabel={t('write.scaleUnfair')} highLabel={t('write.scaleFair')} />
 
           <div className="grid two">
             <label className="field">

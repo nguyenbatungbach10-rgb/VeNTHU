@@ -29,7 +29,7 @@ export default function Layout() {
     setMenuOpen(false);
   }, [pathname]);
 
-  // Admins see how many reviews and reports are waiting, e.g. "Admin (3)". Refreshed on every page change.
+  // Admins see how many reviews, forum posts and reports are waiting, e.g. "Admin (3)". Refreshed on every page change.
   const [waiting, setWaiting] = useState(0);
   useEffect(() => {
     if (!isAdmin) {
@@ -188,6 +188,8 @@ export default function Layout() {
             <Link to="/browse">{t('nav.browse')}</Link>
             <Link to="/forum">{t('nav.forum')}</Link>
             <Link to="/rules">{t('nav.rules')}</Link>
+            <Link to="/privacy">{t('privacy.title')}</Link>
+            <Link to="/terms">{t('terms.title')}</Link>
           </nav>
         </div>
       </footer>
