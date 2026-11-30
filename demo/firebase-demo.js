@@ -61,6 +61,7 @@ export const increment = (by) => ({ [INCREMENT]: by });
 
 const join = (parent, parts) => [parent.path, ...parts].filter(Boolean).join('/');
 export const collection = (parent, ...parts) => ({ path: join(parent, parts), filters: [] });
+export const collectionGroup = (_db, name) => ({ group: name, filters: [] });
 export function doc(parent, ...parts) {
   const path = join(parent, parts.length ? parts : [crypto.randomUUID().slice(0, 8)]);
   return { path, id: path.split('/').pop() };
@@ -68,7 +69,7 @@ export function doc(parent, ...parts) {
 
 const snapshot = (path) => ({
   id: path.split('/').pop(),
-  ref: { path },
+  ref: { path, parent: { parent: { id: path.split('/').at(-3) } } },
   exists: () => store.has(path),
   data: () => ({ ...store.get(path) }),
 });
@@ -83,12 +84,14 @@ export const where = (field, op, value) => (docs) =>
 export const orderBy = (field, direction) => (docs) =>
   [...docs].sort((a, b) => (sortable(a.data()[field]) - sortable(b.data()[field])) * (direction === 'desc' ? -1 : 1));
 export const limit = (max) => (docs) => docs.slice(0, max);
-export const query = (ref, ...filters) => ({ path: ref.path, filters });
+export const query = (ref, ...filters) => ({ ...ref, filters });
 
-export async function getDocs({ path, filters }) {
-  const depth = path.split('/').length + 1;
+export async function getDocs({ path, group, filters }) {
+  const depth = group ? 0 : path.split('/').length + 1;
   const all = [...store.keys()]
-    .filter((key) => key.startsWith(`${path}/`) && key.split('/').length === depth)
+    .filter((key) => (group
+      ? key.split('/').at(-2) === group
+      : key.startsWith(`${path}/`) && key.split('/').length === depth))
     .map(snapshot);
   const docs = filters.reduce((list, filter) => filter(list), all);
   return { docs, size: docs.length, empty: docs.length === 0 };
@@ -119,6 +122,13 @@ export function writeBatch() {
       for (const write of writes) await write();
     },
   };
+}
+
+export async function runTransaction(_db, work) {
+  const batch = writeBatch();
+  const result = await work({ get: getDoc, set: batch.set, update: batch.update, delete: batch.delete });
+  await batch.commit();
+  return result;
 }
 
 // ---------- demo data (same shape as loadDemoData in adminService.js) ----------

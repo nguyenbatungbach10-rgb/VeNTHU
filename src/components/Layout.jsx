@@ -29,7 +29,7 @@ export default function Layout() {
     setMenuOpen(false);
   }, [pathname]);
 
-  // Admins see how many reviews and reports are waiting, e.g. "Admin (3)". Refreshed on every page change.
+  // Admins see how many reviews, forum posts and reports are waiting, e.g. "Admin (3)". Refreshed on every page change.
   const [waiting, setWaiting] = useState(0);
   useEffect(() => {
     if (!isAdmin) {

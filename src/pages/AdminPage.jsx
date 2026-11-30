@@ -1,4 +1,4 @@
-// Moderator dashboard: pending reviews, review reports, forum reports and data tools.
+// Moderator dashboard: pending reviews, pending forum posts, review reports, forum reports and data tools.
 // Only accounts in the "admins" collection can open it (RequireAuth adminOnly + firestore.rules).
 // Owner: Tung Bach
 import { useCallback, useEffect, useState } from 'react';
@@ -20,22 +20,36 @@ import {
 import {
   banUser,
   getOpenForumReports,
+  getPendingPosts,
   resolveForumReports,
   setReplyStatus,
   setThreadStatus,
   timeAgo,
 } from '../services/forumService';
+import { getModerationCounts } from '../services/moderationCounts';
 import ReviewCard from '../components/ReviewCard';
 import { Alert, EmptyState, Loading } from '../components/Feedback';
 import { PageBand } from '../components/wind/WindArt';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 
-const TABS = ['pending', 'reports', 'forum', 'data'];
+const TABS = ['pending', 'posts', 'reports', 'forum', 'data'];
 
 export default function AdminPage() {
   const { t } = useLanguage();
   useDocumentTitle(t('admin.title'));
   const [tab, setTab] = useState('pending');
+  const [counts, setCounts] = useState({});
+
+  // How many reviews and forum posts are waiting, shown on their tabs.
+  const refreshCounts = useCallback(() => {
+    getModerationCounts().then(setCounts).catch(() => setCounts({}));
+  }, []);
+
+  useEffect(() => {
+    refreshCounts();
+  }, [tab, refreshCounts]);
+
+  const waiting = { pending: counts.pending, posts: counts.forumPending };
 
   return (
     <div className="stack-lg">
@@ -48,11 +62,12 @@ export default function AdminPage() {
       <div className="tabs" role="tablist">
         {TABS.map((id) => (
           <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>
-            {t(`admin.tab.${id}`)}
+            {t(`admin.tab.${id}`)}{waiting[id] > 0 && ` (${waiting[id]})`}
           </button>
         ))}
       </div>
-      {tab === 'pending' && <ReviewsTab />}
+      {tab === 'pending' && <ReviewsTab onModerated={refreshCounts} />}
+      {tab === 'posts' && <ForumPostsTab onModerated={refreshCounts} />}
       {tab === 'reports' && <ReportsTab />}
       {tab === 'forum' && <ForumReportsTab />}
       {tab === 'data' && <DataTab />}
@@ -110,7 +125,7 @@ function ModerationActions({ review, onDone }) {
   );
 }
 
-function ReviewsTab() {
+function ReviewsTab({ onModerated }) {
   const { t } = useLanguage();
   const [status, setStatus] = useState('pending');
   const [reviews, setReviews] = useState(null);
@@ -133,7 +148,10 @@ function ReviewsTab() {
     load();
   }, [load]);
 
-  const removeFromList = (id) => setReviews((list) => list.filter((r) => r.id !== id));
+  const removeFromList = (id) => {
+    setReviews((list) => list.filter((r) => r.id !== id));
+    onModerated();
+  };
 
   return (
     <section className="stack">
@@ -165,6 +183,86 @@ function ReviewsTab() {
           <ModerationActions review={review} onDone={removeFromList} />
         </ReviewCard>
       ))}
+    </section>
+  );
+}
+
+// ---------- Forum posts waiting for approval ----------
+
+function PendingPost({ item, onDone }) {
+  const { t, lang } = useLanguage();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const { key, threadId, target, post, thread } = item;
+
+  async function run(status) {
+    setBusy(true);
+    setFailed(false);
+    try {
+      if (target === 'thread') await setThreadStatus(threadId, status);
+      else await setReplyStatus(threadId, target, status);
+      onDone(key);
+    } catch {
+      setFailed(true);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <article className="card stack">
+      <p className="small">
+        <span className="badge badge-open">{t(target === 'thread' ? 'admin.forumQuestion' : 'admin.forumReply')}</span>{' '}
+        <strong>{post.authorName}</strong> <span className="muted">· {timeAgo(post.createdAt, lang)}</span>
+      </p>
+      {target === 'thread'
+        ? <h3 className="h4">{post.title}</h3>
+        : <p className="muted small">{t('forum.answerTo', { title: thread?.title || '–' })}</p>}
+      <p className="post-body">{post.body}</p>
+      <Link to={`/forum/${threadId}`} className="small">{t('admin.openThread')}</Link>
+      <div className="row wrap">
+        <button type="button" className="btn btn-success btn-sm" disabled={busy} onClick={() => run('visible')}>{t('admin.approve')}</button>
+        <button type="button" className="btn btn-danger btn-sm" disabled={busy} onClick={() => run('hidden')}>{t('admin.reject')}</button>
+        {failed && <span className="small error-text">{t('common.genericError')}</span>}
+      </div>
+    </article>
+  );
+}
+
+function ForumPostsTab({ onModerated }) {
+  const { t } = useLanguage();
+  const [posts, setPosts] = useState(null);
+  const [failed, setFailed] = useState(false);
+
+  const load = useCallback(async () => {
+    setPosts(null);
+    setFailed(false);
+    try {
+      setPosts(await getPendingPosts());
+    } catch {
+      setFailed(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  function removeFromList(key) {
+    setPosts((list) => list.filter((item) => item.key !== key));
+    onModerated();
+  }
+
+  return (
+    <section className="stack">
+      <div className="row between wrap">
+        <h2 className="h3">{t('admin.pendingPosts')}</h2>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={load}>{t('admin.refresh')}</button>
+      </div>
+      <Alert type="info">{t('admin.pendingPostsHelp')}</Alert>
+      {failed && <Alert type="error">{t('common.loadError')}</Alert>}
+      {!posts && !failed && <Loading />}
+      {posts && posts.length === 0 && <EmptyState title={t('admin.queueEmpty')} />}
+      {posts?.map((item) => <PendingPost key={item.key} item={item} onDone={removeFromList} />)}
     </section>
   );
 }

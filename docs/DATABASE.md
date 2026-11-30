@@ -158,7 +158,8 @@ write a new review of that course. An **approved** review counts in the averages
 The ID includes the reporter's uid, so each student can report a review only once.
 
 ### `forumThreads/{threadId}`
-Document ID: random. Anyone can read questions whose `status` is `"visible"`.
+Document ID: random. Anyone can read questions whose `status` is `"visible"`. Authors can also read their own questions
+in any status, and moderators can read everything. The same goes for answers.
 
 | Field | Type | Rules (checked in `firestore.rules`) |
 |---|---|---|
@@ -168,12 +169,13 @@ Document ID: random. Anyone can read questions whose `status` is `"visible"`.
 | `courseIds` | array of strings | up to 3 course IDs |
 | `authorId` | string | the asker's Firebase UID (not their email) |
 | `authorName` | string | nickname chosen by the asker, 2–30 characters |
-| `status` | string | `"visible"`, `"hidden"` (by a moderator) or `"deleted"` (by the author) |
+| `status` | string | `"pending"` (every new question) → `"visible"` (approved) or `"hidden"` (rejected, or hidden later by a moderator), or `"deleted"` (by the author) |
 | `createdAt` | timestamp | set by the server |
-| `lastReplyAt` | timestamp | updated with every answer (the forum is sorted by it) |
-| `replyCount` | number | goes up by exactly 1 per answer |
-| `lastReplyId` | string | ID of the newest answer (lets the rules check the counter) |
+| `lastReplyAt` | timestamp | set when the question is sent, then updated each time an answer is approved (the forum is sorted by it) |
+| `replyCount` | number | goes up by 1 when an answer is approved, not when it is sent |
+| `lastReplyId` | string | ID of the last approved answer |
 | `acceptedReplyId` | string | the answer the asker marked as best, or `""` |
+| `moderatedAt` | timestamp | set by moderators |
 | `isDemo` | boolean | demo data only |
 
 ### `forumThreads/{threadId}/replies/{replyId}`
@@ -182,15 +184,19 @@ Document ID: random. Anyone can read questions whose `status` is `"visible"`.
 |---|---|---|
 | `body` | string | 2–2000 characters |
 | `authorId`, `authorName` | string | same as above |
-| `status` | string | `"visible"`, `"hidden"` or `"deleted"` |
+| `status` | string | same as above. Every new answer is `"pending"`, and its question must be `"visible"` |
 | `createdAt` | timestamp | |
+| `moderatedAt` | timestamp | set by moderators |
+| `neverShown` | boolean | set by moderators. `true` on a rejected answer, which has never been counted |
 
-**How the answer counter stays correct:** an answer and the `+1` on its question are saved in one batch. The rules for the
-answer check that the question's `lastReplyId` points to it, and the rules for the question check that this answer is new
-and that `replyCount` grows by exactly 1.
+**How the answer counter stays correct:** only moderators can change `replyCount`, `lastReplyAt` and `lastReplyId`.
+Approving an answer and the `+1` on its question happen in one transaction (`setReplyStatus()` in `forumService.js`).
+It reads the latest status first, so an answer counts once even if two moderators approve it together, and a post its
+author has deleted never comes back. If a moderator unhides a rejected answer later, `neverShown` tells the code to
+count it then. Hiding or deleting an answer does not lower the counter.
 
-**Who can change what:** the asker can mark/unmark the best answer and delete their question; any author can delete
-their own post (status → `"deleted"`); moderators can hide or unhide anything. Nobody can edit someone else's text.
+**Who can change what:** the asker can mark/unmark an approved answer as the best one and delete their question; any author can delete
+their own post, also while it is pending (status → `"deleted"`); moderators can approve, reject, hide or unhide anything. Nobody can edit someone else's text.
 
 **Privacy note (known limitation):** forum posts are public and store `authorId`, the Firebase UID. A UID is a random
 string, not an email, and reviews never store it, so nobody can link a forum post to a person or to their reviews. But
@@ -234,7 +240,7 @@ enough for roughly 2,000 professors + courses. Beyond that, split it (e.g. one s
 | reviews | – | read **approved** + **own**; create **one pending** review per course (if not banned); delete own pending/rejected/removed; ask to remove own approved | read all, approve/reject/remove, delete |
 | reviewOwners | – | read **own**; create together with a review; delete together with own review | read, delete |
 | reports | – | create (once per review) | read, resolve, delete |
-| forumThreads, replies | read **visible** | create; mark best answer (asker); delete own | read all, hide/unhide, delete |
+| forumThreads, replies | read **visible** | read **own** in any status; create **pending** posts; mark best answer (asker); delete own | read all, approve/reject, hide/unhide, delete |
 | forumReports | – | create (once per post) | read, resolve, delete |
 | postLimits | – | read/write **own**, at most one forum post every 30 s (cannot delete it: that would reset the limit) | delete |
 | admins | – | check if **self** is admin | (console only) |
@@ -255,13 +261,26 @@ The browser also checks most of these things, to give friendly error messages. A
                                                        │ change in or out of "approved"
 ```
 
+Forum questions and answers:
+
+```
+ student posts ──► pending ──(admin approves)──► visible ◄──(admin hides / unhides)──► hidden
+                      │                                                                  ▲
+                      └──(admin rejects)─────────────────────────────────────────────────┘
+ The author can delete a pending or visible post ──► deleted
+```
+
 ## Indexes
 
-`firestore.indexes.json` contains three composite indexes:
+`firestore.indexes.json` contains four composite indexes:
 
 - `reviews: status ↑, createdAt ↓` for "Latest reviews" on the home page
 - `forumThreads: status ↑, lastReplyAt ↓` for the forum list
 - `forumThreads: courseIds (array-contains), status ↑` for "Questions about this course"
+- `replies` (collection group): `authorId ↑, status ↑` for a student's own pending answers
+
+It also has a single-field setting that lets `replies.status` be searched across all questions (the moderators' queue
+and its count). That setting replaces Firestore's defaults for the field, so it lists the normal indexes again. Keep them.
 
 All other queries use only `==` filters, which need no extra index. `firebase deploy --only firestore` uploads them.
 

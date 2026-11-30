@@ -132,7 +132,7 @@ src/pages/WriteReviewPage.jsx  ForumPage.jsx  NewThreadPage.jsx  ThreadPage.jsx 
 ```
 
 **Understand these ideas:** controlled forms in React, validating in the browser **and** in `firestore.rules`, batch writes
-(review + owner record saved together; forum answer + the question's counter saved together), sub-collections
+(review + owner record saved together; forum post + spam limit saved together), transactions (approving an answer also updates the question's counter), sub-collections
 (`forumThreads/{id}/replies`), why reviews have no author field while forum posts show a nickname, and how approving a
 review recalculates the averages and the catalog summary.
 
@@ -140,8 +140,9 @@ review recalculates the averages and the catalog summary.
 - [ ] Review form: empty → list of errors; phone number / email / student ID → blocked; "stupid" or "ngu" → warning.
 - [ ] Submit a valid review → "waiting for a moderator". Same course again → "already reviewed".
 - [ ] Admin → Reviews: approve → the course's averages change. Reject → stays hidden.
-- [ ] Forum: ask a question linked to 2 courses → it appears in the forum list, on the home page and on both course pages.
-- [ ] From a second account: answer it. The count goes to 1 and "No answers yet" disappears.
+- [ ] Forum: ask a question linked to 2 courses → "waiting for review", and only you see it. Admin → Forum posts → Approve → it appears in the forum list, on the home page and on both course pages.
+- [ ] From a second account: answer it. Only that account and moderators see the answer, and the count stays at 0. Approve it → the count goes to 1 and "No answers yet" disappears.
+- [ ] Reject an answer → visitors don't see it and the count doesn't change. Delete a pending post of your own → it leaves the moderators' list.
 - [ ] Back on the first account: mark the best answer → it moves to the top with a green border. Unmark it.
 - [ ] Delete your own answer → it disappears for others. Delete your own question → it leaves the list.
 - [ ] Signed out: the forum is readable, and the answer box says "Sign in to answer".
@@ -169,4 +170,4 @@ review recalculates the averages and the catalog summary.
 
 - [ ] Everyone can explain their part in 1 minute: what it does, one interesting piece of code, one thing you would improve.
 - [ ] Demo data loaded, demo script from README rehearsed on the **live** URL and on a phone.
-- [ ] Mention the disclaimer, moderation, and the lesson from Người Đi Trước. Judges will ask "what about toxic reviews?" and "what stops one person making many accounts?" (answer: verified email + pre-moderated reviews + bans).
+- [ ] Mention the disclaimer, moderation, and the lesson from Người Đi Trước. Judges will ask "what about toxic reviews?" and "what stops one person making many accounts?" (answer: verified email + pre-moderated reviews and forum posts + bans).

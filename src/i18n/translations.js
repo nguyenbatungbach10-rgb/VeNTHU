@@ -322,8 +322,7 @@ const en = {
   'rules.forumTitle': 'Forum rules',
   'rules.forum1': 'Ask and answer about courses, teaching styles, workload and planning your semester.',
   'rules.forum2': 'Answers are personal advice. Say what your own experience was, and don’t present guesses as facts.',
-  'rules.forum3':
-    'The posting rules above apply here too: no insults, no private information, no selling or sharing exam answers. Forum posts appear right away, so moderators act on reports.',
+  'rules.forum3': 'The posting rules above apply here too: no insults, no private information, no selling or sharing exam answers. A moderator checks every forum post before it appears.',
   'rules.privacy4': 'Forum posts show the nickname you choose, never your email.',
 
   // page not found
@@ -333,11 +332,11 @@ const en = {
 
   // admin / moderation
   'admin.title': 'Moderation',
-  'admin.subtitle':
-    'Approve reviews, handle reports and manage data. Be fair and consistent: follow the posting rules.',
+  'admin.subtitle': 'Approve reviews and forum posts, handle reports and manage data. Be fair and consistent: follow the posting rules.',
   'admin.noAccess': 'Admins only',
   'admin.noAccessHint': 'Ask a team member to add your account to the admins list.',
   'admin.tab.pending': 'Reviews',
+  'admin.tab.posts': 'Forum posts',
   'admin.tab.reports': 'Review reports',
   'admin.tab.data': 'Data',
   'admin.show': 'Show',
@@ -348,6 +347,8 @@ const en = {
   'admin.refresh': 'Refresh',
   'admin.pendingHelp':
     'Approve if it describes the teaching and follows the rules, even if it is negative. Reject personal attacks, private information or off-topic posts.',
+  'admin.pendingPosts': 'Pending forum posts',
+  'admin.pendingPostsHelp': 'Approve posts that follow the rules, even if you disagree with the advice. Reject insults, accusations, private information and spam. Until you approve a post, only its author and moderators can see it.',
   'admin.queueEmpty': 'Nothing here.',
   'admin.approve': 'Approve',
   'admin.reject': 'Reject',
@@ -431,6 +432,12 @@ const en = {
   'forum.nicknameHint': 'Shown instead of your email. Don’t use your real name or student ID.',
   'forum.agree': 'My post follows the',
   'forum.post': 'Post question',
+  'forum.sent': 'Your post was sent and will appear after a moderator approves it.',
+  'forum.seeYourQuestion': 'See your question',
+  'forum.myPending': 'Your posts waiting for review',
+  'forum.myPendingHint': 'Other students can’t see these yet. Open one to read or delete it.',
+  'forum.pendingError': 'Could not load your posts waiting for review.',
+  'forum.answerTo': 'Answer to “{title}”',
   'forum.errTitle': 'The title must be {min}–{max} characters.',
   'forum.errBody': 'The details must be {bmin}–{bmax} characters.',
   'forum.errCourses': 'Link at most {n} courses.',
@@ -456,14 +463,16 @@ const en = {
   'forum.unhide': 'Unhide',
   'forum.status.hidden': 'Hidden by a moderator',
   'forum.status.deleted': 'Deleted by author',
+  'forum.status.pending': 'Waiting for review',
   'forum.yourAnswer': 'Your answer',
   'forum.answerPlaceholder': 'Share what you know: which section you took, workload, tips…',
   'forum.postAnswer': 'Post answer',
-  'forum.answerNote': 'Answers appear right away. Anyone can report posts that break the rules.',
+  'forum.answerNote': 'A moderator checks every answer before it appears. You can report posts that break the rules.',
   'forum.signInTitle': 'Sign in to answer',
   'forum.signInText': 'Anyone can read the forum. To post, create a free account with any email.',
   'forum.signInButton': 'Sign in or create an account',
   'forum.closed': 'This question is closed for new answers.',
+  'forum.notOpenYet': 'Other students can answer once a moderator approves this question.',
   // my account
   'nav.account': 'My account',
   'account.title': 'My account',
@@ -819,8 +828,7 @@ const zh = {
   'rules.forumTitle': '討論區規範',
   'rules.forum1': '可以詢問和回答有關課程、教學方式、課業量及學期規劃的問題。',
   'rules.forum2': '回答是個人建議。請說明自己的實際經驗，不要把猜測當成事實。',
-  'rules.forum3':
-    '上述發文規範也適用於討論區：不得侮辱他人、透露個人資料，也不得販售或分享考試答案。討論區貼文會立即顯示，管理員會依檢舉處理。',
+  'rules.forum3': '上述發文規範也適用於討論區：不得侮辱他人、透露個人資料，也不得販售或分享考試答案。討論區貼文會先經過管理員審核，才會公開顯示。',
 
   // page not found
   'notFound.title': '找不到頁面',
@@ -829,10 +837,11 @@ const zh = {
 
   // admin / moderation
   'admin.title': '內容審核',
-  'admin.subtitle': '審核評價、處理檢舉並管理資料。請依照發文規範，公平且一致地處理。',
+  'admin.subtitle': '審核評價和討論區貼文、處理檢舉並管理資料。請依照發文規範，公平且一致地處理。',
   'admin.noAccess': '僅限管理員',
   'admin.noAccessHint': '請團隊成員將你的帳號加入管理員名單。',
   'admin.tab.pending': '評價',
+  'admin.tab.posts': '討論區貼文',
   'admin.tab.reports': '評價檢舉',
   'admin.tab.data': '資料',
   'admin.tab.forum': '討論區檢舉',
@@ -846,6 +855,8 @@ const zh = {
   'admin.refresh': '重新整理',
   'admin.pendingHelp':
     '只要內容與教學有關並遵守規範，即使是負面評價也應通過。若有人身攻擊、個人資料或離題內容，請退回。',
+  'admin.pendingPosts': '待審核的討論區貼文',
+  'admin.pendingPostsHelp': '只要貼文遵守規範，即使你不同意其中的建議也應通過。若有侮辱內容、指控、個人資料或垃圾訊息，請退回。通過之前，貼文只有作者和管理員看得到。',
   'admin.queueEmpty': '目前沒有項目。',
   'admin.approve': '通過',
   'admin.reject': '退回',
@@ -921,6 +932,12 @@ const zh = {
   'forum.nicknameHint': '會取代你的電子郵件顯示。請勿使用真實姓名或學號。',
   'forum.agree': '我的貼文遵守',
   'forum.post': '送出問題',
+  'forum.sent': '你的貼文已送出，管理員審核通過後就會顯示。',
+  'forum.seeYourQuestion': '查看你的問題',
+  'forum.myPending': '你待審核的貼文',
+  'forum.myPendingHint': '其他同學還看不到這些貼文。點進去即可查看或刪除。',
+  'forum.pendingError': '無法載入你待審核的貼文。',
+  'forum.answerTo': '回答「{title}」',
   'forum.errTitle': '標題須為 {min}–{max} 個字元。',
   'forum.errBody': '詳細說明須為 {bmin}–{bmax} 個字元。',
   'forum.errCourses': '最多只能連結 {n} 門課程。',
@@ -944,14 +961,16 @@ const zh = {
   'forum.unhide': '取消隱藏',
   'forum.status.hidden': '已被管理員隱藏',
   'forum.status.deleted': '作者已刪除',
+  'forum.status.pending': '等待審核',
   'forum.yourAnswer': '你的回答',
   'forum.answerPlaceholder': '分享你的經驗：修過哪個班別、課業量、建議…',
   'forum.postAnswer': '送出回答',
-  'forum.answerNote': '回答會立即顯示。任何人都可以檢舉違反規範的貼文。',
+  'forum.answerNote': '每則回答都會先經過管理員審核才會顯示。你可以檢舉違反規範的貼文。',
   'forum.signInTitle': '登入後即可回答',
   'forum.signInText': '任何人都可以閱讀討論區。若要發文，請用任何電子郵件建立免費帳號。',
   'forum.signInButton': '登入或建立帳號',
   'forum.closed': '這個問題已不再接受新的回答。',
+  'forum.notOpenYet': '管理員審核通過這個問題後，其他同學才能回答。',
 
   // my account
   'nav.account': '我的帳號',
