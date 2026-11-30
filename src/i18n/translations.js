@@ -164,6 +164,7 @@ const en = {
 
   // ratings
   'stats.noReviews': 'No reviews yet.',
+  'stats.notEnough': 'Not enough reviews yet ({count}/{min})',
   'stats.basedOn': 'Based on {n} reviews',
   'stats.basedOn_one': 'Based on {n} review',
   'stats.difficulty': 'Difficulty',
@@ -673,6 +674,7 @@ const zh = {
 
   // ratings
   'stats.noReviews': '還沒有評價。',
+  'stats.notEnough': '評價數不足（{count}/{min}）',
   'stats.basedOn': '根據 {n} 則評價',
   'stats.difficulty': '難度',
   'stats.difficultyHint': '5 = 非常難',

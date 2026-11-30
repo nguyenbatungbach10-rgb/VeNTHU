@@ -85,6 +85,9 @@ Older documents can still contain `statsByProfessor`. The site no longer reads o
 
 Only **approved** reviews count. The averages are recalculated by `src/services/adminService.js` every time a moderator approves or removes a review. That is why we don't need Cloud Functions (which require the paid Blaze plan).
 
+The site only **shows** averages once `count` is at least 3 (`MIN_REVIEWS_TO_SHOW_SCORE` in `src/config.js`). They are
+still calculated and saved before that, so someone reading the raw database can see them.
+
 ### `reviews/{reviewId}`
 Document ID: random (Firestore creates it).
 

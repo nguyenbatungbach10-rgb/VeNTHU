@@ -24,6 +24,7 @@ import {
   validateReply,
 } from '../services/forumService';
 import { getStats } from '../services/stats';
+import { ReviewCount } from '../components/ItemCards';
 import Icon from '../components/Icon';
 import ReportButton from '../components/ReportButton';
 import SignInPrompt from '../components/SignInPrompt';
@@ -179,7 +180,7 @@ export default function ThreadPage() {
                     <ScoreBadge value={s.overall} count={s.count} size="sm" />
                     <span>
                       <strong>{course.code}</strong> {course.name}
-                      <small className="muted"> · {t('card.reviews', { n: s.count })}</small>
+                      <small className="muted"> · <ReviewCount count={s.count} /></small>
                     </span>
                   </Link>
                 );

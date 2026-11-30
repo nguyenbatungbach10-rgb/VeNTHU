@@ -35,8 +35,12 @@ export const FORUM_MAX_COURSES = 3; // courses a question can be linked to
 export const FORUM_POST_GAP_SECONDS = 30;
 export const FORUM_PAGE_SIZE = 100; // threads loaded on the forum page (most recent activity first)
 
-// A professor or course needs at least this many reviews before we highlight it on the home page.
-export const MIN_REVIEWS_TO_RANK = 2;
+// A course's score, difficulty and other averages are only shown once it has this many approved reviews.
+// With fewer, one person could decide the score, and it would be easier to guess who wrote a review.
+export const MIN_REVIEWS_TO_SHOW_SCORE = 3;
+// A course needs at least this many reviews to fly as a kite on the home page.
+// A kite shows the score, so never set this lower than MIN_REVIEWS_TO_SHOW_SCORE.
+export const MIN_REVIEWS_TO_RANK = MIN_REVIEWS_TO_SHOW_SCORE;
 
 // Shown on the Rules page so students and professors can reach the team. Change before launch.
 export const CONTACT_EMAIL = 'venthu.team@example.com';

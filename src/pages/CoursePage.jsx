@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getApprovedReviewsFor, getCatalog, getCourse, sortReviews } from '../services/catalogService';
 import { getThreadsForCourse } from '../services/forumService';
-import { getStats } from '../services/stats';
+import { getStats, hasEnoughReviews } from '../services/stats';
 import RatingSummary from '../components/RatingSummary';
 import ReviewCard from '../components/ReviewCard';
 import TagList from '../components/TagList';
@@ -136,7 +136,7 @@ export default function CoursePage() {
         </div>
         <div className="stack">
           <RatingSummary stats={stats} />
-          {stats.topTags.length > 0 && (
+          {hasEnoughReviews(stats) && stats.topTags.length > 0 && (
             <section className="card">
               <h2 className="h3">{t('professor.commonTags')}</h2>
               <TagList tags={stats.topTags} showCounts />

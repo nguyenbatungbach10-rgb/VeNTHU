@@ -26,6 +26,7 @@ Người Đi Trước (a similar site for Vietnamese universities) shut down in 
 - Only accounts with a **verified email** can post or read review text. Averages and the forum stay public.
 - Every review is **pending** until a moderator approves it. Nothing toxic goes live automatically.
 - Forum questions and answers are **pending** too. Until a moderator approves one, only its author and the moderators can see it. Published posts still have a Report button, and moderators can hide any post with one click.
+- A course's score and averages are only shown once it has at least **3 approved reviews** (`MIN_REVIEWS_TO_SHOW_SCORE` in `src/config.js`), so one person can't decide a score. Until then, the course comes last when sorting by rating or difficulty.
 - Reviews and forum posts block emails, phone numbers and student IDs, and warn when they contain insults.
 - Users report posts, moderators remove them, and repeat offenders can be banned.
 - Ratings and tags are about the course (difficulty, clarity, workload), never a person. Professors have no scores or rankings.

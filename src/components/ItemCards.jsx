@@ -2,8 +2,9 @@
 // Owner: Quang
 import { Link } from 'react-router-dom';
 import { COURSE_LANGUAGES, findDepartment } from '../data/constants';
+import { MIN_REVIEWS_TO_SHOW_SCORE } from '../config';
 import { useLanguage } from '../i18n/LanguageContext';
-import { getStats } from '../services/stats';
+import { getStats, hasEnoughReviews } from '../services/stats';
 import { ScoreBadge } from './Stars';
 import { Cloth } from './wind/WindArt';
 
@@ -29,6 +30,13 @@ export function ProfessorCard({ professor, courseCount }) {
   );
 }
 
+// "5 reviews", or "Not enough reviews yet (2/3)" while the score is still hidden.
+export function ReviewCount({ count }) {
+  const { t } = useLanguage();
+  if (!count || hasEnoughReviews({ count })) return t('card.reviews', { n: count });
+  return t('stats.notEnough', { count, min: MIN_REVIEWS_TO_SHOW_SCORE });
+}
+
 // One line of a course list, like a row in a timetable. Put these inside <div className="course-list">.
 export function CourseCard({ course }) {
   const { t, pick } = useLanguage();
@@ -50,9 +58,9 @@ export function CourseCard({ course }) {
         </p>
       </div>
       <div className="card-facts small">
-        {s.count > 0 && <span>{t('card.hours', { h: s.hours })}</span>}
-        {s.count > 0 && <span>{t('card.difficulty', { d: s.difficulty.toFixed(1) })}</span>}
-        <span>{t('card.reviews', { n: s.count })}</span>
+        {hasEnoughReviews(s) && <span>{t('card.hours', { h: s.hours })}</span>}
+        {hasEnoughReviews(s) && <span>{t('card.difficulty', { d: s.difficulty.toFixed(1) })}</span>}
+        <span><ReviewCount count={s.count} /></span>
       </div>
       <ScoreBadge value={s.overall} count={s.count} />
     </Link>

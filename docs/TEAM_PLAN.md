@@ -111,6 +111,8 @@ from one summary document (`meta/catalog`).
 - [ ] A shared link like `/browse?dept=phys` opens with the same filters.
 - [ ] Course page numbers match the reviews (count them by hand for one course).
 - [ ] Course page with two professors (General Physics I) lists both names without scores, and the reviews can be filtered by professor.
+- [ ] A course with 1 or 2 approved reviews shows "Not enough reviews yet (n/3)" and no averages. It comes last in "Highest rated" and "Easiest first", and the rating and difficulty filters leave it out.
+- [ ] Home page: only courses with 3 or more reviews fly as kites. With fewer than two such courses there are no kites and no kite hint.
 - [ ] Signed out: averages visible, review text replaced by the sign-in card.
 - [ ] Old professor links: `/professors/elena-hsu` opens the courses Elena Hsu teaches, and `/professors/nobody` opens `/browse`.
 

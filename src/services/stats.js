@@ -1,6 +1,7 @@
 // Turns a course's reviews into averages. Only courses have averages, never professors.
 // Used by the admin page (when approving) and the demo-data loader.
 // Owner: Quang
+import { MIN_REVIEWS_TO_SHOW_SCORE } from '../config';
 import { TAGS } from '../data/constants';
 
 export const EMPTY_STATS = {
@@ -51,4 +52,9 @@ export function getStats(item) {
   if (!item?.stats) return EMPTY_STATS;
   const stats = { ...EMPTY_STATS, ...item.stats };
   return { ...stats, topTags: stats.topTags.filter((tag) => TAGS[tag.id]) };
+}
+
+// Averages are always calculated, but only shown once there are enough reviews.
+export function hasEnoughReviews(stats) {
+  return stats.count >= MIN_REVIEWS_TO_SHOW_SCORE;
 }
