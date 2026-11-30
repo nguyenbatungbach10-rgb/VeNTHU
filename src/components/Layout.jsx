@@ -11,7 +11,7 @@ import useTheme from '../hooks/useTheme';
 import { SITE_NAME } from '../config';
 import Icon from './Icon';
 import { Loading } from './Feedback';
-import { BrandMark, SkyEdge } from './wind/WindArt';
+import { BrandMark, BrandName, SkyEdge } from './wind/WindArt';
 
 export default function Layout() {
   const { t, lang, setLang } = useLanguage();
@@ -78,7 +78,7 @@ export default function Layout() {
         <div className="container navbar-inner">
           <Link to="/" className="brand">
             <BrandMark />
-            <span>{SITE_NAME}</span>
+            <BrandName />
           </Link>
 
           <button
@@ -179,7 +179,7 @@ export default function Layout() {
       <footer className="footer">
         <SkyEdge shape="waves" />
         <div className="container footer-inner">
-          <p className="footer-name">{SITE_NAME}</p>
+          <p className="footer-name"><BrandName /></p>
           <div>
             <p>{t('footer.tagline')}</p>
             <p className="small">{t('footer.notOfficial')}</p>

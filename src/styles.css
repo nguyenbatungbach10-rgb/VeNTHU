@@ -16,6 +16,8 @@
   --ink: #15303f;
   --red: #cf3a25;
   --red-deep: #a92a18;
+  --vent: #cf3a25; /* VENT in the site name */
+  --vent-on-dark: #ff7a5c; /* the same, in dark mode and on the sea in the footer */
   --yellow: #f4b52a;
   --pink: #f3a3a1;
   --shell: #fff8e6; /* the warm white of crushed shell on printing paper */
@@ -64,6 +66,7 @@
 
 /* Set by index.html and the button in the menu, see src/hooks/useTheme.js */
 :root[data-theme='dark'] {
+  --vent: var(--vent-on-dark);
   --sky: #12304e;
   --sky-light: #3d6a8c;
   --on-sky: #fff8e6;
@@ -104,6 +107,7 @@
    and in the transition ("all" does not cover variables).
    --night goes from 0 (day) to 1 (night): it is how visible the night drawings are. */
 @property --night { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --vent { syntax: '<color>'; inherits: true; initial-value: #cf3a25; }
 @property --sky { syntax: '<color>'; inherits: true; initial-value: #86ccd2; }
 @property --sky-light { syntax: '<color>'; inherits: true; initial-value: #d3efe9; }
 @property --on-sky { syntax: '<color>'; inherits: true; initial-value: #15303f; }
@@ -142,7 +146,7 @@
     --warn-soft var(--fade), --bad-soft var(--fade),
     --on-sky var(--flip), --on-band var(--flip), --on-call var(--flip), --text var(--flip),
     --muted var(--flip), --line var(--flip), --primary var(--flip), --good var(--flip),
-    --warn var(--flip), --bad var(--flip);
+    --warn var(--flip), --bad var(--flip), --vent var(--flip);
 }
 :root[data-turning] *,
 :root[data-turning] *::before,
@@ -355,16 +359,18 @@ button {
 /* The night version of a drawing: the same size and place, on top of the day version. */
 .sky-edge::after,
 .cloud::after,
-.shore-layer::after {
+.shore-layer::after,
+.shore-piece::after,
+.shore-swell::after {
   content: '';
   position: absolute;
   inset: 0;
   background-position: inherit;
   background-size: inherit;
-  background-repeat: no-repeat;
+  background-repeat: inherit;
   opacity: var(--night);
 }
-:root[data-turning] :is(.sky-edge, .cloud, .shore-layer)::after {
+:root[data-turning] :is(.sky-edge, .cloud, .shore-layer, .shore-piece, .shore-swell)::after {
   will-change: opacity;
 }
 .cloud {
@@ -376,7 +382,23 @@ button {
 .cloud::after {
   background-image: url('./assets/art/cloud-night.svg');
 }
+.cloud-2 {
+  aspect-ratio: 320 / 92;
+  background-image: url('./assets/art/cloud-2.svg');
+}
+.cloud-2::after {
+  background-image: url('./assets/art/cloud-2-night.svg');
+}
+.cloud-3 {
+  aspect-ratio: 150 / 84;
+  background-image: url('./assets/art/cloud-3.svg');
+}
+.cloud-3::after {
+  background-image: url('./assets/art/cloud-3-night.svg');
+}
 .shore {
+  --anchor: 0.5; /* the point of the print that stays in place: 0 = its left edge, 1 = its right edge */
+  container-type: inline-size; /* so the boats can use cqw, the width of sea you can see */
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -385,11 +407,11 @@ button {
 .shore-print {
   /* The top of the print is plain sky, so the --sky behind it carries on above. */
   position: absolute;
-  left: 50%;
+  left: calc(var(--anchor) * 100%);
   bottom: 0;
   width: max(100%, 1700px);
   aspect-ratio: 2400 / 1100;
-  translate: -50% 0;
+  translate: calc(var(--anchor) * -100%) 0;
 }
 .shore-layer {
   position: absolute;
@@ -403,11 +425,178 @@ button {
   inset: -1px; /* covers the day sky's edge, which otherwise shows as a thin line */
   background-image: url('./assets/art/sky-night.svg');
 }
-.shore-coast {
-  background-image: url('./assets/art/coast.svg');
+.shore-hills {
+  background-image: url('./assets/art/hills.svg');
 }
-.shore-coast::after {
-  background-image: url('./assets/art/coast-night.svg');
+.shore-hills::after {
+  background-image: url('./assets/art/hills-night.svg');
+}
+.shore-sea {
+  top: 72.727%; /* 800 of the print's 1100 */
+  background-image: url('./assets/art/sea.svg');
+}
+.shore-sea::after {
+  background-image: url('./assets/art/sea-night.svg');
+}
+/* A moving piece with its own day and night drawing: the blades of a turbine, a boat. */
+.shore-piece {
+  position: absolute;
+  inset: 0;
+  background: center / 100% 100% no-repeat;
+}
+.shore-rotor {
+  position: absolute;
+  aspect-ratio: 1;
+  translate: -50% -50%; /* the hub sits on top of the mast */
+}
+.shore-rotor .shore-piece {
+  background-image: url('./assets/art/rotor.svg');
+}
+.shore-rotor .shore-piece::after {
+  background-image: url('./assets/art/rotor-night.svg');
+}
+.shore-boat {
+  inset: auto;
+  width: 5%;
+  aspect-ratio: 120 / 84;
+  transform-origin: 50% 80%;
+  background-image: url('./assets/art/boat.svg');
+}
+.shore-boat::after {
+  background-image: url('./assets/art/boat-night.svg');
+}
+.boat-1 {
+  left: 43.54%;
+  top: 72.91%;
+}
+.boat-2 {
+  left: 80.67%;
+  top: 72.05%;
+  width: 3.6%;
+}
+/* Three rows of waves. Each drawing is half the print wide and repeats. The layer is one drawing
+   wider than the print, so it can slide along by one drawing and start again without a jump. */
+.shore-swell {
+  --bob: 2.2%;
+  position: absolute;
+  left: -50%;
+  top: 72.727%;
+  width: 150%;
+  height: 29.1%;
+  background: 0 0 / 33.3333% 100% repeat-x;
+}
+.swell-1 {
+  --bob: 1%; /* small, so it stays below the horizon */
+  background-image: url('./assets/art/swell-1.svg');
+}
+.swell-1::after {
+  background-image: url('./assets/art/swell-1-night.svg');
+}
+.swell-2 {
+  background-image: url('./assets/art/swell-2.svg');
+}
+.swell-2::after {
+  background-image: url('./assets/art/swell-2-night.svg');
+}
+.swell-3 {
+  --bob: 3.4%;
+  background-image: url('./assets/art/swell-3.svg');
+}
+.swell-3::after {
+  background-image: url('./assets/art/swell-3-night.svg');
+}
+/* The sun's or the moon's light on the water. It stays under them while the waves pass. */
+.shore-glint {
+  position: absolute;
+  left: 49.17%;
+  top: 74.545%;
+  width: 12.5%;
+  height: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shore-rotor .shore-piece {
+    animation: turn var(--turn) linear infinite;
+  }
+  .shore-swell {
+    animation:
+      roll var(--roll) linear infinite,
+      bob var(--swell) ease-in-out infinite alternate;
+  }
+  .swell-1 {
+    --roll: 90s;
+    --swell: 3.4s;
+  }
+  .swell-2 {
+    --roll: 62s;
+    --swell: 2.9s;
+  }
+  .swell-3 {
+    --roll: 44s;
+    --swell: 2.5s;
+  }
+  /* Each boat starts just outside the left edge of the sea you can see, sails out past the right edge,
+     then starts again. --start is how far across it is when the page opens (0 to 1).
+     They sail faster than the waves roll, or they would look like they were drifting. */
+  .shore-boat {
+    left: calc(var(--anchor) * (100% - 100cqw));
+    animation:
+      sail var(--sail) linear calc(var(--start) * -1 * var(--sail)) infinite,
+      rock var(--rock) ease-in-out infinite alternate;
+  }
+  .boat-1 {
+    --sail: 20s;
+    --start: 0.42;
+    --rock: 3.1s;
+  }
+  .boat-2 {
+    --sail: 31s;
+    --start: 0.8;
+    --rock: 3.7s;
+  }
+  @container (min-width: 600px) {
+    .boat-1 {
+      --sail: 32s;
+    }
+    .boat-2 {
+      --sail: 47s;
+    }
+  }
+  @container (min-width: 960px) {
+    .boat-1 {
+      --sail: 48s;
+    }
+    .boat-2 {
+      --sail: 70s;
+    }
+  }
+  .shore-glint {
+    animation: glint 2.3s ease-in-out infinite alternate;
+  }
+  .glint-2 {
+    animation-delay: -2.3s; /* bright while the other one is faint */
+  }
+}
+@keyframes turn {
+  to { transform: rotate(1turn); }
+}
+@keyframes roll {
+  to { translate: 33.3333% 0; }
+}
+@keyframes bob {
+  from { transform: translateY(calc(-0.5 * var(--bob))); }
+  to { transform: translateY(var(--bob)); }
+}
+@keyframes sail {
+  from { translate: -100% 0; }
+  to { translate: 100cqw 0; }
+}
+@keyframes rock {
+  from { transform: translateY(-4%) rotate(-2.6deg); }
+  to { transform: translateY(5%) rotate(2.4deg); }
+}
+@keyframes glint {
+  from { opacity: 0.35; transform: translateX(-2%); }
+  to { opacity: 1; transform: translateX(2%); }
 }
 .shore-disc {
   position: absolute;
@@ -883,6 +1072,12 @@ textarea:focus {
   color: var(--text);
   text-decoration: none;
 }
+.brand-vent {
+  color: var(--vent);
+}
+.footer .brand-vent {
+  color: var(--vent-on-dark); /* the footer is dark in both modes */
+}
 .brand-mark {
   width: 46px;
   height: auto;
@@ -1086,24 +1281,109 @@ textarea:focus {
   background: var(--sky);
   color: var(--on-sky);
 }
-.hero-gusts {
-  position: absolute;
-  inset: 0 0 auto;
-  width: min(100%, 430px);
-  aspect-ratio: 800 / 420;
+/* breeze: the clouds and gusts. Off screen, everything in the hero's CSS animations waits. */
+.is-paused :is(.drift, .gust path, .shore *) {
+  animation-play-state: paused !important;
 }
-.hero-gusts path {
+/* On phones and tablets the text is above the kites, so the wind is placed by the kites,
+   measured up from the bottom. --taller is how much taller their part of the sky is than on phones. */
+.breeze {
+  --taller: 0px;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.clouds {
+  position: absolute;
+  inset: 0;
+}
+/* --at is where a cloud starts (0 = left edge, 1 = right edge), and where it stays without motion. */
+.drift {
+  left: calc(var(--at) * 100%);
+  top: var(--top);
+  width: var(--width);
+}
+.drift-1 {
+  --at: 0.62;
+  --top: 8px;
+  --width: 104px;
+  --cross: 95s;
+}
+.drift-2 {
+  --at: 0.72;
+  --top: calc(100% - 565px - var(--taller));
+  --width: 130px;
+  --cross: 70s;
+}
+.drift-3 {
+  --at: 0.1;
+  --top: calc(100% - 590px - var(--taller));
+  --width: 62px;
+  --cross: 110s;
+}
+.drift-4,
+.drift-5 {
+  display: none; /* no room for them on phones */
+}
+.gust {
+  position: absolute;
+  overflow: visible;
+}
+.gust path {
   fill: none;
   stroke: var(--sky-light);
   stroke-width: 4;
 }
-.cloud-a {
-  width: 130px;
-  right: -30px;
-  bottom: 560px;
+.gust-1 {
+  width: 340px;
+  left: -10px;
+  top: 0;
 }
-.cloud-b {
-  display: none; /* no room for it on phones */
+.gust-2 {
+  width: 330px;
+  left: 12%;
+  bottom: calc(530px + var(--taller));
+}
+.gust-3 {
+  width: 350px;
+  left: 4%;
+  bottom: calc(420px + var(--taller));
+}
+.gust-4 {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .drift {
+    left: 0;
+    animation: drift var(--cross) linear calc(var(--at) * -1 * var(--cross)) infinite;
+  }
+  .gust path {
+    /* one 38-long stroke that enters at the start of the line, runs along it and leaves at the end */
+    stroke-dasharray: 38 102;
+    stroke-dashoffset: 39;
+    animation: gust 11s linear calc(var(--wait) + var(--strand) * 0.14s) infinite;
+  }
+  .gust-1 {
+    --wait: 0.1s;
+  }
+  .gust-2 {
+    --wait: 2.6s;
+  }
+  .gust-3 {
+    --wait: 5.2s;
+  }
+  .gust-4 {
+    --wait: 8s;
+  }
+}
+@keyframes drift {
+  from { translate: -100% 0; }
+  to { translate: 100vw 0; }
+}
+@keyframes gust {
+  0% { stroke-dashoffset: 39; animation-timing-function: cubic-bezier(0.35, 0.1, 0.5, 0.95); }
+  34%, 100% { stroke-dashoffset: -100.5; }
 }
 .hero-text {
   position: relative;
@@ -1280,9 +1560,8 @@ textarea:focus {
   background: var(--yellow);
 }
 @media (min-width: 600px) {
-  .cloud-a {
-    width: 190px;
-    bottom: 680px;
+  .breeze {
+    --taller: 100px;
   }
   .kite-sky {
     --person: 100px;
@@ -1298,6 +1577,62 @@ textarea:focus {
   }
 }
 @media (min-width: 960px) {
+  .clouds {
+    /* clouds turn faint behind the headline, so it stays easy to read */
+    mask-image: linear-gradient(to right, rgb(0 0 0 / 0.24) 34%, #000 50%);
+  }
+  .drift-1 {
+    --at: 0.47;
+    --top: 4%;
+    --width: 190px;
+  }
+  .drift-2 {
+    --at: 0.84;
+    --top: 7%;
+    --width: 220px;
+  }
+  .drift-3 {
+    --at: 0.67;
+    --top: 2.5%;
+    --width: 84px;
+  }
+  .drift-4 {
+    --at: 0.28;
+    --top: 1.5%;
+    --width: 120px;
+    --cross: 120s;
+    display: block;
+  }
+  .drift-5 {
+    --at: 0.05;
+    --top: 9%;
+    --width: 250px;
+    --cross: 82s;
+    display: block;
+  }
+  .gust-1 {
+    width: 46%;
+    left: -2%;
+    top: -2%;
+  }
+  .gust-2 {
+    width: 40%;
+    left: 34%;
+    top: 5%;
+    bottom: auto;
+  }
+  .gust-3 {
+    width: 44%;
+    left: 50%;
+    top: 14%;
+    bottom: auto;
+  }
+  .gust-4 {
+    display: block;
+    width: 36%;
+    left: 60%;
+    top: 27%;
+  }
   .hero {
     grid-template: 1fr auto / minmax(0, 1fr) minmax(0, 1.14fr);
     min-height: min(880px, calc(100vh - 80px));
@@ -1305,11 +1640,6 @@ textarea:focus {
   .hero-text {
     align-self: center;
     padding: 36px 8px max(210px, 13vw) max(36px, calc(50vw - 580px));
-  }
-  .hero-gusts {
-    width: 62%;
-    height: 60%;
-    aspect-ratio: auto;
   }
   .hero h1 {
     font-size: clamp(3.3rem, 5vw, 5.4rem);
@@ -1320,18 +1650,6 @@ textarea:focus {
   .kite-hint {
     justify-self: end;
     padding-right: max(16px, calc(50vw - 600px));
-  }
-  .cloud-a {
-    width: 230px;
-    right: 3%;
-    top: 5%;
-    bottom: auto;
-  }
-  .cloud-b {
-    display: block;
-    width: 160px;
-    left: 43%;
-    top: 4%;
   }
   .kite-sky {
     --person: 108px;
@@ -2298,12 +2616,13 @@ textarea:focus {
     color: var(--on-sky);
     padding: 44px 40px;
   }
+  .auth-poster .shore {
+    --anchor: 0.56;
+  }
   .auth-poster .shore-print {
-    left: 56%;
     top: 30px;
     width: auto;
     height: 100%;
-    translate: -56% 0;
   }
   .auth-poster p {
     position: relative;

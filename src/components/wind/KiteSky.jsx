@@ -1,5 +1,5 @@
 // Home page: courses fly like kites. The better a course is rated, the higher its kite flies.
-// The kites lean when the visitor scrolls or moves the pointer across the sky.
+// All the kites lean when a gust passes or the visitor scrolls. Pointing at a kite moves only that one.
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -18,15 +18,42 @@ import { Flyer, Kite, KITE_KINDS } from './WindArt';
 
 const REST_ANGLE = 5; // the wind never stops: every kite leans a little
 const MAX_ANGLE = 7;
-const clamp = (angle) => Math.max(-MAX_ANGLE, Math.min(MAX_ANGLE, angle));
+const GUST_EVERY = [5000, 9000]; // a gust comes by itself after 5 to 9 seconds
+const MAX_NUDGE = 4; // small enough that the kite stays under the pointer and can be clicked
+const clamp = (angle, max = MAX_ANGLE) => Math.max(-max, Math.min(max, angle));
 
-function FlyingKite({ course, lift, wind, index }) {
+function FlyingKite({ course, lift, wind, index, still }) {
   const { t } = useLanguage();
   const score = getStats(course).overall.toFixed(1);
   // The string turns around the hand holding it. Kites higher up answer more slowly.
-  const push = useTransform(wind, (angle) => REST_ANGLE + angle * (1 - lift * 0.3));
+  // wind moves every kite, nudge moves only this one.
+  const nudge = useMotionValue(0);
+  const release = useRef(null);
+  const push = useTransform([wind, nudge], ([gust, own]) => REST_ANGLE + (gust + own) * (1 - lift * 0.3));
   const rotate = useSpring(push, { stiffness: 46 - lift * 18, damping: 5 + (index % 3), mass: 1 });
   const tilt = useTransform(rotate, (angle) => angle * 1.6);
+
+  useEffect(() => () => clearTimeout(release.current), []);
+
+  function pushKite(angle, forMs) {
+    nudge.set(angle);
+    clearTimeout(release.current);
+    release.current = setTimeout(() => nudge.set(0), forMs);
+  }
+
+  function handleEnter(event) {
+    if (still || event.pointerType !== 'mouse') return;
+    // Only a calm kite gets the first push. One swinging back under the pointer would never settle.
+    const calm = Math.abs(rotate.get() - REST_ANGLE) < 0.5 && Math.abs(rotate.getVelocity()) < 2;
+    if (calm) pushKite(event.movementX < 0 ? -MAX_NUDGE : MAX_NUDGE, 260);
+  }
+
+  function handleMove(event) {
+    if (still || event.pointerType !== 'mouse') return;
+    const angle = clamp(event.movementX * 0.6, MAX_NUDGE);
+    // A slow movement must not cut a stronger push short.
+    if (angle !== 0 && Math.abs(angle) >= Math.abs(nudge.get())) pushKite(angle, 180);
+  }
 
   return (
     <li className="flying-kite" style={{ '--lift': lift }}>
@@ -37,6 +64,8 @@ function FlyingKite({ course, lift, wind, index }) {
         <Link
           to={`/courses/${course.id}`}
           className="kite-link"
+          onPointerEnter={handleEnter}
+          onPointerMove={handleMove}
           aria-label={t('home.kiteItem', { code: course.code, name: course.name, s: score })}
         >
           <motion.span className="kite-fabric" style={{ rotate: tilt }}>
@@ -58,6 +87,8 @@ export default function KiteSky({ courses }) {
   const still = useReducedMotion();
   const wind = useMotionValue(0);
   const calm = useRef(null);
+  const sky = useRef(null);
+  const inView = useRef(true);
   const { scrollY } = useScroll();
   const speed = useVelocity(scrollY);
 
@@ -72,20 +103,47 @@ export default function KiteSky({ courses }) {
     if (Math.abs(pixelsPerSecond) > 40) blow(pixelsPerSecond / 180, 160);
   });
 
-  // One gust when the page opens, then it settles.
+  // One gust when the page opens, then another every few seconds. No gust comes while the kites
+  // are off screen or one is focused, or while the pointer is among them: then only the kite
+  // under the pointer should move.
   useEffect(() => {
     if (still) return undefined;
-    wind.set(MAX_ANGLE);
-    calm.current = setTimeout(() => wind.set(0), 700);
-    return () => clearTimeout(calm.current);
+    let next;
+    function gust(angle) {
+      wind.set(angle);
+      clearTimeout(calm.current);
+      calm.current = setTimeout(() => wind.set(0), 700);
+    }
+    function waitForGust() {
+      const [min, max] = GUST_EVERY;
+      next = setTimeout(() => {
+        const busy = sky.current?.matches(':hover, :has(:focus-visible)');
+        if (inView.current && !busy) gust(MAX_ANGLE * (0.5 + Math.random() * 0.5));
+        waitForGust();
+      }, min + Math.random() * (max - min));
+    }
+    gust(MAX_ANGLE);
+    waitForGust();
+    return () => {
+      clearTimeout(next);
+      clearTimeout(calm.current);
+    };
   }, [still, wind]);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      inView.current = entry.isIntersecting;
+    });
+    observer.observe(sky.current);
+    return () => observer.disconnect();
+  }, []);
 
   const scores = courses.map((course) => getStats(course).overall);
   const lowest = Math.min(...scores);
   const range = Math.max(...scores) - lowest;
 
   return (
-    <div className="kite-sky" onPointerMove={(e) => e.pointerType === 'mouse' && blow(e.movementX * 0.6, 180)}>
+    <div className="kite-sky" ref={sky}>
       <ul className="kites" aria-label={t('home.kiteLabel')}>
         {courses.map((course, i) => (
           <FlyingKite
@@ -93,6 +151,7 @@ export default function KiteSky({ courses }) {
             course={course}
             index={i}
             wind={wind}
+            still={still}
             lift={range ? (scores[i] - lowest) / range : 0.5}
           />
         ))}
