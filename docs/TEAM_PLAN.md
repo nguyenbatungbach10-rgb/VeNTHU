@@ -12,7 +12,7 @@ work in parallel without Git conflicts. Each person can then understand, test an
                                 │ uses                          │ uses
    ┌──────────── Quang: read side ───────────┐   ┌──────── Tung Bach: write side ────────┐
    │ Home · Browse/search/filters            │   │ Write a review · Report button        │
-   │ Professor page · Course page            │   │ Course advice forum (ask, answer,     │
+   │ Course page · names of professors       │   │ Course advice forum (ask, answer,     │
    │ Rating/tag/review cards · averages      │   │ best answer) · Admin moderation       │
    │ demo content (sampleData.js)            │   │ demo-data loader                      │
    └─────────────────────────────────────────┘   └───────────────────────────────────────┘
@@ -101,23 +101,23 @@ src/pages/HomePage.jsx  BrowsePage.jsx  ProfessorPage.jsx  CoursePage.jsx
 ```
 
 **Understand these ideas:** `useEffect` for loading data (and why we use the `active` flag), `useMemo` for filtering,
-URL search params (`?q=…&tab=courses`), how `computeStats` turns reviews into averages, and why the catalog is read
+URL search params (`?q=…&dept=phys`), how `computeStats` turns reviews into averages, and why the catalog is read
 from one summary document (`meta/catalog`).
 
 **Test checklist**
 - [ ] Search `cs1350`, `CS 1350`, `calculus`, `微積分`, a professor name without accents. All should find the right items.
-- [ ] Filters: department, difficulty, rating, teaching language (courses tab), each sort option, "Clear filters".
-- [ ] A shared link like `/browse?tab=courses&dept=phys` opens with the same filters.
-- [ ] Professor page numbers match the reviews (count them by hand for one professor).
-- [ ] Course page with two professors (General Physics I) shows both in the comparison table.
+- [ ] Filters on the Courses tab: department, difficulty, rating, teaching language, each sort option, "Clear filters".
+- [ ] The Professors tab shows names only (no scores, tags or difficulty). Clicking a name shows that professor's courses.
+- [ ] A shared link like `/browse?dept=phys` opens with the same filters.
+- [ ] Course page numbers match the reviews (count them by hand for one course).
+- [ ] Course page with two professors (General Physics I) lists both names without scores, and the reviews can be filtered by professor.
 - [ ] Signed out: averages visible, review text replaced by the sign-in card.
-- [ ] Unknown address `/professors/nobody` → friendly "not found".
+- [ ] Old professor links: `/professors/elena-hsu` opens the courses Elena Hsu teaches, and `/professors/nobody` opens `/browse`.
 
 **Next improvements (pick 1–2)**
 - Grade distribution bar chart on the course page (how many A / B / C / W).
-- "Load more" button when a professor has more than 10 reviews.
+- "Load more" button when a course has more than 10 reviews.
 - "Was this review helpful?" votes (new field + rules change, discuss with Thinh).
-- A "Compare two professors" page.
 
 ---
 
@@ -139,7 +139,7 @@ review recalculates the averages and the catalog summary.
 **Test checklist**
 - [ ] Review form: empty → list of errors; phone number / email / student ID → blocked; "stupid" or "ngu" → warning.
 - [ ] Submit a valid review → "waiting for a moderator". Same course again → "already reviewed".
-- [ ] Admin → Reviews: approve → the professor's and course's averages change. Reject → stays hidden.
+- [ ] Admin → Reviews: approve → the course's averages change. Reject → stays hidden.
 - [ ] Forum: ask a question linked to 2 courses → it appears in the forum list, on the home page and on both course pages.
 - [ ] From a second account: answer it. The count goes to 1 and "No answers yet" disappears.
 - [ ] Back on the first account: mark the best answer → it moves to the top with a green border. Unmark it.

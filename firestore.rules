@@ -54,10 +54,10 @@ service cloud.firestore {
       let course = get(/databases/$(database)/documents/courses/$(d.courseId));
       let owner = getAfter(/databases/$(database)/documents/reviewOwners/$(request.auth.uid + '_' + d.courseId));
       return d.keys().hasOnly(['courseId', 'professorId', 'semester', 'overall', 'difficulty',
-                               'clarity', 'fairness', 'hoursPerWeek', 'wouldTakeAgain', 'grade',
+                               'clarity', 'hoursPerWeek', 'wouldTakeAgain', 'grade',
                                'tags', 'comment', 'status', 'createdAt'])
         && d.keys().hasAll(['courseId', 'professorId', 'semester', 'overall', 'difficulty',
-                            'clarity', 'fairness', 'hoursPerWeek', 'wouldTakeAgain', 'grade',
+                            'clarity', 'hoursPerWeek', 'wouldTakeAgain', 'grade',
                             'tags', 'comment', 'status', 'createdAt'])
         && d.status == 'pending'
         && d.createdAt == request.time
@@ -68,7 +68,6 @@ service cloud.firestore {
         && isScore(d.overall)
         && isScore(d.difficulty)
         && isScore(d.clarity)
-        && isScore(d.fairness)
         && d.hoursPerWeek is int
         && d.hoursPerWeek >= 0
         && d.hoursPerWeek <= 40
@@ -79,7 +78,7 @@ service cloud.firestore {
         && d.tags.hasOnly(['clear_lectures', 'caring', 'inspiring', 'beginner_friendly',
                            'english_friendly', 'slides_online', 'fair_grading', 'helpful_tas',
                            'group_projects', 'attendance_matters', 'curved_grades', 'lots_of_quizzes',
-                           'heavy_homework', 'exam_heavy', 'fast_paced', 'tough_grader'])
+                           'heavy_homework', 'exam_heavy', 'fast_paced'])
         && textBetween(d.comment, 50, 2000)
         && owner.data.reviewId == reviewId;
     }

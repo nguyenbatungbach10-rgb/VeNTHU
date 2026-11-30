@@ -5,7 +5,7 @@ VENTHU uses 11 collections (plus one sub-collection). The ones marked 🔒 are p
 
 ```
 professors/{professorId}          public catalog
-courses/{courseId}                public catalog (+ averages per professor)
+courses/{courseId}                public catalog (+ the averages of each course)
 reviews/{reviewId}                the reviews (anonymous: no author field!)
 reviewOwners/{uid}_{courseId}  🔒 who wrote which review (enforces 1 review per course)
 reports/{reviewId}_{uid}       🔒 reports from students
@@ -44,8 +44,10 @@ Document ID: a readable slug, e.g. `elena-hsu` (lowercase letters, numbers, dash
 | `nameZh` | string | `""` | optional Chinese name |
 | `title` | string | `"Associate Professor"` | |
 | `departmentId` | string | `"math"` | one of the IDs in `src/data/constants.js → DEPARTMENTS` |
-| `stats` | map | see below | written by moderators' browsers when a review is approved/removed |
 | `isDemo` | boolean | `true` | only on demo data |
+
+Professors have **no** averages: VENTHU rates courses, not people. Older documents can still contain a `stats`
+field. The site no longer reads or updates it.
 
 ### `courses/{courseId}`
 Document ID: slug, e.g. `cs1350`.
@@ -63,10 +65,11 @@ Document ID: slug, e.g. `cs1350`.
 | `professorIds` | array of strings | `["marcus-lee"]` |
 | `skills` | array of strings | `["programming", "math"]`, IDs from `SKILLS` |
 | `stats` | map | averages over all approved reviews of the course |
-| `statsByProfessor` | map | `{ "marcus-lee": { count, overall, difficulty, hours, wouldTakeAgainPct } }` |
 | `isDemo` | boolean | |
 
-### The `stats` map (on professors and courses)
+Older documents can still contain `statsByProfessor`. The site no longer reads or updates it.
+
+### The `stats` map (on courses only)
 
 ```json
 {
@@ -74,7 +77,6 @@ Document ID: slug, e.g. `cs1350`.
   "overall": 4.0,
   "difficulty": 3.8,
   "clarity": 4.2,
-  "fairness": 4.4,
   "hours": 7.2,
   "wouldTakeAgainPct": 80,
   "topTags": [{ "id": "clear_lectures", "count": 2 }, { "id": "heavy_homework", "count": 2 }]
@@ -91,11 +93,11 @@ Document ID: random (Firestore creates it).
 | `courseId` | string | the course must exist |
 | `professorId` | string | must be in that course's `professorIds` |
 | `semester` | string | `"114-1"` = Fall 2025, `"114-2"` = Spring 2026 (ROC academic year) |
-| `overall`, `difficulty`, `clarity`, `fairness` | integer | 1–5 |
+| `overall`, `difficulty`, `clarity` | integer | 1–5. Older reviews can also contain `fairness`. It is no longer shown, and new reviews that include it are refused |
 | `hoursPerWeek` | integer | 0–40 |
 | `wouldTakeAgain` | boolean | |
 | `grade` | string | `""` (prefer not to say), `"A+"`…`"E"`, `"W"` (withdrew), `"P"` (pass) |
-| `tags` | array | max 5, IDs from `TAGS` |
+| `tags` | array | max 5, IDs from `TAGS`. Tags describe the course, never a person |
 | `comment` | string | 50–2000 characters |
 | `status` | string | `"pending"` → `"approved"` / `"rejected"`, and `"approved"` → `"removed"` |
 | `createdAt` | timestamp | set by the server |
@@ -112,7 +114,7 @@ Example:
   "courseId": "cs1350",
   "professorId": "marcus-lee",
   "semester": "114-1",
-  "overall": 5, "difficulty": 2, "clarity": 5, "fairness": 5,
+  "overall": 5, "difficulty": 2, "clarity": 5,
   "hoursPerWeek": 6,
   "wouldTakeAgain": true,
   "grade": "A+",
@@ -206,8 +208,8 @@ One document that holds a short copy of **every professor and course** (without 
 
 ```json
 {
-  "professors": [{ "id": "elena-hsu", "name": "Elena Hsu", "title": "…", "departmentId": "math", "stats": { … } }],
-  "courses":    [{ "id": "cs1350", "code": "CS 1350", "name": "…", "professorIds": ["marcus-lee"], "stats": { … }, "statsByProfessor": { … } }],
+  "professors": [{ "id": "elena-hsu", "name": "Elena Hsu", "title": "…", "departmentId": "math" }],
+  "courses":    [{ "id": "cs1350", "code": "CS 1350", "name": "…", "professorIds": ["marcus-lee"], "stats": { … } }],
   "updatedAt": "timestamp"
 }
 ```

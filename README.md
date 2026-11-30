@@ -1,6 +1,6 @@
 # VENTHU
 
-**Know the course before you enroll.** VENTHU is a place where NTHU students read and write honest reviews of professors and courses, and ask each other for course recommendations in a forum, so first-year students can choose classes that fit them instead of withdrawing halfway through the semester.
+**Know the course before you enroll.** VENTHU is a place where NTHU students read and write honest reviews of courses, and ask each other for course recommendations in a forum, so first-year students can choose classes that fit them instead of withdrawing halfway through the semester.
 
 > VENTHU is a student project, not an official National Tsing Hua University website. Reviews are personal, subjective opinions, and the site says so on every page that shows them.
 
@@ -10,10 +10,10 @@
 
 | # | Feature | Where |
 |---|---------|-------|
-| 1 | Search and browse professors and courses by name, course code or department. Filter by department, difficulty, rating and teaching language. | `/browse` |
-| 2 | Professor page: department, courses taught, average overall / difficulty / clarity / grading fairness, "% would take again", common tags, all reviews | `/professors/:id` |
-| 3 | Course page: description, prerequisites, who teaches it (side-by-side comparison), difficulty, hours per week, reviews | `/courses/:id` |
-| 4 | Write a review: course, professor, semester, 4 ratings, hours/week, optional grade, up to 5 tags, comment with tips | `/write` |
+| 1 | Search and browse courses by name, course code, professor or department. Filter by department, difficulty, rating and teaching language. A plain list of professors' names (no scores) leads to the courses they teach. | `/browse` |
+| 2 | VENTHU rates **courses, not people**: no scores, rankings or profile pages for professors. Old professor links open the list of their courses | `/professors/:id` → `/browse` |
+| 3 | Course page: description, prerequisites, who teaches it, difficulty, clarity, hours per week, reviews (can be filtered by professor) | `/courses/:id` |
+| 4 | Write a review: course, professor, semester, 3 ratings, hours/week, optional grade, up to 5 tags, comment with tips | `/write` |
 | 5 | Accounts: sign up with **any email address**, which must be verified (link sent by email). Reviews are anonymous, one review per account per course | `/login` |
 | 6 | Moderation: every review waits for approval, a Report button on every review and forum post, an admin page, posting rules, banning repeat offenders | `/admin`, `/rules` |
 | 7 | **Course advice forum**: anyone can read; signed-in users ask for recommendations, link up to 3 courses, answer with a nickname; the asker marks the best answer. Questions also appear on each course page | `/forum` |
@@ -28,7 +28,7 @@ Người Đi Trước (a similar site for Vietnamese universities) shut down in 
 - Forum posts appear right away (a conversation needs speed), so the forum relies on reports: every post has a Report button, and moderators can hide any post with one click.
 - Reviews and forum posts block emails, phone numbers and student IDs, and warn when they contain insults.
 - Users report posts, moderators remove them, and repeat offenders can be banned.
-- Ratings are about the teaching (clarity, fairness, workload), not the person.
+- Ratings and tags are about the course (difficulty, clarity, workload), never a person. Professors have no scores or rankings.
 
 > **Trade-off of "any email":** sign-up is easier, but someone could make several accounts with different emails to post several reviews of the same course, and people outside NTHU can join. Pre-moderation of reviews is what keeps this under control. If abuse becomes a problem, you can go back to school emails only: add a domain check to `isVerifiedUser()` in `firestore.rules` and to `signUp()` in `src/services/authService.js`.
 
@@ -98,9 +98,9 @@ venthu/
     │   ├── Disclaimer.jsx     ← "reviews are opinions" notice
     │   ├── SignInPrompt.jsx   ← lock card shown instead of reviews
     │   ├── Stars.jsx          ← stars + coloured score badge
-    │   ├── RatingSummary.jsx  ← big number + difficulty/clarity/fairness bars
+    │   ├── RatingSummary.jsx  ← big number + difficulty/clarity bars
     │   ├── TagList.jsx
-    │   ├── ItemCards.jsx      ← ProfessorCard, CourseCard
+    │   ├── ItemCards.jsx      ← ProfessorCard (name only), CourseCard
     │   ├── ReviewCard.jsx
     │   ├── ReportButton.jsx   ← used on reviews and forum posts
     │   ├── ThreadCard.jsx     ← one forum question in a list
@@ -234,11 +234,11 @@ Your site is live at `https://<your-project-id>.web.app`. Run both commands agai
 
 ## 2-minute demo script
 
-1. Home → search `cs1350` → open **Marcus Lee**: averages, tags and reviews.
-2. Open **General Physics I** → the "Who teaches it" table compares two professors on the same course.
+1. Home → search `cs1350` → open **Introduction to Programming**: averages, tags and reviews.
+2. Open **General Physics I** → two professors teach it, without scores. Filter the reviews by professor.
 3. Switch to **VI**: the whole interface changes language.
 4. **Write a review** for Calculus I. Type a phone number to show it gets blocked, then write a normal review → "waiting for a moderator".
-5. **Admin → Reviews** → approve it → the professor's averages update.
+5. **Admin → Reviews** → approve it → the course's averages update.
 6. **Report** a review → **Admin → Reports** → remove it.
 7. **Forum** → open "Calculus I now or wait a semester?" (best answer pinned on top) → **Ask a question** linked to a course → answer it from a second account → mark the best answer.
 8. Sign out → reviews are locked, but averages and the forum stay visible.

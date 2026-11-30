@@ -1,4 +1,4 @@
-// Big rating number + bars for difficulty, clarity and grading fairness.
+// Big rating number + bars for difficulty and clarity.
 // Owner: Quang
 import { motion } from 'motion/react';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -48,7 +48,6 @@ export default function RatingSummary({ stats }) {
       <div className="score-bars">
         <ScoreBar label={t('stats.difficulty')} value={s.difficulty} hint={t('stats.difficultyHint')} />
         <ScoreBar label={t('stats.clarity')} value={s.clarity} />
-        <ScoreBar label={t('stats.fairness')} value={s.fairness} />
         <div className="mini-stats">
           <div>
             <strong>{s.wouldTakeAgainPct}%</strong>

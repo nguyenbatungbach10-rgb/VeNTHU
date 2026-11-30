@@ -2,7 +2,7 @@
   "name": "venthu",
   "private": true,
   "version": "0.1.0",
-  "description": "VENTHU - student reviews of professors and courses at NTHU",
+  "description": "VENTHU - student reviews of courses at NTHU",
   "type": "module",
   "scripts": {
     "dev": "vite",

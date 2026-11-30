@@ -1,4 +1,4 @@
-// Search and filter professors and courses. All filtering happens in the browser,
+// Search and filter courses, or find a professor's name to see their courses. All filtering happens in the browser,
 // which is fast and free for a few hundred professors/courses.
 // Owner: Quang
 import { useEffect, useMemo, useState } from 'react';
@@ -47,7 +47,7 @@ export default function BrowsePage() {
   const { t, pick } = useLanguage();
   useDocumentTitle(t('nav.browse'));
   const [params, setParams] = useSearchParams();
-  const tab = params.get('tab') === 'courses' ? 'courses' : 'professors';
+  const tab = params.get('tab') === 'professors' ? 'professors' : 'courses';
   const search = params.get('q') || '';
   const dept = params.get('dept') || '';
 
@@ -82,7 +82,7 @@ export default function BrowsePage() {
     setLanguage('');
     setSort('rating');
     const next = new URLSearchParams();
-    if (tab === 'courses') next.set('tab', 'courses');
+    if (tab === 'professors') next.set('tab', 'professors');
     setParams(next, { replace: true });
   }
 
@@ -90,7 +90,6 @@ export default function BrowsePage() {
     if (!catalog) return [];
     if (tab === 'professors') {
       const filtered = catalog.professors.filter((p) => {
-        const s = getStats(p);
         const taught = catalog.courses.filter((c) => (c.professorIds || []).includes(p.id));
         const deptInfo = findDepartment(p.departmentId);
         const searchable = [
@@ -102,12 +101,10 @@ export default function BrowsePage() {
         ];
         return (
           (!dept || p.departmentId === dept)
-          && passesDifficulty(s, difficulty)
-          && passesRating(s, minRating)
           && matchesSearch(searchable, search)
         );
       });
-      return sortItems(filtered, sort, (p) => p.name);
+      return filtered; // the catalog is already sorted by name
     }
 
     const filtered = catalog.courses.filter((c) => {
@@ -142,20 +139,20 @@ export default function BrowsePage() {
         <button
           type="button"
           role="tab"
-          aria-selected={tab === 'professors'}
-          className={tab === 'professors' ? 'active' : ''}
+          aria-selected={tab === 'courses'}
+          className={tab === 'courses' ? 'active' : ''}
           onClick={() => updateParam('tab', '')}
         >
-          {t('browse.professors')}
+          {t('browse.courses')}
         </button>
         <button
           type="button"
           role="tab"
-          aria-selected={tab === 'courses'}
-          className={tab === 'courses' ? 'active' : ''}
-          onClick={() => updateParam('tab', 'courses')}
+          aria-selected={tab === 'professors'}
+          className={tab === 'professors' ? 'active' : ''}
+          onClick={() => updateParam('tab', 'professors')}
         >
-          {t('browse.courses')}
+          {t('browse.professors')}
         </button>
       </div>
 
@@ -178,43 +175,45 @@ export default function BrowsePage() {
             ))}
           </select>
         </label>
-        <label className="field">
-          <span>{t('browse.difficulty')}</span>
-          <select value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
-            <option value="">{t('browse.any')}</option>
-            <option value="easy">{t('browse.easy')}</option>
-            <option value="medium">{t('browse.medium')}</option>
-            <option value="hard">{t('browse.hard')}</option>
-          </select>
-        </label>
-        <label className="field">
-          <span>{t('browse.rating')}</span>
-          <select value={minRating} onChange={(e) => setMinRating(e.target.value)}>
-            <option value="">{t('browse.any')}</option>
-            <option value="3">3+</option>
-            <option value="4">4+</option>
-          </select>
-        </label>
         {tab === 'courses' && (
-          <label className="field">
-            <span>{t('browse.language')}</span>
-            <select value={language} onChange={(e) => setLanguage(e.target.value)}>
-              <option value="">{t('browse.any')}</option>
-              {Object.entries(COURSE_LANGUAGES).map(([id, labels]) => (
-                <option key={id} value={id}>{pick(labels)}</option>
-              ))}
-            </select>
-          </label>
+          <>
+            <label className="field">
+              <span>{t('browse.difficulty')}</span>
+              <select value={difficulty} onChange={(e) => setDifficulty(e.target.value)}>
+                <option value="">{t('browse.any')}</option>
+                <option value="easy">{t('browse.easy')}</option>
+                <option value="medium">{t('browse.medium')}</option>
+                <option value="hard">{t('browse.hard')}</option>
+              </select>
+            </label>
+            <label className="field">
+              <span>{t('browse.rating')}</span>
+              <select value={minRating} onChange={(e) => setMinRating(e.target.value)}>
+                <option value="">{t('browse.any')}</option>
+                <option value="3">3+</option>
+                <option value="4">4+</option>
+              </select>
+            </label>
+            <label className="field">
+              <span>{t('browse.language')}</span>
+              <select value={language} onChange={(e) => setLanguage(e.target.value)}>
+                <option value="">{t('browse.any')}</option>
+                {Object.entries(COURSE_LANGUAGES).map(([id, labels]) => (
+                  <option key={id} value={id}>{pick(labels)}</option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span>{t('browse.sort')}</span>
+              <select value={sort} onChange={(e) => setSort(e.target.value)}>
+                <option value="rating">{t('browse.sortRating')}</option>
+                <option value="reviews">{t('browse.sortReviews')}</option>
+                <option value="easiest">{t('browse.sortEasiest')}</option>
+                <option value="name">{t('browse.sortName')}</option>
+              </select>
+            </label>
+          </>
         )}
-        <label className="field">
-          <span>{t('browse.sort')}</span>
-          <select value={sort} onChange={(e) => setSort(e.target.value)}>
-            <option value="rating">{t('browse.sortRating')}</option>
-            <option value="reviews">{t('browse.sortReviews')}</option>
-            <option value="easiest">{t('browse.sortEasiest')}</option>
-            <option value="name">{t('browse.sortName')}</option>
-          </select>
-        </label>
       </div>
 
       {errorKey && <Alert type="error">{t(errorKey)}</Alert>}

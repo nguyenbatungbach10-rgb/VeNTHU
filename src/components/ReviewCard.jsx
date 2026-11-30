@@ -34,9 +34,7 @@ export default function ReviewCard({
             </Link>
           )}
           {showProfessor && professor && (
-            <Link to={`/professors/${professor.id}`} className="review-prof">
-              {professor.name}
-            </Link>
+            <span className="review-prof">{professor.name}</span>
           )}
           <div className="muted small">
             {semesterLabel(review.semester, lang)}
@@ -55,10 +53,6 @@ export default function ReviewCard({
         <div>
           <dt>{t('stats.clarity')}</dt>
           <dd>{review.clarity}/5</dd>
-        </div>
-        <div>
-          <dt>{t('stats.fairness')}</dt>
-          <dd>{review.fairness}/5</dd>
         </div>
         <div>
           <dt>{t('stats.hoursPerWeek')}</dt>

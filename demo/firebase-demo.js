@@ -5,7 +5,7 @@
 // Use an email that starts with "admin" to see the moderator pages too.
 // It does NOT check firestore.rules, so always test permissions against a real Firebase project.
 import { SAMPLE_COURSES, SAMPLE_PROFESSORS, SAMPLE_REVIEWS, SAMPLE_THREADS } from '../src/data/sampleData';
-import { computeStats, computeStatsByProfessor } from '../src/services/stats';
+import { computeStats } from '../src/services/stats';
 
 const store = new Map(); // 'reviews/demo-01' -> data
 
@@ -125,8 +125,7 @@ export function writeBatch() {
 const time = (text) => Timestamp.fromDate(new Date(text));
 
 SAMPLE_PROFESSORS.forEach(({ id, ...professor }) => {
-  const mine = SAMPLE_REVIEWS.filter((r) => r.professorId === id);
-  store.set(`professors/${id}`, { ...professor, isDemo: true, stats: computeStats(mine) });
+  store.set(`professors/${id}`, { ...professor, isDemo: true });
 });
 SAMPLE_COURSES.forEach(({ id, ...course }) => {
   const mine = SAMPLE_REVIEWS.filter((r) => r.courseId === id);
@@ -134,7 +133,6 @@ SAMPLE_COURSES.forEach(({ id, ...course }) => {
     ...course,
     isDemo: true,
     stats: computeStats(mine),
-    statsByProfessor: computeStatsByProfessor(mine),
   });
 });
 SAMPLE_REVIEWS.forEach(({ id, createdAt, ...review }) => {

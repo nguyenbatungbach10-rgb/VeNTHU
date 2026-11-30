@@ -5,13 +5,14 @@ import { useLanguage } from '../i18n/LanguageContext';
 
 export default function TagList({ tags = [], showCounts = false }) {
   const { pick } = useLanguage();
-  if (!tags.length) return null;
+  // Saved reviews and averages can still hold tags we no longer use.
+  const known = tags.filter((tag) => TAGS[typeof tag === 'string' ? tag : tag.id]);
+  if (!known.length) return null;
   return (
     <ul className="tag-list">
-      {tags.map((tag) => {
+      {known.map((tag) => {
         const id = typeof tag === 'string' ? tag : tag.id;
         const info = TAGS[id];
-        if (!info) return null;
         return (
           <li key={id} className={`chip chip-${info.tone}`}>
             {pick(info)}
