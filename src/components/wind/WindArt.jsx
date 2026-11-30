@@ -16,6 +16,7 @@ import compare from '../../assets/art/spot-compare.svg';
 import note from '../../assets/art/spot-note.svg';
 import mound from '../../assets/art/mound.svg';
 import logo from '../../assets/art/logo.svg';
+import { SITE_NAME } from '../../config';
 
 // 'flute' is the Vietnamese "diều sáo": it hums through its bamboo pipes.
 const KITES = { flute, swallow, fish, patch, butterfly };
@@ -43,8 +44,9 @@ export function SkyEdge({ shape = 'bank' }) {
   return <span className={`sky-edge edge-${shape}`} aria-hidden="true" />;
 }
 
-export function Cloud({ className = '' }) {
-  return <span className={`cloud ${className}`} aria-hidden="true" />;
+// shape: 1 | 2 (long) | 3 (small)
+export function Cloud({ shape = 1, className = '' }) {
+  return <span className={`cloud cloud-${shape} ${className}`} aria-hidden="true" />;
 }
 
 // A piece of kite cloth. Every department has its own print (see .cloth-* in styles.css).
@@ -69,6 +71,11 @@ export function PageBand({ tone = 'sky', kite, departmentId, children }) {
 // Logo: two sails make the V, and the tail curls like a gust.
 export function BrandMark() {
   return <img className="brand-mark" src={logo} width="100" height="100" alt="" />;
+}
+
+// The name beside the logo and in the footer. VENT is red, because this is where students come to vent.
+export function BrandName() {
+  return <span><span className="brand-vent">{SITE_NAME.slice(0, 4)}</span>{SITE_NAME.slice(4)}</span>;
 }
 
 // For empty pages: the string snapped and the kite came down on the grass.

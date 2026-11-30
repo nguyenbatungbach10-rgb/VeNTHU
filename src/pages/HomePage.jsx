@@ -2,7 +2,7 @@
 // Owner: Quang
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion, useScroll, useSpring } from 'motion/react';
+import { motion, useInView, useScroll, useSpring } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getCatalog, getRecentReviews } from '../services/catalogService';
@@ -14,18 +14,15 @@ import ReviewCard from '../components/ReviewCard';
 import ThreadCard from '../components/ThreadCard';
 import SignInPrompt from '../components/SignInPrompt';
 import Disclaimer from '../components/Disclaimer';
+import Breeze from '../components/wind/Breeze';
 import KiteSky from '../components/wind/KiteSky';
 import Shore from '../components/wind/Shore';
-import { Cloud, Kite, SkyEdge, Spot } from '../components/wind/WindArt';
+import { Kite, SkyEdge, Spot } from '../components/wind/WindArt';
 import { Alert, EmptyState, Loading } from '../components/Feedback';
 import useDocumentTitle from '../hooks/useDocumentTitle';
 
 const KITE_COUNT = 5;
 const STEP_SPOTS = ['reel', 'compare', 'note'];
-const HERO_GUSTS = [
-  'M-40 150 C120 60 250 220 430 140 C590 66 560 -60 470 -30 C410 -8 440 62 500 44',
-  'M-40 330 C160 230 330 440 560 320 C760 214 706 90 606 124 C544 148 574 224 636 200',
-];
 
 // The headline blows in from the left, one word at a time (in Chinese, one phrase at a time).
 function WindyTitle({ text }) {
@@ -78,6 +75,8 @@ export default function HomePage() {
   useDocumentTitle('');
   const { isVerifiedUser, isAdmin } = useAuth();
   const navigate = useNavigate();
+  const heroRef = useRef(null);
+  const heroInView = useInView(heroRef, { initial: true });
   const [search, setSearch] = useState('');
   const [catalog, setCatalog] = useState(null);
   const [errorKey, setErrorKey] = useState('');
@@ -134,22 +133,10 @@ export default function HomePage() {
 
   return (
     <div className="home">
-      <section className="hero bleed">
+      {/* Off screen, the wind stops, so the rest of the page scrolls smoothly and saves battery. */}
+      <section className={`hero bleed ${heroInView ? '' : 'is-paused'}`} ref={heroRef}>
         <Shore />
-        <svg className="hero-gusts" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          {HERO_GUSTS.flatMap((d) => [0, 15, 30].map((y) => ({ d, y }))).map(({ d, y }, i) => (
-            <motion.path
-              key={`${d}-${y}`}
-              d={d}
-              transform={`translate(${y * -1.4} ${y})`}
-              initial={{ pathLength: 0 }}
-              animate={{ pathLength: 1 }}
-              transition={{ duration: 1.1, delay: i * 0.09, ease: [0.3, 0.7, 0.2, 1] }}
-            />
-          ))}
-        </svg>
-        <Cloud className="cloud-a" />
-        <Cloud className="cloud-b" />
+        <Breeze />
 
         <div className="hero-text">
           <WindyTitle text={t('home.title')} />
