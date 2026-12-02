@@ -1,10 +1,12 @@
 // Owner: Thinh
 // Keeps track of who is signed in. Use it in any component:
-//   const { user, loading, isAdmin, isVerifiedUser, refreshUser } = useAuth();
+//   const { user, loading, isAdmin, isVerifiedUser, refreshUser, profile, setProfile } = useAuth();
+// profile is the optional profile (services/profileService.js), or null if the student has none.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { onAuthStateChanged, reload } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore/lite';
 import { auth, db } from '../firebase';
+import { getProfile } from '../services/profileService';
 
 const AuthContext = createContext(null);
 
@@ -31,6 +33,7 @@ async function checkAdmin(firebaseUser) {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -39,8 +42,14 @@ export function AuthProvider({ children }) {
       return undefined;
     }
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      // Both reads run at the same time, so the profile adds no waiting.
+      const [admin, saved] = await Promise.all([
+        checkAdmin(firebaseUser),
+        firebaseUser ? getProfile(firebaseUser.uid) : null,
+      ]);
       setUser(toAccount(firebaseUser));
-      setIsAdmin(await checkAdmin(firebaseUser));
+      setIsAdmin(admin);
+      setProfile(saved);
       setLoading(false);
     });
     return unsubscribe;
@@ -67,8 +76,10 @@ export function AuthProvider({ children }) {
       // Any email address works, as long as it has been verified.
       isVerifiedUser: Boolean(user && user.emailVerified),
       refreshUser,
+      profile,
+      setProfile,
     }),
-    [user, loading, isAdmin, refreshUser],
+    [user, loading, isAdmin, refreshUser, profile],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

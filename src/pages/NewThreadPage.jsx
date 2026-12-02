@@ -18,6 +18,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { getCatalog } from '../services/catalogService';
 import { charCount, findContentProblems } from '../services/reviewService';
 import { createThread, savedNickname, validateThread } from '../services/forumService';
+import { forumAuthorInfo } from '../services/profileService';
 import Icon from '../components/Icon';
 import CoursePicker from '../components/CoursePicker';
 import { Alert, EmptyState, Loading } from '../components/Feedback';
@@ -27,7 +28,7 @@ import useDocumentTitle from '../hooks/useDocumentTitle';
 export default function NewThreadPage() {
   const { t, pick } = useLanguage();
   useDocumentTitle(t('forum.askTitle'));
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   const [params] = useSearchParams();
   const [catalog, setCatalog] = useState(null);
   const [form, setForm] = useState(() => ({
@@ -35,7 +36,7 @@ export default function NewThreadPage() {
     body: '',
     departmentId: '',
     courseIds: [],
-    nickname: savedNickname(user?.uid),
+    nickname: savedNickname(user?.uid, profile),
     agreed: false,
   }));
   const [errors, setErrors] = useState([]);
@@ -85,7 +86,7 @@ export default function NewThreadPage() {
     setErrors([]);
     setBusy(true);
     try {
-      setPostedId(await createThread(user.uid, form));
+      setPostedId(await createThread(user.uid, form, forumAuthorInfo(profile)));
       window.scrollTo(0, 0);
     } catch (err) {
       setErrors([err?.code === 'venthu/too-fast' ? 'forum.errTooFast' : err?.code === 'permission-denied' ? 'forum.errDenied' : 'write.errGeneric']);

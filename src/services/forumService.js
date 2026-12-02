@@ -68,6 +68,20 @@ export async function getThreadsForCourse(courseId) {
   return snap.docs.map(withId).sort((a, b) => toMillis(b.lastReplyAt) - toMillis(a.lastReplyAt));
 }
 
+// The latest questions about one department (home page, for students who gave their department).
+// Needs the index in firestore.indexes.json (departmentId + status + lastReplyAt).
+export async function getThreadsForDepartment(departmentId, max = 3) {
+  const q = query(
+    collection(db, 'forumThreads'),
+    where('departmentId', '==', departmentId),
+    where('status', '==', 'visible'),
+    orderBy('lastReplyAt', 'desc'),
+    limit(max),
+  );
+  const snap = await getDocs(q);
+  return snap.docs.map(withId);
+}
+
 // Returns null if the question does not exist, or if it isn't visible and this account is neither
 // its author nor an admin (the rules refuse to send it).
 export async function getThread(threadId) {
@@ -123,6 +137,36 @@ export function getMyPendingPosts(uid) {
   return findPendingPosts(where('authorId', '==', uid));
 }
 
+// Every question and answer this account wrote that wasn't deleted, newest first (Account page).
+// Returns [{ key, threadId, target, post, thread }] like findPendingPosts. thread is null when the
+// question can no longer be opened (a moderator hid someone else's question).
+// One query per status, so the existing "replies" index (authorId + status) is enough.
+const MY_POST_STATUSES = ['pending', 'visible', 'hidden'];
+const MY_POSTS_PER_STATUS = 50;
+
+export async function getMyPosts(uid) {
+  const mine = (ref, status) =>
+    getDocs(query(ref, where('authorId', '==', uid), where('status', '==', status), limit(MY_POSTS_PER_STATUS)));
+  const [threadSnaps, replySnaps] = await Promise.all([
+    Promise.all(MY_POST_STATUSES.map((status) => mine(collection(db, 'forumThreads'), status))),
+    Promise.all(MY_POST_STATUSES.map((status) => mine(collectionGroup(db, 'replies'), status))),
+  ]);
+  const threads = new Map();
+  const questions = threadSnaps.flatMap((snap) => snap.docs.map(withId)).map((thread) => {
+    threads.set(thread.id, thread);
+    return { key: thread.id, threadId: thread.id, target: 'thread', post: thread, thread };
+  });
+  const replyDocs = replySnaps.flatMap((snap) => snap.docs);
+  const missing = [...new Set(replyDocs.map((snap) => snap.ref.parent.parent.id))].filter((id) => !threads.has(id));
+  const found = await Promise.all(missing.map((id) => getThread(id).catch(() => null)));
+  missing.forEach((id, i) => threads.set(id, found[i]));
+  const answers = replyDocs.map((snap) => {
+    const threadId = snap.ref.parent.parent.id;
+    return { key: `${threadId}_${snap.id}`, threadId, target: snap.id, post: withId(snap), thread: threads.get(threadId) };
+  });
+  return [...questions, ...answers].sort((a, b) => toMillis(b.post.createdAt) - toMillis(a.post.createdAt));
+}
+
 // ---------- nickname ----------
 // Forum posts show a nickname, never the email. We remember it in this browser, per account
 // (so two people sharing a laptop don't end up with the same nickname).
@@ -130,15 +174,21 @@ export function getMyPendingPosts(uid) {
 const nicknameKey = (uid) => `venthu.nickname.${uid || 'guest'}`;
 const ANIMALS = ['Owl', 'Otter', 'Crane', 'Koi', 'Panda', 'Fox', 'Heron', 'Lynx', 'Sparrow', 'Turtle', 'Dolphin', 'Robin'];
 
-export function savedNickname(uid) {
+export function randomNickname() {
+  const animal = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
+  return `${animal} ${Math.floor(1000 + Math.random() * 9000)}`;
+}
+
+// The nickname saved in the profile comes first: it follows the account to every device.
+export function savedNickname(uid, profile = null) {
+  if (profile?.nickname) return profile.nickname;
   try {
     const saved = window.localStorage.getItem(nicknameKey(uid));
     if (saved) return saved;
   } catch {
     // storage blocked: fall through to a random nickname
   }
-  const animal = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
-  const nickname = `${animal} ${Math.floor(1000 + Math.random() * 9000)}`;
+  const nickname = randomNickname();
   if (uid) rememberNickname(uid, nickname);
   return nickname;
 }
@@ -209,7 +259,8 @@ async function commitWithPostLimit(uid, batch) {
   }
 }
 
-export async function createThread(uid, form) {
+// authorInfo: the optional year and department from forumAuthorInfo() in profileService.js.
+export async function createThread(uid, form, authorInfo = {}) {
   const ref = doc(collection(db, 'forumThreads'));
   const batch = writeBatch(db);
   batch.set(ref, {
@@ -225,6 +276,7 @@ export async function createThread(uid, form) {
     replyCount: 0,
     lastReplyId: '',
     acceptedReplyId: '',
+    ...authorInfo,
   });
   await commitWithPostLimit(uid, batch);
   rememberNickname(uid, form.nickname);
@@ -232,7 +284,7 @@ export async function createThread(uid, form) {
 }
 
 // The question's counter doesn't change yet: that happens when a moderator approves the answer.
-export async function createReply(uid, threadId, form) {
+export async function createReply(uid, threadId, form, authorInfo = {}) {
   const replyRef = doc(collection(db, 'forumThreads', threadId, 'replies'));
   const batch = writeBatch(db);
   batch.set(replyRef, {
@@ -241,6 +293,7 @@ export async function createReply(uid, threadId, form) {
     authorName: form.nickname.trim(),
     status: 'pending',
     createdAt: serverTimestamp(),
+    ...authorInfo,
   });
   await commitWithPostLimit(uid, batch);
   rememberNickname(uid, form.nickname);

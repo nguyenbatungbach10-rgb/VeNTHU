@@ -2,6 +2,7 @@
 // Owner: Tung Bach
 import { Link } from 'react-router-dom';
 import { findDepartment } from '../data/constants';
+import AuthorTag from './AuthorTag';
 import Icon from './Icon';
 import { useLanguage } from '../i18n/LanguageContext';
 import { timeAgo } from '../services/forumService';
@@ -30,7 +31,7 @@ export default function ThreadCard({ thread, courseMap = {} }) {
         <span className="reply-count">
           <strong>{thread.replyCount || 0}</strong> {t('forum.repliesShort', { n: thread.replyCount || 0 })}
         </span>
-        <span className="muted">{thread.authorName}</span>
+        <span className="muted">{thread.authorName} <AuthorTag post={thread} /></span>
         <span className="muted">{timeAgo(thread.lastReplyAt, lang)}</span>
       </div>
     </Link>

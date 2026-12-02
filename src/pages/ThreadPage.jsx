@@ -10,6 +10,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getCatalog } from '../services/catalogService';
 import { findContentProblems } from '../services/reviewService';
+import { forumAuthorInfo } from '../services/profileService';
 import {
   createReply,
   deleteOwnReply,
@@ -24,6 +25,7 @@ import {
   validateReply,
 } from '../services/forumService';
 import { getStats } from '../services/stats';
+import AuthorTag from '../components/AuthorTag';
 import { ReviewCount } from '../components/ItemCards';
 import Icon from '../components/Icon';
 import ReportButton from '../components/ReportButton';
@@ -62,7 +64,7 @@ const canDelete = (status) => status === 'visible' || status === 'pending';
 export default function ThreadPage() {
   const { threadId } = useParams();
   const { t, pick, lang } = useLanguage();
-  const { user, loading, isVerifiedUser, isAdmin } = useAuth();
+  const { user, loading, isVerifiedUser, isAdmin, profile } = useAuth();
   const navigate = useNavigate();
   const [thread, setThread] = useState(undefined); // undefined = loading, null = not found
   const [replies, setReplies] = useState([]);
@@ -92,10 +94,11 @@ export default function ThreadPage() {
     if (!loading) load();
   }, [load, loading]);
 
-  // Each account has its own remembered nickname.
+  // Each account has its own nickname: the one in its profile, or else the one remembered in this browser.
+  const profileNickname = profile?.nickname;
   useEffect(() => {
-    setReply((r) => ({ ...r, nickname: savedNickname(user?.uid) }));
-  }, [user?.uid]);
+    setReply((r) => ({ ...r, nickname: savedNickname(user?.uid, { nickname: profileNickname }) }));
+  }, [user?.uid, profileNickname]);
 
   async function run(action) {
     try {
@@ -120,7 +123,7 @@ export default function ThreadPage() {
     setErrors([]);
     setBusy(true);
     try {
-      await createReply(user.uid, threadId, reply);
+      await createReply(user.uid, threadId, reply, forumAuthorInfo(profile));
       setReply((r) => ({ ...r, body: '' }));
       setSent(true);
       await load();
@@ -161,6 +164,7 @@ export default function ThreadPage() {
           </h1>
           <p className="muted small">
             {t('forum.askedBy', { name: thread.authorName, when: timeAgo(thread.createdAt, lang) })}
+            <AuthorTag post={thread} />
             {dept && ` · ${pick(dept.name)}`}
             {thread.isDemo && <span className="badge badge-demo">{t('common.demo')}</span>}
           </p>
@@ -222,7 +226,7 @@ export default function ThreadPage() {
             <article key={r.id} className={`card reply-card ${best ? 'best' : ''}`}>
               <header className="row between wrap">
                 <span className="small">
-                  <strong>{r.authorName}</strong>
+                  <strong>{r.authorName}</strong> <AuthorTag post={r} />
                   {r.authorId === thread.authorId && <span className="badge badge-asker">{t('forum.asker')}</span>}
                   <span className="muted"> · {timeAgo(r.createdAt, lang)}</span>
                   <StatusBadge status={r.status} />

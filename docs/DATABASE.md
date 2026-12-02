@@ -181,6 +181,8 @@ in any status, and moderators can read everything. The same goes for answers.
 | `lastRemovedReplyId` | string | the last visible answer deleted by its author (missing if there is none). The rules use it to check the counter |
 | `moderatedAt` | timestamp | set by moderators |
 | `isDemo` | boolean | demo data only |
+| `authorYear` | string | optional: `"1"`–`"4"`, `"5+"`, `"grad"` or `"exchange"`. Only if the author turned on "Show my year and department" in their profile. Copied when the post is written, so it never changes later |
+| `authorDept` | string | optional: a department ID, same rule as `authorYear` |
 
 ### `forumThreads/{threadId}/replies/{replyId}`
 
@@ -192,6 +194,7 @@ in any status, and moderators can read everything. The same goes for answers.
 | `createdAt` | timestamp | |
 | `moderatedAt` | timestamp | set by moderators |
 | `neverShown` | boolean | set by moderators. `true` on a rejected answer that has never been visible |
+| `authorYear`, `authorDept` | string | optional, same as on questions |
 
 **How the answer counter stays correct:** `replyCount` changes in the same transaction as the answer.
 Moderators add 1 when an answer becomes visible and subtract 1 when they hide it (`setReplyStatus()` in `forumService.js`).
@@ -232,6 +235,22 @@ loading demo data, importing the catalog or recalculating averages (`publishCata
 If it doesn't exist yet, the site falls back to reading the collections directly. A document can hold 1 MiB, which is
 enough for roughly 2,000 professors + courses. Beyond that, split it (e.g. one summary per department).
 
+### 🔒 `profiles/{uid}`
+Document ID: the student's Firebase UID. The optional profile from the Account page (`src/services/profileService.js`).
+**Every field may be missing**, and the document only exists if the student saved at least one of them. Saving replaces
+the whole document, so an emptied field is removed, and an empty profile is deleted. Only the owner can read or change
+it, not even moderators. Nothing in it is shown on reviews.
+
+| Field | Type | Rules |
+|---|---|---|
+| `nickname` | string | 2–30 characters, no `@`. Filled in for the student in the forum forms, on every device |
+| `year` | string | the ROC school year they entered NTHU (`"114"`), or `"grad"` or `"exchange"`. Storing the year of entry, not "Year 1", keeps it right every new school year |
+| `departmentId` | string | a department ID. Browse starts with this department, and the home page shows its forum questions |
+| `showOnForum` | boolean | `true` to copy year of study and department onto new forum posts (`authorYear`, `authorDept`) |
+| `updatedAt` | timestamp | set by the server |
+
+Deleting the account also deletes the profile (Account page → Delete my account).
+
 ### 🔒 `admins/{uid}` and `banned/{uid}`
 `admins` documents can contain anything (e.g. `{ "email": "…" }`). Only their **ID** matters. You add them by hand in the Firebase console, and nobody can add themselves from the website.
 `banned` documents: `{ reason, reviewId, createdAt }`, created from Admin → Reports → "Remove and ban author".
@@ -248,6 +267,7 @@ enough for roughly 2,000 professors + courses. Beyond that, split it (e.g. one s
 | reports | – | create (once per review) | read, resolve, delete |
 | forumThreads, replies | read **visible** | read **own** in any status; create **pending** posts; mark best answer (asker); delete own | read all, approve/reject, hide/unhide, delete |
 | forumReports | – | create (once per post) | read, resolve, delete |
+| profiles | – | read, write and delete **own** (any signed-in account) | – |
 | postLimits | – | read/write **own**, at most one forum post every 30 s (cannot delete it: that would reset the limit) | delete |
 | admins | – | check if **self** is admin | (console only) |
 | banned | – | – | read, write |
@@ -278,11 +298,12 @@ Forum questions and answers:
 
 ## Indexes
 
-`firestore.indexes.json` contains four composite indexes:
+`firestore.indexes.json` contains five composite indexes:
 
 - `reviews: status ↑, createdAt ↓` for "Latest reviews" on the home page
 - `forumThreads: status ↑, lastReplyAt ↓` for the forum list
 - `forumThreads: courseIds (array-contains), status ↑` for "Questions about this course"
+- `forumThreads: departmentId ↑, status ↑, lastReplyAt ↓` for the home page's questions about the student's department
 - `replies` (collection group): `authorId ↑, status ↑` for a student's own pending answers
 
 It also has a single-field setting that lets `replies.status` be searched across all questions (the moderators' queue
@@ -293,6 +314,6 @@ All other queries use only `==` filters, which need no extra index. `firebase de
 ## Cost on the free Spark plan
 
 The Spark plan includes 50,000 document reads and 20,000 writes per day. Thanks to `meta/catalog`, a typical visit
-costs only a handful of reads: 1 for the catalog, 1 for the professor or course, plus 1 per review or forum post shown.
+costs only a handful of reads: 1 for the profile when a student signs in or opens the site, 1 for the catalog, 1 for the professor or course, plus 1 per review or forum post shown.
 The forum page loads the 100 most recently active questions (`FORUM_PAGE_SIZE` in `src/config.js`). That is enough
 for thousands of page views a day. Check the current quotas in the Firebase console under **Usage and billing**.
