@@ -15,6 +15,7 @@
 | 3 | Course page: description, prerequisites, who teaches it, difficulty, clarity, hours per week, reviews (can be filtered by professor) | `/courses/:id` |
 | 4 | Write a review: course, professor, semester, 3 ratings, hours/week, optional grade, up to 5 tags, comment with tips | `/write` |
 | 5 | Accounts: sign up with **any email address**, which must be verified (link sent by email). Reviews are anonymous, one review per account per course | `/login` |
+| 5b | **Optional profile**: a default forum nickname, the year you entered NTHU and your department, all optional and private. Browse starts with your department, the home page shows questions about it, and you can choose to show your year and department next to your nickname on new forum posts (never on reviews). The Account page also lists your own forum posts | `/account` |
 | 6 | Moderation: every review and forum post waits for approval, a Report button on every review and forum post, an admin page, posting rules, Privacy Policy and Terms of Service (both must be accepted to sign up), banning repeat offenders | `/admin`, `/rules`, `/privacy`, `/terms` |
 | 7 | **Course advice forum**: anyone can read; signed-in users ask for recommendations, link up to 3 courses, answer with a nickname; every question and answer waits for approval; the asker marks the best answer. Questions also appear on each course page | `/forum` |
 | + | English / Traditional Chinese toggle, light / dark toggle, mobile-first design, demo data (5 professors, 8 courses, 20 reviews, 4 forum questions) | everywhere |
@@ -89,6 +90,7 @@ venthu/
     │   ├── stats.js           ← turn reviews into averages
     │   ├── reviewService.js   ← validate, submit and report reviews
     │   ├── adminService.js    ← approve/reject reviews, reports, bans, demo data, import
+    │   ├── profileService.js  ← the optional profile: nickname, year, department
     │   └── forumService.js    ← questions, answers, best answer, forum approval and reports
     ├── components/            ← reusable pieces of UI
     │   ├── wind/              ← the artwork: the artwork components and the kite sky (drawings are in src/assets/art)
@@ -106,6 +108,8 @@ venthu/
     │   ├── ReviewCard.jsx
     │   ├── ReportButton.jsx   ← used on reviews and forum posts
     │   ├── ThreadCard.jsx     ← one forum question in a list
+    │   ├── AuthorTag.jsx      ← "Year 1 · IBP" next to a forum nickname, if the author chose to show it
+    │   ├── ProfilePrompt.jsx  ← one-time invitation on the home page to fill in the profile
     │   └── RatingInput.jsx    ← the 1–5 buttons in the review form
     └── pages/
         ├── HomePage.jsx  BrowsePage.jsx  ProfessorPage.jsx  CoursePage.jsx

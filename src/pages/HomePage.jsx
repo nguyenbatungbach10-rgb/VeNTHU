@@ -6,14 +6,16 @@ import { motion, useInView, useScroll, useSpring } from 'motion/react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getCatalog, getRecentReviews } from '../services/catalogService';
-import { getThreads } from '../services/forumService';
+import { getThreads, getThreadsForDepartment } from '../services/forumService';
 import { getStats } from '../services/stats';
 import { MIN_REVIEWS_TO_RANK, SITE_NAME } from '../config';
+import { findDepartment } from '../data/constants';
 import { CourseCard } from '../components/ItemCards';
 import ReviewCard from '../components/ReviewCard';
 import ThreadCard from '../components/ThreadCard';
 import SignInPrompt from '../components/SignInPrompt';
 import Disclaimer from '../components/Disclaimer';
+import ProfilePrompt from '../components/ProfilePrompt';
 import Breeze from '../components/wind/Breeze';
 import KiteSky from '../components/wind/KiteSky';
 import Shore from '../components/wind/Shore';
@@ -71,9 +73,9 @@ function HowItWorks() {
 }
 
 export default function HomePage() {
-  const { t } = useLanguage();
+  const { t, pick } = useLanguage();
   useDocumentTitle('');
-  const { isVerifiedUser, isAdmin } = useAuth();
+  const { isVerifiedUser, isAdmin, profile, loading } = useAuth();
   const navigate = useNavigate();
   const heroRef = useRef(null);
   const heroInView = useInView(heroRef, { initial: true });
@@ -82,6 +84,8 @@ export default function HomePage() {
   const [errorKey, setErrorKey] = useState('');
   const [recent, setRecent] = useState([]);
   const [questions, setQuestions] = useState([]);
+  const [questionsDept, setQuestionsDept] = useState(''); // set when the questions are about the student's department
+  const myDept = profile?.departmentId || '';
 
   useEffect(() => {
     let active = true;
@@ -93,15 +97,29 @@ export default function HomePage() {
     };
   }, []);
 
+  // Students who gave their department see the latest questions about it. Everyone else, or when there
+  // are none yet (or the index isn't deployed), sees the latest questions in the whole forum.
   useEffect(() => {
+    if (loading) return undefined;
     let active = true;
-    getThreads(3)
-      .then((list) => active && setQuestions(list))
+    async function load() {
+      if (myDept) {
+        const mine = await getThreadsForDepartment(myDept, 3).catch(() => []);
+        if (mine.length) return [mine, myDept];
+      }
+      return [await getThreads(3), ''];
+    }
+    load()
+      .then(([list, dept]) => {
+        if (!active) return;
+        setQuestions(list);
+        setQuestionsDept(dept);
+      })
       .catch(() => active && setQuestions([]));
     return () => {
       active = false;
     };
-  }, []);
+  }, [loading, myDept]);
 
   useEffect(() => {
     if (!isVerifiedUser) return undefined;
@@ -160,6 +178,8 @@ export default function HomePage() {
         </div>
       </section>
 
+      <ProfilePrompt />
+
       <HowItWorks />
 
       <Disclaimer />
@@ -209,7 +229,11 @@ export default function HomePage() {
       {questions.length > 0 && (
         <section>
           <div className="section-head">
-            <h2>{t('home.latestQuestions')}</h2>
+            <h2>
+              {questionsDept
+                ? t('home.deptQuestions', { dept: pick(findDepartment(questionsDept).name) })
+                : t('home.latestQuestions')}
+            </h2>
             <Link to="/forum">{t('common.seeAll')}</Link>
           </div>
           <div className="stack">

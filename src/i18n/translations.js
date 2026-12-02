@@ -122,6 +122,7 @@ const en = {
   'home.mentorText':
     'Reviews are one opinion. Ask the community in the forum, and talk to your IBP Mate or academic advisor before you decide.',
   'home.latestQuestions': 'Latest questions in the forum',
+  'home.deptQuestions': 'Latest questions about {dept}',
   'home.kiteHint': 'The higher the rating, the higher the kite flies.',
   'home.kiteLabel': 'Most reviewed courses and their ratings',
   'home.kiteItem': '{code} {name}: rated {s} out of 5',
@@ -136,6 +137,8 @@ const en = {
   'browse.searchCourses': 'Course name, code or professor',
   'browse.department': 'Department',
   'browse.all': 'All',
+  'browse.myDept': 'Showing your department: {dept}. Searching looks in every department.',
+  'browse.showAllDepts': 'Show all departments',
   'browse.any': 'Any',
   'browse.difficulty': 'Difficulty',
   'browse.easy': 'Easy (≤ 2.5)',
@@ -526,6 +529,51 @@ const en = {
   'account.deleteRemoved': 'Reviews that are not published (waiting, not approved or removed) are deleted.',
   'account.deleteKept': 'Published reviews stay on the site, still anonymous. To remove one first, use “Ask to take it down” above.',
   'account.deleteForum': 'Your forum questions and answers stay under their nickname. Delete them first if you want them gone.',
+  // profile (Account page) and the one-time invitation on the home page. Owner: Quang
+  'profile.title': 'My profile',
+  'profile.optional': 'Everything here is optional. With an empty profile you can still use every part of {site}.',
+  'profile.private': 'Only you can see your profile. It is never shown on reviews.',
+  'profile.nickname': 'Default forum nickname',
+  'profile.nicknameHint': 'Filled in for you when you post in the forum, on any device. Don’t use your real name or student ID.',
+  'profile.suggest': 'Suggest one',
+  'profile.year': 'Year you entered NTHU',
+  'profile.yearHint': 'We count your year of study from it, so you never have to update it.',
+  'profile.yearOption': '{y} ({w}) · {now}',
+  'profile.yearGrad': 'Graduate student',
+  'profile.yearExchange': 'Exchange or visiting student',
+  'profile.noAnswer': 'Prefer not to say',
+  'profile.department': 'Department or program',
+  'profile.departmentHint': 'Browse starts with your department’s courses, and the home page shows questions about it.',
+  'profile.showOnForum': 'Show my year and department next to my nickname on forum posts',
+  'profile.showOnForumHint': 'Off unless you turn it on. Only posts you write after that show them. Reviews never show them.',
+  'profile.showOnForumNeeds': 'Choose a year or a department first.',
+  'profile.removeHint': 'To remove something from our server, empty the field (or choose “Prefer not to say”) and save.',
+  'profile.save': 'Save profile',
+  'profile.saved': 'Saved.',
+  'profile.cleared': 'Your profile was empty, so we deleted it.',
+  'profile.deleteAll': 'Delete my profile',
+  'profile.deleted': 'Your profile was deleted.',
+  'profile.yearShort.1': 'Year 1',
+  'profile.yearShort.2': 'Year 2',
+  'profile.yearShort.3': 'Year 3',
+  'profile.yearShort.4': 'Year 4',
+  'profile.yearShort.5+': 'Year 5+',
+  'profile.yearShort.grad': 'Graduate',
+  'profile.yearShort.exchange': 'Exchange',
+  'profile.promptTitle': 'Make {site} fit you (optional)',
+  'profile.promptText': 'Add your department and year, and Browse and the home page show what matters to you first. Only you can see them, and you can skip this.',
+  'profile.promptAdd': 'Add now',
+  'profile.promptLater': 'Maybe later',
+  'account.myPosts': 'My forum posts',
+  'account.myPostsNote': 'Only you can see this list, including posts that are waiting for a moderator or were hidden.',
+  'account.noPosts': 'You haven’t posted in the forum yet.',
+  'account.question': 'Question',
+  'account.answerTo': 'Answer to: {title}',
+  'account.answerGone': 'Answer to a question that can no longer be opened',
+  'account.postStatus.visible': 'Published',
+  'account.postStatus.pending': 'Waiting for a moderator',
+  'account.postStatus.hidden': 'Hidden by a moderator',
+  'account.deleteProfile': 'Your profile (nickname, year and department) is deleted.',
   'account.deletePassword': 'Your password',
   'account.deleteButton': 'Delete my account',
   'account.deleteConfirm': 'Click again to delete for good',
@@ -539,7 +587,7 @@ const en = {
   // Privacy Policy and Terms of Service: the team's official text. Don't reword it without the team's agreement.
   // If you change it, also change "Last updated" in both languages. LegalText.jsx explains the **bold**, [links] and lists.
   'privacy.title': 'Privacy Policy',
-  'privacy.updated': 'Last updated: 30 November 2026',
+  'privacy.updated': 'Last updated: 2 December 2026',
   'privacy.1.title': '1. Who we are',
   'privacy.1.text': `{site} is an independent, non-commercial project run by a small team of National Tsing Hua University (NTHU) students ("the VENTHU team", "we"). **{site} is not an official NTHU website** and is not operated, endorsed or reviewed by NTHU. We collect and use personal data in accordance with Taiwan's Personal Data Protection Act (個人資料保護法, "PDPA").
 
@@ -557,6 +605,9 @@ Contact: **{email}**`,
 **When you use the forum**
 - The nickname you choose, your questions and answers, and your account ID (to let you manage your own posts and to enforce the rules).
 
+**If you fill in your profile (optional)**
+- A default forum nickname, the school year you entered NTHU (or that you are a graduate or exchange student), your department, and whether to show your year and department on your forum posts. Every field is optional. You can change or delete it at any time on the **Account** page.
+
 **When you report content**
 - The reason and details you give, and your account ID.
 
@@ -564,7 +615,7 @@ Contact: **{email}**`,
 - The time of your last forum post, and, if an account breaks the rules, a record that the account is suspended.
 
 **Stored only in your own browser**
-- Your language and light/dark theme choice, your forum nickname, and the information Firebase needs to keep you signed in. These stay on your device. You can clear them in your browser settings.
+- Your language and light/dark theme choice, the forum nickname you last used, and the information Firebase needs to keep you signed in. These stay on your device. You can clear them in your browser settings.
 
 **Collected automatically by our hosting providers**
 - When you visit the site, **Vercel** (which hosts the website) and **Google** (which runs Firebase) receive technical information such as your IP address, browser type and the time of the request, and may keep it in their server logs under their own policies.
@@ -577,15 +628,17 @@ Contact: **{email}**`,
   'privacy.3.text': `We use personal data only to:
 1. create and secure your account and verify your email address;
 2. let you write reviews and forum posts, and manage or delete them;
-3. allow only one review per course per account;
-4. review content before it is published, handle reports, and suspend accounts that break the rules;
-5. answer your questions and requests;
-6. comply with Taiwanese law.
+3. if you fill in your profile, fill in your nickname for you and show the courses and forum questions of your department first;
+4. allow only one review per course per account;
+5. review content before it is published, handle reports, and suspend accounts that break the rules;
+6. answer your questions and requests;
+7. comply with Taiwanese law.
 
 Our legal basis is your consent when you create an account and our legitimate need to run and protect the service, as permitted by the PDPA.`,
   'privacy.4.title': '4. What other people can see',
   'privacy.4.text': `- **Reviews** are shown without your name, email address or nickname. Ratings and averages are public; review text is shown to signed-in users with a verified email.
 - **Forum posts** are shown under the nickname you choose, never your email address.
+- **Your profile** is shown only to you on the site. If you turn on “Show my year and department”, your year of study and department appear next to your nickname on the forum posts you write after that. They are never shown on reviews.
 - **Moderators** (members of the VENTHU team and student volunteers we appoint) can see which account wrote which review or post. They use this only to enforce the rules (for example, one review per course, or suspending abusive accounts) and must keep it confidential.
 - **Anonymous to other students does not mean anonymous to the law.** If we receive a request that Taiwanese law requires us to follow, for example from a prosecutor or a court, we may have to disclose the information we hold about an account.`,
   'privacy.5.title': '5. Where your data is stored',
@@ -598,6 +651,7 @@ By using {site}, you understand that these providers may process your data outsi
   'privacy.6.text': `- **Your account** is kept until you delete it.
 - **When you delete your account** (Account page → "Delete my account"):
   - your sign-in account and email address are deleted;
+  - your profile is deleted;
   - your reviews that are not published (waiting for review, not approved or removed) are deleted;
   - **published reviews stay on the site, still anonymous**, and can no longer be linked to an email address. If you want a published review removed, use "Ask to take it down" **before** deleting your account;
   - **forum questions and answers stay under their nickname.** Delete them yourself before deleting your account if you want them gone.
@@ -790,6 +844,7 @@ const zh = {
   'home.mentorTitle': '還不確定要修什麼課？',
   'home.mentorText': '評價只是其中一種看法。決定之前，不妨到討論區問問大家，也和 IBP Mate 或導師聊聊。',
   'home.latestQuestions': '討論區最新問題',
+  'home.deptQuestions': '{dept}的最新問題',
   'home.kiteHint': '評分越高，風箏飛得越高。',
   'home.kiteLabel': '最多評價的課程與評分',
   'home.kiteItem': '{code} {name}：評分 {s}（滿分 5 分）',
@@ -804,6 +859,8 @@ const zh = {
   'browse.searchCourses': '課名、課號或教授',
   'browse.department': '系所',
   'browse.all': '全部',
+  'browse.myDept': '目前顯示你的系所：{dept}。搜尋時會查詢所有系所。',
+  'browse.showAllDepts': '顯示所有系所',
   'browse.any': '不限',
   'browse.difficulty': '難度',
   'browse.easy': '簡單（≤ 2.5）',
@@ -1174,6 +1231,51 @@ const zh = {
   'account.deleteRemoved': '尚未發布的評價（待審核、未通過或已移除）會被刪除。',
   'account.deleteKept': '已發布的評價會以匿名方式保留在網站上。若要移除，請先使用上方的「申請移除」。',
   'account.deleteForum': '你在討論區的問題和回答會以原本的暱稱保留。如果不想保留，請先自行刪除。',
+  // profile (Account page) and the one-time invitation on the home page. Owner: Quang
+  'profile.title': '我的個人資料',
+  'profile.optional': '這裡每一項都是選填。個人資料留空，也能使用 {site} 的所有功能。',
+  'profile.private': '只有你看得到你的個人資料，評價上永遠不會顯示。',
+  'profile.nickname': '論壇預設暱稱',
+  'profile.nicknameHint': '在任何裝置上發文時都會自動填入。請勿使用真實姓名或學號。',
+  'profile.suggest': '隨機產生',
+  'profile.year': '入學學年度',
+  'profile.yearHint': '我們用它推算你的年級，所以你不需要每年更新。',
+  'profile.yearOption': '{y} 學年度（{w}）· {now}',
+  'profile.yearGrad': '研究生',
+  'profile.yearExchange': '交換生或訪問學生',
+  'profile.noAnswer': '不提供',
+  'profile.department': '系所或學程',
+  'profile.departmentHint': '「查詢課程」會先顯示你系所的課程，首頁也會顯示相關的論壇問題。',
+  'profile.showOnForum': '在論壇貼文的暱稱旁顯示我的年級和系所',
+  'profile.showOnForumHint': '除非你開啟，否則不會顯示。只有開啟後發表的貼文會顯示。評價永遠不會顯示。',
+  'profile.showOnForumNeeds': '請先選擇年級或系所。',
+  'profile.removeHint': '想從伺服器移除某項資料，把欄位清空（或選擇「不提供」）後儲存即可。',
+  'profile.save': '儲存個人資料',
+  'profile.saved': '已儲存。',
+  'profile.cleared': '你的個人資料是空的，所以我們已將它刪除。',
+  'profile.deleteAll': '刪除我的個人資料',
+  'profile.deleted': '你的個人資料已刪除。',
+  'profile.yearShort.1': '大一',
+  'profile.yearShort.2': '大二',
+  'profile.yearShort.3': '大三',
+  'profile.yearShort.4': '大四',
+  'profile.yearShort.5+': '大五以上',
+  'profile.yearShort.grad': '研究生',
+  'profile.yearShort.exchange': '交換生',
+  'profile.promptTitle': '讓 {site} 更適合你（選填）',
+  'profile.promptText': '填寫系所和入學年度，「查詢課程」和首頁就會先顯示和你相關的內容。只有你看得到，也可以略過。',
+  'profile.promptAdd': '現在填寫',
+  'profile.promptLater': '以後再說',
+  'account.myPosts': '我的論壇貼文',
+  'account.myPostsNote': '只有你看得到這份清單，包括等待審核或已被隱藏的貼文。',
+  'account.noPosts': '你還沒有在論壇發文。',
+  'account.question': '問題',
+  'account.answerTo': '回答：{title}',
+  'account.answerGone': '回答（該問題已無法開啟）',
+  'account.postStatus.visible': '已發布',
+  'account.postStatus.pending': '等待版主審核',
+  'account.postStatus.hidden': '已被版主隱藏',
+  'account.deleteProfile': '你的個人資料（暱稱、年級和系所）會被刪除。',
   'account.deletePassword': '你的密碼',
   'account.deleteButton': '刪除我的帳號',
   'account.deleteConfirm': '再按一次以永久刪除',
@@ -1186,7 +1288,7 @@ const zh = {
   // Privacy Policy and Terms of Service: the team's official text. Don't reword it without the team's agreement.
   // If you change it, also change "Last updated" in both languages. LegalText.jsx explains the **bold**, [links] and lists.
   'privacy.title': '隱私權政策',
-  'privacy.updated': '最後更新：2026 年 11 月 30 日',
+  'privacy.updated': '最後更新：2026 年 12 月 2 日',
   'privacy.1.title': '1. 我們是誰',
   'privacy.1.text': `{site} 是由一群國立清華大學（以下稱「清大」）學生獨立經營的非營利專案（以下稱「VENTHU 團隊」或「我們」）。**{site} 並非清大官方網站**，亦未經清大經營、背書或審查。我們依照中華民國《個人資料保護法》（以下稱「個資法」）蒐集、處理及利用個人資料。
 
@@ -1204,6 +1306,9 @@ const zh = {
 **使用討論區時**
 - 你選擇的暱稱、你的提問與回答，以及你的帳號 ID（讓你管理自己的貼文，並用於執行規範）。
 
+**填寫個人資料時（選填）**
+- 論壇預設暱稱、你進入清大的學年度（或你是研究生、交換生）、你的系所，以及是否在論壇貼文上顯示年級和系所。每一項都是選填，你可以隨時在「我的帳號」頁面修改或刪除。
+
 **檢舉內容時**
 - 你提供的檢舉原因與說明，以及你的帳號 ID。
 
@@ -1211,7 +1316,7 @@ const zh = {
 - 你上一次在討論區發文的時間；若帳號違反規範，則有該帳號已被停權的紀錄。
 
 **僅儲存在你自己的瀏覽器中**
-- 你選擇的語言、淺色／深色主題、討論區暱稱，以及 Firebase 維持登入狀態所需的資訊。這些資料只存在你的裝置上，你可以在瀏覽器設定中清除。
+- 你選擇的語言、淺色／深色主題、你最近使用的討論區暱稱，以及 Firebase 維持登入狀態所需的資訊。這些資料只存在你的裝置上，你可以在瀏覽器設定中清除。
 
 **由網站託管服務商自動蒐集**
 - 當你瀏覽網站時，**Vercel**（網站託管）與 **Google**（Firebase 營運者）會收到技術資訊，例如 IP 位址、瀏覽器類型與存取時間，並可能依其政策保存在伺服器紀錄中。
@@ -1224,15 +1329,17 @@ const zh = {
   'privacy.3.text': `我們僅將個人資料用於：
 1. 建立並保護你的帳號，並驗證你的電子郵件；
 2. 讓你撰寫評價與討論區貼文，並管理或刪除它們；
-3. 確保每個帳號對每門課只能留下一則評價；
-4. 在內容公開前進行審核、處理檢舉，並將違規帳號停權；
-5. 回覆你的問題與請求；
-6. 遵守中華民國法律。
+3. 若你填寫了個人資料，為你自動填入暱稱，並優先顯示你系所的課程與討論區問題；
+4. 確保每個帳號對每門課只能留下一則評價；
+5. 在內容公開前進行審核、處理檢舉，並將違規帳號停權；
+6. 回覆你的問題與請求；
+7. 遵守中華民國法律。
 
 我們的法律依據為你建立帳號時的同意，以及我們經營與保護本服務的正當需要，符合個資法之規定。`,
   'privacy.4.title': '4. 其他人可以看到什麼',
   'privacy.4.text': `- **評價**不會顯示你的姓名、電子郵件或暱稱。評分與平均分數為公開資訊；評價文字僅向已登入並完成電子郵件驗證的使用者顯示。
 - **討論區貼文**以你選擇的暱稱顯示，絕不顯示你的電子郵件。
+- **你的個人資料**在網站上只有你看得到。若你開啟「顯示我的年級和系所」，之後發表的論壇貼文會在暱稱旁顯示你的年級和系所。評價上永遠不會顯示。
 - **版主**（VENTHU 團隊成員及我們指派的學生志工）可以看到哪個帳號撰寫了哪則評價或貼文。版主僅將此資訊用於執行規範（例如每門課一則評價、將濫用帳號停權），並負有保密義務。
 - **對其他同學匿名，不代表對法律匿名。**若我們收到依中華民國法律必須配合的請求（例如檢察機關或法院的要求），我們可能必須提供我們所持有的帳號資訊。`,
   'privacy.5.title': '5. 資料儲存位置',
@@ -1245,6 +1352,7 @@ const zh = {
   'privacy.6.text': `- **你的帳號**會保存至你自行刪除為止。
 - **當你刪除帳號時**（「我的帳號」頁面 →「刪除我的帳號」）：
   - 你的登入帳號與電子郵件地址會被刪除；
+  - 你的個人資料會被刪除；
   - 你尚未發布的評價（待審核、未通過或已移除）會被刪除；
   - **已發布的評價會以匿名方式保留在網站上**，且無法再與任何電子郵件連結。若你希望移除已發布的評價，請在刪除帳號**之前**使用「申請移除」；
   - **討論區的提問與回答會以原本的暱稱保留。**若不想保留，請在刪除帳號前自行刪除。

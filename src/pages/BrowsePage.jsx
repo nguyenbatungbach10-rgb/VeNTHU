@@ -1,10 +1,11 @@
 // Search and filter courses, or find a professor's name to see their courses. All filtering happens in the browser,
 // which is fast and free for a few hundred professors/courses.
 // Owner: Quang
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { COURSE_LANGUAGES, DEPARTMENTS, findDepartment } from '../data/constants';
+import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getCatalog, matchesSearch } from '../services/catalogService';
 import { getStats, hasEnoughReviews } from '../services/stats';
@@ -52,6 +53,12 @@ export default function BrowsePage() {
   const tab = params.get('tab') === 'professors' ? 'professors' : 'courses';
   const search = params.get('q') || '';
   const dept = params.get('dept') || '';
+  const { profile } = useAuth();
+  // The department filter starts on the student's own department (from their optional profile),
+  // unless the link already says what to show. autoDept is true while it was set that way:
+  // searching then looks in every department, so the filter never hides what they search for.
+  const [autoDept, setAutoDept] = useState(false);
+  const startedWithProfile = useRef(false);
 
   const [difficulty, setDifficulty] = useState('');
   const [minRating, setMinRating] = useState('');
@@ -70,15 +77,30 @@ export default function BrowsePage() {
     };
   }, []);
 
+  useEffect(() => {
+    if (startedWithProfile.current || !profile?.departmentId) return;
+    startedWithProfile.current = true;
+    if (params.has('dept') || params.get('q')) return;
+    const next = new URLSearchParams(params);
+    next.set('dept', profile.departmentId);
+    setParams(next, { replace: true });
+    setAutoDept(true);
+  }, [profile, params, setParams]);
+
   // Keep tab, search and department in the address bar so results can be shared.
   function updateParam(key, value) {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
     else next.delete(key);
+    if (key === 'dept' || (key === 'q' && value && autoDept)) {
+      if (key === 'q') next.delete('dept');
+      setAutoDept(false);
+    }
     setParams(next, { replace: true });
   }
 
   function resetFilters() {
+    setAutoDept(false);
     setDifficulty('');
     setMinRating('');
     setLanguage('');
@@ -217,6 +239,15 @@ export default function BrowsePage() {
           </>
         )}
       </div>
+
+      {autoDept && dept === profile?.departmentId && (
+        <p className="my-dept small">
+          {t('browse.myDept', { dept: pick(findDepartment(dept).name) })}{' '}
+          <button type="button" className="link-button small" onClick={() => updateParam('dept', '')}>
+            {t('browse.showAllDepts')}
+          </button>
+        </p>
+      )}
 
       {errorKey && <Alert type="error">{t(errorKey)}</Alert>}
       {!catalog && !errorKey && <Loading />}
