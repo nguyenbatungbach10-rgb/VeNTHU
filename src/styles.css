@@ -3139,18 +3139,106 @@ a.my-post:focus-visible strong {
   margin: 0;
 }
 
-/* The link to the Account page (profile, my reviews, my posts) in the header */
-.nav-account {
-  gap: 6px;
-  white-space: nowrap;
+/* The signed-in student's menu (AccountMenu.jsx). Folded into the ☰ menu on narrow screens:
+   there the links are listed under "Account" and the button is hidden. */
+.account-toggle {
+  display: none;
 }
-.nav-account .icon {
-  width: 1.05em;
-  height: 1.05em;
+.account-panel {
+  width: 100%;
 }
-.nav-account.active {
-  background: var(--primary-soft);
+.account-heading {
+  margin: 6px 0 2px;
+  display: flex;
+  flex-direction: column;
+  font-weight: 700;
+}
+.account-email {
+  font-weight: 400;
+  font-size: 0.85rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.account-panel ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.account-panel a,
+.account-signout {
+  display: block;
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.account-panel a:hover,
+.account-signout:hover {
   color: var(--primary);
+}
+.account-menu {
+  width: 100%;
+  order: 10; /* below the language and theme buttons in the ☰ menu */
+}
+@media (min-width: 1140px) {
+  .account-menu {
+    position: relative;
+    width: auto;
+    order: 0;
+  }
+  .account-toggle {
+    display: inline-flex;
+    gap: 6px;
+    max-width: 210px;
+  }
+  .account-toggle .icon {
+    width: 1.05em;
+    height: 1.05em;
+    flex-shrink: 0;
+  }
+  .account-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .account-caret {
+    font-size: 0.75em;
+    transition: rotate 0.2s;
+  }
+  .account-menu.open .account-caret {
+    rotate: 180deg;
+  }
+  .account-panel {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    z-index: 50;
+    width: 240px;
+    padding: 12px 16px 8px;
+    background: var(--surface);
+    color: var(--text);
+    border: 2px solid var(--line);
+    border-radius: var(--cut-small);
+    box-shadow: 4px 5px 0 var(--line);
+  }
+  .account-menu.open .account-panel {
+    display: block;
+  }
+  .account-heading {
+    margin-top: 0;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .account-panel a,
+  .account-signout {
+    padding: 8px 0;
+  }
 }
 /* Narrow screens: a person icon next to the menu button opens the Account page */
 .account-shortcut {
@@ -3172,4 +3260,8 @@ a.my-post:focus-visible strong {
   .account-shortcut {
     display: none;
   }
+}
+/* Sections the account menu links to (#profile, #reviews, #posts) stop below the sticky header */
+section[id] {
+  scroll-margin-top: 96px;
 }

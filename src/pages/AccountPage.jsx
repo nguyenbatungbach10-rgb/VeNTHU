@@ -3,7 +3,7 @@
 // Only the author can see their pending or rejected reviews (see ownsReview in firestore.rules).
 // Owner: Tung Bach
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getCatalog } from '../services/catalogService';
@@ -463,6 +463,15 @@ export default function AccountPage() {
   const { t } = useLanguage();
   useDocumentTitle(t('account.title'));
   const { user } = useAuth();
+  const { hash, key } = useLocation();
+
+  // The account menu links to #profile, #reviews and #posts (key changes on every click, even to the
+  // same section). Wait a frame: on arrival from another page, Layout scrolls to the top first.
+  useEffect(() => {
+    if (!hash) return undefined;
+    const frame = requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
+    return () => cancelAnimationFrame(frame);
+  }, [hash, key]);
 
   return (
     <div className="stack-lg">
@@ -478,7 +487,7 @@ export default function AccountPage() {
         <ProfileForm />
       </section>
 
-      <section className="stack">
+      <section className="stack" id="reviews">
         <div className="section-head">
           <h2>{t('account.myReviews')}</h2>
         </div>
@@ -486,7 +495,7 @@ export default function AccountPage() {
         <MyReviews />
       </section>
 
-      <section className="stack">
+      <section className="stack" id="posts">
         <div className="section-head">
           <h2>{t('account.myPosts')}</h2>
         </div>

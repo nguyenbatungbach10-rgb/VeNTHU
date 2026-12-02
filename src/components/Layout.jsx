@@ -9,6 +9,7 @@ import { signOutUser } from '../services/authService';
 import { getModerationCounts } from '../services/moderationCounts';
 import useTheme from '../hooks/useTheme';
 import { SITE_NAME } from '../config';
+import AccountMenu from './AccountMenu';
 import Icon from './Icon';
 import { Loading } from './Feedback';
 import { BrandMark, BrandName, SkyEdge } from './wind/WindArt';
@@ -21,13 +22,16 @@ export default function Layout() {
   const menuButton = useRef(null);
   const still = useReducedMotion();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, key } = useLocation();
 
   // Go back to the top and close the mobile menu when the page changes.
   useEffect(() => {
     window.scrollTo(0, 0);
     setMenuOpen(false);
   }, [pathname]);
+
+  // Also close the menu after a link to a section of the same page (e.g. /account#posts).
+  useEffect(() => setMenuOpen(false), [key]);
 
   // Admins see how many reviews, forum posts and reports are waiting, e.g. "Admin (3)". Refreshed on every page change.
   const [waiting, setWaiting] = useState(0);
@@ -145,16 +149,7 @@ export default function Layout() {
               </button>
 
               {user ? (
-                <>
-                  {/* Says what it is (My account), not just the email name, so students find their profile. */}
-                  <NavLink to="/account" className="btn btn-ghost btn-sm nav-account" title={user.email}>
-                    <Icon name="person" />
-                    {t('nav.account')}
-                  </NavLink>
-                  <button type="button" className="btn btn-ghost btn-sm" onClick={handleSignOut}>
-                    {t('nav.signOut')}
-                  </button>
-                </>
+                <AccountMenu onSignOut={handleSignOut} />
               ) : (
                 <Link to="/login" className="btn btn-primary btn-sm">
                   {t('nav.signIn')}
