@@ -1257,14 +1257,6 @@ textarea:focus {
   flex-wrap: wrap;
   padding-top: 14px;
 }
-.nav-email {
-  font-size: 0.875rem;
-  color: var(--muted);
-  max-width: 140px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .lang-toggle {
   display: inline-flex;
 }
@@ -3145,4 +3137,39 @@ a.my-post:focus-visible strong {
 }
 .my-post p {
   margin: 0;
+}
+
+/* The link to the Account page (profile, my reviews, my posts) in the header */
+.nav-account {
+  gap: 6px;
+  white-space: nowrap;
+}
+.nav-account .icon {
+  width: 1.05em;
+  height: 1.05em;
+}
+.nav-account.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+/* Narrow screens: a person icon next to the menu button opens the Account page */
+.account-shortcut {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  border-radius: 50%;
+  color: inherit;
+  font-size: 1.35rem;
+}
+.account-shortcut:hover,
+.account-shortcut:focus-visible {
+  background: var(--tint);
+  color: var(--text);
+}
+@media (min-width: 1140px) {
+  .account-shortcut {
+    display: none;
+  }
 }

@@ -81,6 +81,14 @@ export default function Layout() {
             <BrandName />
           </Link>
 
+          {/* On narrow screens the menu is folded away, so the Account page stays one tap away here. */}
+          {user && (
+            <Link to="/account" className="account-shortcut" title={user.email}>
+              <Icon name="person" />
+              <span className="sr-only">{t('nav.account')}</span>
+            </Link>
+          )}
+
           <button
             ref={menuButton}
             type="button"
@@ -138,9 +146,11 @@ export default function Layout() {
 
               {user ? (
                 <>
-                  <Link to="/account" className="nav-email" title={t('nav.account')}>
-                    {user.email.split('@')[0]}
-                  </Link>
+                  {/* Says what it is (My account), not just the email name, so students find their profile. */}
+                  <NavLink to="/account" className="btn btn-ghost btn-sm nav-account" title={user.email}>
+                    <Icon name="person" />
+                    {t('nav.account')}
+                  </NavLink>
                   <button type="button" className="btn btn-ghost btn-sm" onClick={handleSignOut}>
                     {t('nav.signOut')}
                   </button>
