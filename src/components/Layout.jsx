@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { LANGUAGES, useLanguage } from '../i18n/LanguageContext';
 import { signOutUser } from '../services/authService';
 import { getModerationCounts } from '../services/moderationCounts';
+import { getExamplesBanner } from '../services/catalogService';
 import useTheme from '../hooks/useTheme';
 import { SITE_NAME } from '../config';
 import AccountMenu from './AccountMenu';
@@ -48,6 +49,19 @@ export default function Layout() {
       active = false;
     };
   }, [isAdmin, pathname]);
+
+  // While example reviews count in the averages (a presentation), one line under the menu says so,
+  // instead of a label on every review. Admin → Data switches it on and off.
+  const [examplesBanner, setExamplesBanner] = useState(false);
+  useEffect(() => {
+    let active = true;
+    getExamplesBanner()
+      .then((on) => active && setExamplesBanner(on))
+      .catch(() => active && setExamplesBanner(false));
+    return () => {
+      active = false;
+    };
+  }, [pathname]);
 
   // On a phone, the open menu pushes the horizon off the home page's first screen.
   // Close it and glide down, so the visitor sees the sun or the moon rise.
@@ -167,6 +181,8 @@ export default function Layout() {
           </div>
         </div>
       )}
+
+      {examplesBanner && <p className="examples-banner">{t('nav.examplesBanner')}</p>}
 
       <main id="main" className={`container main ${pathname === '/' ? 'main-home' : ''}`}>
         <motion.div

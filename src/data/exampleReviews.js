@@ -12,9 +12,9 @@
 // Two ways to add them (Admin → Data):
 //   - "Text only": no ratings, never counted in the averages (stats.js skips isExample).
 //   - "With ratings (presentation)": the ratings below are saved too (countInStats: true) and are
-//     counted, so the course shows averages. The averages box and course cards then say
-//     "Includes example reviews". Click "Text only" or "Remove demo data" afterwards to restore the
-//     real averages.
+//     counted, so the course shows averages. The cards then have no label; instead one line at the
+//     top of every page says that the reviews include examples. Click "Text only" or "Remove demo
+//     data" afterwards to restore the real averages.
 // Courses that are not in the catalog are skipped. Running a button again overwrites the same examples.
 //
 // Ratings: overall, difficulty, clarity (1–5), hoursPerWeek, wouldTakeAgain. 3 per course, because a

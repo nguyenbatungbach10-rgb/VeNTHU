@@ -21,7 +21,7 @@ function round1(x) {
 
 // Example reviews (written by the team, see data/exampleReviews.js) are only counted when an admin
 // added them "with ratings" for a presentation (countInStats). exampleCount says how many were
-// counted, so the site can say "Includes example reviews".
+// counted.
 export function computeStats(allReviews) {
   const reviews = allReviews.filter((review) => !review.isExample || review.countInStats);
   const n = reviews.length;

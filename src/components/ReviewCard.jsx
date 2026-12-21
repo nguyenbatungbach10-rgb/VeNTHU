@@ -23,13 +23,14 @@ export default function ReviewCard({
   const locale = lang === 'zh' ? 'zh-TW' : 'en-US';
   const grade = review.grade === 'W' ? t('grade.W') : review.grade === 'P' ? t('grade.P') : review.grade;
 
-  // An example written by the VENTHU team (data/exampleReviews.js): clearly labelled, never about a
-  // professor. Text only, unless an admin added the examples "with ratings" for a presentation
-  // (countInStats): then the ratings are shown too, because they are counted in the averages.
+  // An example written by the VENTHU team (data/exampleReviews.js), never about a professor.
+  // Text only: labelled "Example" with a note. "With ratings" (countInStats, for a presentation):
+  // shown with its ratings and no label, because one line at the top of every page then says that
+  // the reviews include examples (Layout.jsx).
   if (review.isExample) {
     const rated = Boolean(review.countInStats);
     return (
-      <article className="card review-card review-example">
+      <article className={`card review-card ${rated ? 'review-example-rated' : 'review-example'}`}>
         {rated && (
           <span className={`review-score score-${scoreTone(review.overall)}`} aria-hidden="true"><span>{review.overall}</span></span>
         )}
@@ -41,7 +42,9 @@ export default function ReviewCard({
               </Link>
             )}
             <div className="muted small">
-              <span className="badge badge-example">{t('review.exampleBadge')}</span>
+              {rated
+                ? date && `${t('review.posted')} ${date.toLocaleDateString(locale)}`
+                : <span className="badge badge-example">{t('review.exampleBadge')}</span>}
             </div>
           </div>
           {rated && <Stars value={review.overall} size="sm" />}
@@ -68,7 +71,7 @@ export default function ReviewCard({
         )}
         <p className="review-comment">{review.comment}</p>
         <footer className="review-foot">
-          <span className="muted small">{t(rated ? 'review.exampleNoteRated' : 'review.exampleNote')}</span>
+          {!rated && <span className="muted small">{t('review.exampleNote')}</span>}
           {showReport && <ReportButton reviewId={review.id} />}
           {children}
         </footer>

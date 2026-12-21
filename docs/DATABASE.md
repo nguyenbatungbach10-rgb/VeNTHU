@@ -13,6 +13,7 @@ forumThreads/{threadId}           forum questions (public)
   └─ replies/{replyId}            answers to one question (public)
 forumReports/{threadId}_{target}_{uid} 🔒 reports on forum posts
 meta/catalog                      public summary of all professors + courses (saves reads)
+meta/presentation                 { examplesCounted } — shows the "reviews include examples" line
 postLimits/{uid}               🔒 when this account last posted in the forum (spam limit)
 admins/{uid}                   🔒 moderators (added by hand in the Firebase console)
 banned/{uid}                   🔒 accounts that may no longer post
@@ -83,7 +84,7 @@ Older documents can still contain `statsByProfessor`. The site no longer reads o
 }
 ```
 
-Only **approved** reviews count. Example reviews (`isExample`) only count when they were added "with ratings" for a presentation (`countInStats`). `stats.exampleCount` says how many of the counted reviews are examples, and the site then shows "Includes example reviews". The averages are recalculated by `src/services/adminService.js` every time a moderator approves or removes a review. That is why we don't need Cloud Functions (which require the paid Blaze plan).
+Only **approved** reviews count. Example reviews (`isExample`) only count when they were added "with ratings" for a presentation (`countInStats`). `stats.exampleCount` says how many of the counted reviews are examples. While they count, `meta/presentation` has `examplesCounted: true` and one line at the top of every page says that the reviews include examples. The averages are recalculated by `src/services/adminService.js` every time a moderator approves or removes a review. That is why we don't need Cloud Functions (which require the paid Blaze plan).
 
 The site only **shows** averages once `count` is at least 3 (`MIN_REVIEWS_TO_SHOW_SCORE` in `src/config.js`). They are
 still calculated and saved before that, so someone reading the raw database can see them.
