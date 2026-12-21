@@ -18,7 +18,7 @@
 | 5b | **Optional profile**: a default forum nickname, the year you entered NTHU and your department, all optional and private. Browse starts with your department, the home page shows questions about it, and you can choose to show your year and department next to your nickname on new forum posts (never on reviews). The Account page also lists your own forum posts | `/account` |
 | 6 | Moderation: every review and forum post waits for approval, a Report button on every review and forum post, an admin page, posting rules, Privacy Policy and Terms of Service (both must be accepted to sign up), banning repeat offenders | `/admin`, `/rules`, `/privacy`, `/terms` |
 | 7 | **Course advice forum**: anyone can read; signed-in users ask for recommendations, link up to 3 courses, answer with a nickname; every question and answer waits for approval; the asker marks the best answer. Questions also appear on each course page | `/forum` |
-| + | English / Traditional Chinese toggle, light / dark toggle, mobile-first design, demo data (5 professors, 8 courses, 20 reviews, 4 forum questions) | everywhere |
+| + | English / Traditional Chinese toggle, light / dark toggle, mobile-first design, demo data (20 professors, 22 courses, 40 reviews, 20 forum questions) | everywhere |
 
 ### Lessons from Người Đi Trước
 
@@ -211,7 +211,7 @@ Open <http://localhost:5173>. You will see an empty site. That is expected.
 4. Firebase console → **Firestore Database → + Start collection** → Collection ID `admins` → Document ID = **your UID** → add a field `email` (string) with your email → **Save**.
 5. Reload the site. An **Admin** link appears. Go to **Admin → Data → Load demo data**.
 
-You now have 5 fictional professors, 8 courses, 20 approved reviews and 4 forum questions to demo with.
+You now have 20 fictional professors, 22 courses, 40 approved reviews and 20 forum questions to demo with.
 
 ---
 

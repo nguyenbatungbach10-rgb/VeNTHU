@@ -387,7 +387,7 @@ const en = {
   'admin.confirmDelete': 'Click again to confirm',
   'admin.demoTitle': 'Demo data',
   'admin.demoText':
-    'Loads 5 fictional professors, 8 courses, 20 approved reviews and 4 forum questions. Running it again overwrites the same demo items. Remove the demo data before launching with real courses.',
+    'Loads 20 fictional professors, 22 courses, 40 approved reviews and 20 forum questions. Running it again overwrites the same demo items. Remove the demo data before launching with real courses.',
   'admin.loadDemo': 'Load demo data',
   'admin.removeDemo': 'Remove demo data',
   'admin.demoLoaded':
@@ -1100,7 +1100,7 @@ const zh = {
   'admin.confirmDelete': '再按一次以確認',
   'admin.demoTitle': '示範資料',
   'admin.demoText':
-    '載入 5 位虛構教授、8 門課程、20 則已通過的評價和 4 個討論區問題。再次執行會覆寫相同的示範項目。使用真實課程正式上線前，請先移除示範資料。',
+    '載入 20 位虛構教授、22 門課程、40 則已通過的評價和 20 個討論區問題。再次執行會覆寫相同的示範項目。使用真實課程正式上線前，請先移除示範資料。',
   'admin.loadDemo': '載入示範資料',
   'admin.removeDemo': '移除示範資料',
   'admin.demoLoaded': '已載入 {professors} 位教授、{courses} 門課程、{reviews} 則評價和 {threads} 個討論區問題。',
