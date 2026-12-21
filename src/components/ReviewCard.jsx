@@ -23,11 +23,16 @@ export default function ReviewCard({
   const locale = lang === 'zh' ? 'zh-TW' : 'en-US';
   const grade = review.grade === 'W' ? t('grade.W') : review.grade === 'P' ? t('grade.P') : review.grade;
 
-  // An example written by the VENTHU team (data/exampleReviews.js): text only, clearly labelled,
-  // no ratings, no professor, and not counted in the averages.
+  // An example written by the VENTHU team (data/exampleReviews.js): clearly labelled, never about a
+  // professor. Text only, unless an admin added the examples "with ratings" for a presentation
+  // (countInStats): then the ratings are shown too, because they are counted in the averages.
   if (review.isExample) {
+    const rated = Boolean(review.countInStats);
     return (
       <article className="card review-card review-example">
+        {rated && (
+          <span className={`review-score score-${scoreTone(review.overall)}`} aria-hidden="true"><span>{review.overall}</span></span>
+        )}
         <header className="review-head">
           <div className="review-where">
             {showCourse && course && (
@@ -39,10 +44,31 @@ export default function ReviewCard({
               <span className="badge badge-example">{t('review.exampleBadge')}</span>
             </div>
           </div>
+          {rated && <Stars value={review.overall} size="sm" />}
         </header>
+        {rated && (
+          <dl className="review-facts">
+            <div>
+              <dt>{t('stats.difficulty')}</dt>
+              <dd>{review.difficulty}/5</dd>
+            </div>
+            <div>
+              <dt>{t('stats.clarity')}</dt>
+              <dd>{review.clarity}/5</dd>
+            </div>
+            <div>
+              <dt>{t('stats.hoursPerWeek')}</dt>
+              <dd>{t('stats.hoursValue', { h: review.hoursPerWeek })}</dd>
+            </div>
+            <div>
+              <dt>{t('review.takeAgain')}</dt>
+              <dd>{review.wouldTakeAgain ? t('common.yes') : t('common.no')}</dd>
+            </div>
+          </dl>
+        )}
         <p className="review-comment">{review.comment}</p>
         <footer className="review-foot">
-          <span className="muted small">{t('review.exampleNote')}</span>
+          <span className="muted small">{t(rated ? 'review.exampleNoteRated' : 'review.exampleNote')}</span>
           {showReport && <ReportButton reviewId={review.id} />}
           {children}
         </footer>

@@ -12,17 +12,21 @@ export const EMPTY_STATS = {
   hours: 0,
   wouldTakeAgainPct: 0,
   topTags: [],
+  exampleCount: 0,
 };
 
 function round1(x) {
   return Math.round(x * 10) / 10;
 }
 
-// Example reviews (written by the team, see data/exampleReviews.js) are never counted.
+// Example reviews (written by the team, see data/exampleReviews.js) are only counted when an admin
+// added them "with ratings" for a presentation (countInStats). exampleCount says how many were
+// counted, so the site can say "Includes example reviews".
 export function computeStats(allReviews) {
-  const reviews = allReviews.filter((review) => !review.isExample);
+  const reviews = allReviews.filter((review) => !review.isExample || review.countInStats);
   const n = reviews.length;
   if (n === 0) return { ...EMPTY_STATS, topTags: [] };
+  const exampleCount = reviews.filter((review) => review.isExample).length;
 
   const average = (key) => round1(reviews.reduce((sum, r) => sum + Number(r[key] || 0), 0) / n);
 
@@ -45,6 +49,7 @@ export function computeStats(allReviews) {
     hours: average('hoursPerWeek'),
     wouldTakeAgainPct: Math.round((reviews.filter((r) => r.wouldTakeAgain).length / n) * 100),
     topTags,
+    exampleCount,
   };
 }
 
