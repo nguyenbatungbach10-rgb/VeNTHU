@@ -17,6 +17,7 @@ import {
 import { db } from '../firebase';
 import { DEPARTMENTS, COURSE_LANGUAGES, SKILLS } from '../data/constants';
 import { SAMPLE_COURSES, SAMPLE_PROFESSORS, SAMPLE_REVIEWS, SAMPLE_THREADS } from '../data/sampleData';
+import { EXAMPLE_REVIEWS } from '../data/exampleReviews';
 import { clearCatalogCache, getFullCatalogLists, toMillis } from './catalogService';
 import { computeStats } from './stats';
 
@@ -187,6 +188,35 @@ export async function loadDemoData() {
     reviews: reviews.length,
     threads: SAMPLE_THREADS.length,
   };
+}
+
+// Adds the team's example reviews (data/exampleReviews.js) to REAL courses. They are labelled
+// "Example" on the site, have no ratings and are never counted in the averages (isExample), so
+// the course stats are not touched. Courses missing from the catalog are skipped.
+// Running it again overwrites the same examples. "Remove demo data" deletes them (isDemo).
+export async function loadExampleReviews() {
+  const courseIds = [...new Set(EXAMPLE_REVIEWS.map((r) => r.courseId))];
+  const snaps = await Promise.all(courseIds.map((id) => getDoc(doc(db, 'courses', id))));
+  const existing = new Set(snaps.filter((s) => s.exists()).map((s) => s.id));
+  const examples = EXAMPLE_REVIEWS.filter((r) => existing.has(r.courseId));
+
+  if (examples.length > 0) {
+    const batch = writeBatch(db);
+    examples.forEach(({ id, createdAt, courseId, comment }) => {
+      batch.set(doc(db, 'reviews', id), {
+        courseId,
+        professorId: '',
+        comment,
+        tags: [],
+        status: 'approved',
+        isDemo: true,
+        isExample: true,
+        createdAt: Timestamp.fromDate(new Date(createdAt)),
+      });
+    });
+    await batch.commit();
+  }
+  return { n: examples.length, courses: existing.size, skipped: courseIds.length - existing.size };
 }
 
 // Deletes everything marked isDemo: true (real reviews and real forum posts are kept).

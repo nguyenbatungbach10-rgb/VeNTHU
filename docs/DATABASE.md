@@ -83,7 +83,7 @@ Older documents can still contain `statsByProfessor`. The site no longer reads o
 }
 ```
 
-Only **approved** reviews count. The averages are recalculated by `src/services/adminService.js` every time a moderator approves or removes a review. That is why we don't need Cloud Functions (which require the paid Blaze plan).
+Only **approved** reviews count, and example reviews (`isExample`) never do. The averages are recalculated by `src/services/adminService.js` every time a moderator approves or removes a review. That is why we don't need Cloud Functions (which require the paid Blaze plan).
 
 The site only **shows** averages once `count` is at least 3 (`MIN_REVIEWS_TO_SHOW_SCORE` in `src/config.js`). They are
 still calculated and saved before that, so someone reading the raw database can see them.
@@ -107,6 +107,7 @@ Document ID: random (Firestore creates it).
 | `moderatedAt`, `moderatorNote` | timestamp, string | set by moderators |
 | `removalRequested` | boolean | the author asked to take an approved review down (My account page) |
 | `isDemo` | boolean | demo data only |
+| `isExample` | boolean | an example written by the VENTHU team for a **real** course (`src/data/exampleReviews.js`). Only `courseId`, `comment`, `tags: []`, `status: "approved"`, `isDemo`, `createdAt` and an empty `professorId`. Shown with an "Example" label, never counted in the averages, never on a professor's page. Only admins can write it |
 
 There is **no author field**. That is how reviews stay anonymous even to someone reading the raw database.
 
