@@ -19,6 +19,9 @@
 //
 // Ratings: overall, difficulty, clarity (1–5), hoursPerWeek, wouldTakeAgain. 3 per course, because a
 // course needs MIN_REVIEWS_TO_SHOW_SCORE (3) reviews before its average is shown.
+// They follow the course's difficulty, like real reviews usually do: challenging courses score lower
+// overall (about 3.0–3.3), easier ones higher (about 4.0–4.3). Only 4 of the 48 are 5 stars, and
+// none is below 3, so made-up numbers never make a real course look bad.
 // Owner: Tung Bach
 
 export const EXAMPLE_REVIEWS = [
@@ -30,19 +33,19 @@ export const EXAMPLE_REVIEWS = [
   },
   {
     id: 'example-math-1010-2', courseId: 'math-1010', createdAt: '2026-11-18',
-    overall: 4, difficulty: 4, clarity: 4, hoursPerWeek: 7, wouldTakeAgain: true,
+    overall: 3, difficulty: 4, clarity: 4, hoursPerWeek: 7, wouldTakeAgain: true,
     comment: '微積分的作業最好每週按時完成，不要累積到考前才寫。如果高中數學比較生疏，建議開學前先複習函數和極限。各班的評分方式可能不同，第一週記得看清楚課綱裡作業、小考和考試的比例。',
   },
   {
     id: 'example-math-1010-3', courseId: 'math-1010', createdAt: '2026-09-30',
-    overall: 5, difficulty: 3, clarity: 4, hoursPerWeek: 5, wouldTakeAgain: true,
+    overall: 4, difficulty: 3, clarity: 4, hoursPerWeek: 5, wouldTakeAgain: true,
     comment: 'The first weeks review limits and functions quickly, so if you feel rusty, do some practice problems before the semester. Keep a list of the problems you got wrong on homework and quizzes and redo them before each exam. That list becomes your best study guide.',
   },
 
   // ---------- MATH 1030 Calculus I ----------
   {
     id: 'example-math-1030-1', courseId: 'math-1030', createdAt: '2026-12-05',
-    overall: 4, difficulty: 3, clarity: 4, hoursPerWeek: 5, wouldTakeAgain: true,
+    overall: 3, difficulty: 3, clarity: 4, hoursPerWeek: 5, wouldTakeAgain: true,
     comment: 'If you are not sure whether your background is strong enough, read the first two chapters of the textbook before the add/drop deadline. Form a study group early: explaining a problem to someone else is the fastest way to find the parts you do not really understand yet.',
   },
   {
@@ -52,14 +55,14 @@ export const EXAMPLE_REVIEWS = [
   },
   {
     id: 'example-math-1030-3', courseId: 'math-1030', createdAt: '2026-09-26',
-    overall: 3, difficulty: 4, clarity: 3, hoursPerWeek: 7, wouldTakeAgain: true,
+    overall: 4, difficulty: 4, clarity: 3, hoursPerWeek: 7, wouldTakeAgain: true,
     comment: '前幾週進度不算快，但很快就會進入新的內容，建議一開始就養成每週複習的習慣。把作業和小考做錯的題目整理成一本筆記，考前重做一次，效果比只看解答好很多。',
   },
 
   // ---------- CS 1355 Introduction to Programming (I) ----------
   {
     id: 'example-cs-1355-1', courseId: 'cs-1355', createdAt: '2026-12-08',
-    overall: 5, difficulty: 2, clarity: 5, hoursPerWeek: 6, wouldTakeAgain: true,
+    overall: 4, difficulty: 2, clarity: 5, hoursPerWeek: 6, wouldTakeAgain: true,
     comment: 'For a first programming course, the weekly hours depend a lot on whether you have coded before. Start each assignment the day it is released, test your code on small cases, and type the examples yourself instead of copying them. Read the course rules on collaboration carefully, because programming courses usually check for copied code.',
   },
   {
@@ -69,24 +72,24 @@ export const EXAMPLE_REVIEWS = [
   },
   {
     id: 'example-cs-1355-3', courseId: 'cs-1355', createdAt: '2026-09-29',
-    overall: 4, difficulty: 3, clarity: 4, hoursPerWeek: 6, wouldTakeAgain: true,
+    overall: 5, difficulty: 3, clarity: 4, hoursPerWeek: 6, wouldTakeAgain: true,
     comment: 'Learn to use a debugger, or at least print statements, early on. It saves hours later. Read the error messages carefully instead of changing code at random. If you already know some programming, the first weeks may feel slow, but the later topics still need practice.',
   },
 
   // ---------- CS 2351 Data Structures ----------
   {
     id: 'example-cs-2351-1', courseId: 'cs-2351', createdAt: '2026-12-10',
-    overall: 4, difficulty: 4, clarity: 4, hoursPerWeek: 9, wouldTakeAgain: true,
+    overall: 3, difficulty: 4, clarity: 4, hoursPerWeek: 9, wouldTakeAgain: true,
     comment: 'Data Structures is a step up from introductory programming: you need to be comfortable with recursion and with pointers or references. Review them before the semester starts. Drawing the structure on paper before writing any code saves a lot of debugging time.',
   },
   {
     id: 'example-cs-2351-2', courseId: 'cs-2351', createdAt: '2026-10-21',
-    overall: 4, difficulty: 4, clarity: 3, hoursPerWeek: 10, wouldTakeAgain: true,
+    overall: 3, difficulty: 4, clarity: 3, hoursPerWeek: 10, wouldTakeAgain: false,
     comment: '資料結構需要對遞迴和指標（或參考）比較熟悉，建議開學前先複習程式設計的內容。寫程式前先在紙上把資料結構畫出來，可以省下很多 debug 的時間。作業和考試的比重請以當學期的課綱為準。',
   },
   {
     id: 'example-cs-2351-3', courseId: 'cs-2351', createdAt: '2026-09-24',
-    overall: 5, difficulty: 4, clarity: 4, hoursPerWeek: 8, wouldTakeAgain: true,
+    overall: 4, difficulty: 4, clarity: 4, hoursPerWeek: 8, wouldTakeAgain: true,
     comment: 'Much of the work is implementing structures like linked lists, trees and hash tables yourself and analysing their running time. Practise tracing algorithms by hand, since that is a common way to check understanding. Start every assignment early, because edge cases take time.',
   },
 
@@ -98,19 +101,19 @@ export const EXAMPLE_REVIEWS = [
   },
   {
     id: 'example-cs-2334-2', courseId: 'cs-2334', createdAt: '2026-10-14',
-    overall: 3, difficulty: 4, clarity: 3, hoursPerWeek: 7, wouldTakeAgain: true,
+    overall: 3, difficulty: 4, clarity: 3, hoursPerWeek: 7, wouldTakeAgain: false,
     comment: '線性代數前期以計算為主，後期會比較抽象。建議不只是記算法，也要理解每個定理背後的意思。課本的證明題就算沒有指定，也值得自己練習。',
   },
   {
     id: 'example-cs-2334-3', courseId: 'cs-2334', createdAt: '2026-09-22',
-    overall: 4, difficulty: 3, clarity: 4, hoursPerWeek: 6, wouldTakeAgain: true,
+    overall: 3, difficulty: 3, clarity: 4, hoursPerWeek: 6, wouldTakeAgain: true,
     comment: 'Do not skip the geometric intuition: picturing vectors, projections and transformations makes the abstract chapters much easier. Reading a second textbook or watching extra videos alongside the course helps when one explanation does not click.',
   },
 
   // ---------- CS 2336 Discrete Mathematics ----------
   {
     id: 'example-cs-2336-1', courseId: 'cs-2336', createdAt: '2026-12-03',
-    overall: 4, difficulty: 4, clarity: 4, hoursPerWeek: 6, wouldTakeAgain: true,
+    overall: 3, difficulty: 4, clarity: 4, hoursPerWeek: 6, wouldTakeAgain: true,
     comment: 'Discrete math is mostly about writing proofs, which is new for many students. Practise writing complete arguments step by step and compare them with the solutions. Expect to spend steady time every week rather than a lot right before exams.',
   },
   {
@@ -127,29 +130,29 @@ export const EXAMPLE_REVIEWS = [
   // ---------- CS 3423 Operating Systems ----------
   {
     id: 'example-cs-3423-1', courseId: 'cs-3423', createdAt: '2026-12-12',
-    overall: 4, difficulty: 5, clarity: 4, hoursPerWeek: 12, wouldTakeAgain: true,
+    overall: 3, difficulty: 5, clarity: 4, hoursPerWeek: 12, wouldTakeAgain: false,
     comment: 'Operating systems courses usually combine theory with programming projects, and the projects can take much longer than you expect. Get familiar with Linux commands and C before the semester, and start each project as early as you can.',
   },
   {
     id: 'example-cs-3423-2', courseId: 'cs-3423', createdAt: '2026-10-30',
-    overall: 4, difficulty: 4, clarity: 4, hoursPerWeek: 10, wouldTakeAgain: true,
+    overall: 3, difficulty: 4, clarity: 4, hoursPerWeek: 10, wouldTakeAgain: true,
     comment: '作業系統通常同時有理論和實作，實作部分常常比預期花更多時間。建議開學前先熟悉 Linux 指令和 C 語言，每個 project 都盡早開始。修課前也可以先確認自己的計算機組織觀念是否扎實。',
   },
   {
     id: 'example-cs-3423-3', courseId: 'cs-3423', createdAt: '2026-09-21',
-    overall: 5, difficulty: 5, clarity: 4, hoursPerWeek: 12, wouldTakeAgain: true,
+    overall: 3, difficulty: 5, clarity: 4, hoursPerWeek: 12, wouldTakeAgain: false,
     comment: 'Read each project specification twice before you start coding, and write down what every part must do. Debugging code with threads and locks is the hardest part for many students, so leave extra time for it and test often.',
   },
 
   // ---------- EE 2310 Introduction to Programming ----------
   {
     id: 'example-ee-2310-1', courseId: 'ee-2310', createdAt: '2026-11-28',
-    overall: 5, difficulty: 2, clarity: 4, hoursPerWeek: 5, wouldTakeAgain: true,
+    overall: 4, difficulty: 2, clarity: 4, hoursPerWeek: 5, wouldTakeAgain: true,
     comment: 'A good first course if you have never programmed. Spend time on the basics (loops, functions, arrays) until they feel natural, because everything later builds on them. If an assignment takes much longer than expected, ask the TAs early instead of staying up all night.',
   },
   {
     id: 'example-ee-2310-2', courseId: 'ee-2310', createdAt: '2026-10-19',
-    overall: 4, difficulty: 2, clarity: 4, hoursPerWeek: 6, wouldTakeAgain: true,
+    overall: 5, difficulty: 2, clarity: 4, hoursPerWeek: 6, wouldTakeAgain: true,
     comment: '適合完全沒有程式基礎的同學。迴圈、函式和陣列這些基礎要練到很熟，後面的內容都建立在這些觀念上。如果作業卡很久，提早問助教，不要一個人熬夜。',
   },
   {
@@ -161,17 +164,17 @@ export const EXAMPLE_REVIEWS = [
   // ---------- EE 2210 Electric Circuits ----------
   {
     id: 'example-ee-2210-1', courseId: 'ee-2210', createdAt: '2026-12-06',
-    overall: 4, difficulty: 4, clarity: 4, hoursPerWeek: 7, wouldTakeAgain: true,
+    overall: 3, difficulty: 4, clarity: 4, hoursPerWeek: 7, wouldTakeAgain: true,
     comment: 'Circuits is the foundation for many later EE courses, so it is worth taking seriously. Solve lots of practice problems: most of the skill is setting up the equations correctly. Review complex numbers and basic differential equations before the AC part.',
   },
   {
     id: 'example-ee-2210-2', courseId: 'ee-2210', createdAt: '2026-11-07',
-    overall: 4, difficulty: 4, clarity: 3, hoursPerWeek: 8, wouldTakeAgain: true,
+    overall: 3, difficulty: 4, clarity: 3, hoursPerWeek: 8, wouldTakeAgain: false,
     comment: '電路學是很多電機課程的基礎，值得認真學好。多做練習題，重點是能正確列出方程式。進入交流電路之前，建議先複習複數和基本的微分方程。',
   },
   {
     id: 'example-ee-2210-3', courseId: 'ee-2210', createdAt: '2026-09-23',
-    overall: 3, difficulty: 4, clarity: 4, hoursPerWeek: 8, wouldTakeAgain: true,
+    overall: 4, difficulty: 4, clarity: 4, hoursPerWeek: 8, wouldTakeAgain: true,
     comment: 'Keep your sign conventions consistent from the start: many mistakes come from mixing up current directions or voltage polarities. Checking your answers with a quick estimate or a circuit simulator is a good habit.',
   },
 
@@ -188,14 +191,14 @@ export const EXAMPLE_REVIEWS = [
   },
   {
     id: 'example-eecs-1010-3', courseId: 'eecs-1010', createdAt: '2026-09-20',
-    overall: 5, difficulty: 3, clarity: 5, hoursPerWeek: 5, wouldTakeAgain: true,
+    overall: 3, difficulty: 3, clarity: 5, hoursPerWeek: 5, wouldTakeAgain: true,
     comment: 'The material builds step by step, from gates to combinational and then sequential circuits. If you understand Karnaugh maps and flip-flops well, the rest follows more easily. Practise with exam-style problems whenever they are available.',
   },
 
   // ---------- ECON 1001 Principles of Economics (I) ----------
   {
     id: 'example-econ-1001-1', courseId: 'econ-1001', createdAt: '2026-12-09',
-    overall: 5, difficulty: 2, clarity: 4, hoursPerWeek: 4, wouldTakeAgain: true,
+    overall: 4, difficulty: 2, clarity: 4, hoursPerWeek: 4, wouldTakeAgain: true,
     comment: 'A good introduction even if economics is not your major. The graphs are the key: practise drawing supply and demand shifts yourself instead of only reading them. Using the ideas from class when you read the news makes them much easier to remember. There are several sections, so compare their syllabi before choosing.',
   },
   {
@@ -217,12 +220,12 @@ export const EXAMPLE_REVIEWS = [
   },
   {
     id: 'example-econ-2161-2', courseId: 'econ-2161', createdAt: '2026-10-24',
-    overall: 4, difficulty: 4, clarity: 4, hoursPerWeek: 6, wouldTakeAgain: true,
+    overall: 3, difficulty: 4, clarity: 4, hoursPerWeek: 6, wouldTakeAgain: false,
     comment: '統計學的內容環環相扣，落後幾週後面就很難跟上。建議先把基礎機率觀念弄清楚。如果課程有用統計軟體，可以多拿真實資料來練習。',
   },
   {
     id: 'example-econ-2161-3', courseId: 'econ-2161', createdAt: '2026-09-19',
-    overall: 3, difficulty: 3, clarity: 3, hoursPerWeek: 5, wouldTakeAgain: false,
+    overall: 4, difficulty: 3, clarity: 3, hoursPerWeek: 5, wouldTakeAgain: true,
     comment: '統計學的觀念比計算更重要，要理解每個檢定在什麼情況下使用、結果代表什麼意思。建議整理一張表，比較不同分布和檢定的使用時機，考前複習很方便。',
   },
 
@@ -234,7 +237,7 @@ export const EXAMPLE_REVIEWS = [
   },
   {
     id: 'example-chem-1010-2', courseId: 'chem-1010', createdAt: '2026-11-01',
-    overall: 4, difficulty: 4, clarity: 4, hoursPerWeek: 7, wouldTakeAgain: true,
+    overall: 3, difficulty: 4, clarity: 4, hoursPerWeek: 7, wouldTakeAgain: true,
     comment: '普通化學的內容很多，建議每週固定複習，不要考前才一次讀完。課本章末的計算題一定要練習。高中化學基礎比較弱的同學，前幾週要多留一點時間。',
   },
   {
@@ -251,7 +254,7 @@ export const EXAMPLE_REVIEWS = [
   },
   {
     id: 'example-clc-1001-2', courseId: 'clc-1001', createdAt: '2026-10-28',
-    overall: 5, difficulty: 2, clarity: 5, hoursPerWeek: 4, wouldTakeAgain: true,
+    overall: 4, difficulty: 2, clarity: 5, hoursPerWeek: 4, wouldTakeAgain: true,
     comment: 'Do not be afraid to make mistakes when you speak in class: that is how you improve. Reviewing each lesson\'s vocabulary on the same day, for example with flashcards, makes the quizzes and the later lessons much easier.',
   },
   {
@@ -263,7 +266,7 @@ export const EXAMPLE_REVIEWS = [
   // ---------- IEEM 2030 Probability Theory ----------
   {
     id: 'example-ieem-2030-1', courseId: 'ieem-2030', createdAt: '2026-11-24',
-    overall: 4, difficulty: 4, clarity: 4, hoursPerWeek: 6, wouldTakeAgain: true,
+    overall: 3, difficulty: 4, clarity: 4, hoursPerWeek: 6, wouldTakeAgain: true,
     comment: 'Probability is less about formulas and more about setting up the problem correctly. Practise many word problems and write down the sample space and the events before you calculate. Calculus, especially integration, is used a lot for continuous distributions.',
   },
   {
@@ -285,12 +288,12 @@ export const EXAMPLE_REVIEWS = [
   },
   {
     id: 'example-ge-1962-2', courseId: 'ge-1962', createdAt: '2026-10-11',
-    overall: 4, difficulty: 1, clarity: 4, hoursPerWeek: 2, wouldTakeAgain: true,
+    overall: 5, difficulty: 1, clarity: 4, hoursPerWeek: 2, wouldTakeAgain: true,
     comment: '通識課是探索主修以外領域的好機會。選課前建議先看課綱，了解作業的形式（報告、簡報或分組作業），評估是否適合自己這學期的課表。',
   },
   {
     id: 'example-ge-1962-3', courseId: 'ge-1962', createdAt: '2026-09-15',
-    overall: 5, difficulty: 2, clarity: 4, hoursPerWeek: 3, wouldTakeAgain: true,
+    overall: 4, difficulty: 2, clarity: 4, hoursPerWeek: 3, wouldTakeAgain: true,
     comment: 'A general education course can balance a heavy major schedule. Read the course description and syllabus to see how much reading or writing is expected and whether there is a group project, so nothing surprises you in the middle of the semester.',
   },
 ];
