@@ -192,9 +192,9 @@ export async function loadDemoData() {
 
 // Adds the team's example reviews (data/exampleReviews.js) to REAL courses, labelled "Example".
 // rated = false: text only, never counted in the averages.
-// rated = true (for a presentation): with ratings, counted in the averages (countInStats). The site
-// then says "Includes example reviews". Run it again with rated = false, or "Remove demo data",
-// to restore the real averages.
+// rated = true (for a presentation): with ratings, counted in the averages (countInStats). One line
+// at the top of every page then says that the reviews include examples (meta/presentation).
+// Run it again with rated = false, or "Remove demo data", to restore the real averages.
 // Courses missing from the catalog are skipped. Running it again overwrites the same examples.
 export async function loadExampleReviews({ rated = false } = {}) {
   const courseIds = [...new Set(EXAMPLE_REVIEWS.map((r) => r.courseId))];
@@ -221,9 +221,15 @@ export async function loadExampleReviews({ rated = false } = {}) {
     await batch.commit();
     // Switching between "text only" and "with ratings" changes these courses' averages.
     for (const id of existing) await recomputeCourse(id);
-    await publishCatalogSummary();
   }
+  await setExamplesBanner(rated && examples.length > 0);
+  await publishCatalogSummary();
   return { n: examples.length, courses: existing.size, skipped: courseIds.length - existing.size };
+}
+
+// Turns the line at the top of every page ("Demo: ... include examples") on or off.
+async function setExamplesBanner(on) {
+  await setDoc(doc(db, 'meta', 'presentation'), { examplesCounted: on, updatedAt: serverTimestamp() });
 }
 
 // Deletes everything marked isDemo: true (real reviews and real forum posts are kept).
@@ -253,6 +259,7 @@ export async function removeDemoData() {
   for (const id of exampleCourseIds) {
     if ((await getDoc(doc(db, 'courses', id))).exists()) await recomputeCourse(id);
   }
+  await setExamplesBanner(false);
   await publishCatalogSummary();
   return removed;
 }

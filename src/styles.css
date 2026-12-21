@@ -2589,8 +2589,14 @@ textarea:focus {
   background: var(--tint);
   color: var(--muted);
 }
-.course-row .badge-example {
-  margin-left: 8px;
+/* One line under the menu while example reviews count in the averages (a presentation) */
+.examples-banner {
+  margin: 0;
+  padding: 6px 16px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+  background: var(--tint);
 }
 .review-example .review-comment {
   color: var(--muted);

@@ -19,6 +19,19 @@ function withId(snap) {
 export function clearCatalogCache() {
   cache = null;
   cacheTime = 0;
+  bannerCache = null;
+}
+
+// True while example reviews count in the averages (Admin → Data → "with ratings", for a presentation).
+// Then one line at the top of every page says so (Layout.jsx). Tiny document, kept for a minute.
+let bannerCache = null;
+let bannerTime = 0;
+export async function getExamplesBanner() {
+  if (bannerCache !== null && Date.now() - bannerTime < CACHE_MS) return bannerCache;
+  const snap = await getDoc(doc(db, 'meta', 'presentation'));
+  bannerCache = snap.exists() && snap.data().examplesCounted === true;
+  bannerTime = Date.now();
+  return bannerCache;
 }
 
 // Reads every professor and course document (used by admins, and as a fallback before

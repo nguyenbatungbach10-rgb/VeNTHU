@@ -28,6 +28,7 @@ const en = {
   'nav.toDark': 'Switch to dark mode',
   'nav.toLight': 'Switch to light mode',
   'nav.skip': 'Skip to content',
+  'nav.examplesBanner': 'Demo: the reviews and ratings on this site include examples written by the VENTHU team.',
   'nav.forum': 'Forum',
 
   // footer
@@ -160,7 +161,6 @@ const en = {
   // list cards
   'card.reviews': '{n} reviews',
   'card.reviews_one': '{n} review',
-  'card.includesExamples': 'Includes example reviews',
   'card.difficulty': 'Difficulty {d}/5',
   'card.courses': '{n} courses',
   'card.courses_one': '{n} course',
@@ -173,8 +173,6 @@ const en = {
   'stats.notEnough': 'Not enough reviews yet ({count}/{min})',
   'stats.basedOn': 'Based on {n} reviews',
   'stats.basedOn_one': 'Based on {n} review',
-  'stats.includesExamples': 'Includes {n} example reviews',
-  'stats.includesExamples_one': 'Includes {n} example review',
   'stats.difficulty': 'Difficulty',
   'stats.difficultyHint': '5 = very hard',
   'stats.clarity': 'Clarity',
@@ -190,8 +188,6 @@ const en = {
   'review.exampleBadge': 'Example',
   'review.exampleNote':
     'Written by the VENTHU team to show what a review looks like. Not from a real student, and not counted in the ratings.',
-  'review.exampleNoteRated':
-    'Written by the VENTHU team to show what a review looks like. Not from a real student. Its ratings are examples too.',
 
   // grades
   'grade.W': 'Withdrew',
@@ -402,7 +398,7 @@ const en = {
     'Loaded {professors} professors, {courses} courses, {reviews} reviews and {threads} forum questions.',
   'admin.demoRemoved': 'Removed {n} demo items.',
   'admin.examplesText':
-    'Adds 48 example reviews to 16 real courses (Calculus, Data Structures, Principles of Economics...). They are labelled "Example" and never mention a professor. Text only: not counted in the averages. With ratings (for a presentation): counted in the averages, which then say "Includes example reviews". Afterwards, click "Text only" or "Remove demo data" to restore the real averages. Courses that are not in the catalog are skipped.',
+    'Adds 48 example reviews to 16 real courses (Calculus, Data Structures, Principles of Economics...). They are labelled "Example" and never mention a professor. Text only: not counted in the averages. With ratings (for a presentation): counted in the averages, with one line at the top of the site saying that the reviews include examples. Afterwards, click "Text only" or "Remove demo data" to restore the real averages. Courses that are not in the catalog are skipped.',
   'admin.loadExamples': 'Add example reviews (text only)',
   'admin.loadExamplesRated': 'Add example reviews with ratings (presentation)',
   'admin.examplesLoaded': 'Added {n} example reviews to {courses} courses ({skipped} courses were not in the catalog).',
@@ -766,6 +762,7 @@ const zh = {
   'nav.toDark': '切換為深色模式',
   'nav.toLight': '切換為淺色模式',
   'nav.skip': '跳到主要內容',
+  'nav.examplesBanner': '示範中：本網站的評價和評分包含 VENTHU 團隊撰寫的範例。',
   'nav.forum': '討論區',
 
   // footer
@@ -895,7 +892,6 @@ const zh = {
 
   // list cards
   'card.reviews': '{n} 則評價',
-  'card.includesExamples': '含範例評價',
   'card.difficulty': '難度 {d}/5',
   'card.courses': '{n} 門課程',
   'card.credits': '{n} 學分',
@@ -905,7 +901,6 @@ const zh = {
   'stats.noReviews': '還沒有評價。',
   'stats.notEnough': '評價數不足（{count}/{min}）',
   'stats.basedOn': '根據 {n} 則評價',
-  'stats.includesExamples': '含 {n} 則範例評價',
   'stats.difficulty': '難度',
   'stats.difficultyHint': '5 = 非常難',
   'stats.clarity': '講解清楚',
@@ -920,7 +915,6 @@ const zh = {
   'review.anonymous': '匿名評價',
   'review.exampleBadge': '範例',
   'review.exampleNote': '這是 VENTHU 團隊寫的範例，用來示範評價的樣子。不是真實學生的評價，也不計入評分。',
-  'review.exampleNoteRated': '這是 VENTHU 團隊寫的範例，用來示範評價的樣子。不是真實學生的評價，評分也只是範例。',
 
   // grades
   'grade.W': '停修',
@@ -1126,7 +1120,7 @@ const zh = {
   'admin.demoLoaded': '已載入 {professors} 位教授、{courses} 門課程、{reviews} 則評價和 {threads} 個討論區問題。',
   'admin.demoRemoved': '已移除 {n} 個示範項目。',
   'admin.examplesText':
-    '為 16 門真實課程（微積分、資料結構、經濟學原理……）加入 48 則範例評價。它們會標示「範例」，不提及任何教授。僅文字：不計入平均分數。含評分（簡報用）：計入平均分數，並顯示「含範例評價」。簡報結束後，按「僅文字」或「移除示範資料」即可恢復真實的平均分數。目錄中沒有的課程會自動略過。',
+    '為 16 門真實課程（微積分、資料結構、經濟學原理……）加入 48 則範例評價。它們會標示「範例」，不提及任何教授。僅文字：不計入平均分數。含評分（簡報用）：計入平均分數，網站上方會有一行說明評價包含範例。簡報結束後，按「僅文字」或「移除示範資料」即可恢復真實的平均分數。目錄中沒有的課程會自動略過。',
   'admin.loadExamples': '加入範例評價（僅文字）',
   'admin.loadExamplesRated': '加入含評分的範例評價（簡報用）',
   'admin.examplesLoaded': '已為 {courses} 門課程加入 {n} 則範例評價（{skipped} 門課程不在目錄中）。',
