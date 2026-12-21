@@ -190,11 +190,13 @@ export async function loadDemoData() {
   };
 }
 
-// Adds the team's example reviews (data/exampleReviews.js) to REAL courses. They are labelled
-// "Example" on the site, have no ratings and are never counted in the averages (isExample), so
-// the course stats are not touched. Courses missing from the catalog are skipped.
-// Running it again overwrites the same examples. "Remove demo data" deletes them (isDemo).
-export async function loadExampleReviews() {
+// Adds the team's example reviews (data/exampleReviews.js) to REAL courses, labelled "Example".
+// rated = false: text only, never counted in the averages.
+// rated = true (for a presentation): with ratings, counted in the averages (countInStats). The site
+// then says "Includes example reviews". Run it again with rated = false, or "Remove demo data",
+// to restore the real averages.
+// Courses missing from the catalog are skipped. Running it again overwrites the same examples.
+export async function loadExampleReviews({ rated = false } = {}) {
   const courseIds = [...new Set(EXAMPLE_REVIEWS.map((r) => r.courseId))];
   const snaps = await Promise.all(courseIds.map((id) => getDoc(doc(db, 'courses', id))));
   const existing = new Set(snaps.filter((s) => s.exists()).map((s) => s.id));
@@ -202,8 +204,8 @@ export async function loadExampleReviews() {
 
   if (examples.length > 0) {
     const batch = writeBatch(db);
-    examples.forEach(({ id, createdAt, courseId, comment }) => {
-      batch.set(doc(db, 'reviews', id), {
+    examples.forEach(({ id, createdAt, courseId, comment, overall, difficulty, clarity, hoursPerWeek, wouldTakeAgain }) => {
+      const review = {
         courseId,
         professorId: '',
         comment,
@@ -212,9 +214,14 @@ export async function loadExampleReviews() {
         isDemo: true,
         isExample: true,
         createdAt: Timestamp.fromDate(new Date(createdAt)),
-      });
+      };
+      const ratings = { overall, difficulty, clarity, hoursPerWeek, wouldTakeAgain, grade: '', countInStats: true };
+      batch.set(doc(db, 'reviews', id), rated ? { ...review, ...ratings } : review);
     });
     await batch.commit();
+    // Switching between "text only" and "with ratings" changes these courses' averages.
+    for (const id of existing) await recomputeCourse(id);
+    await publishCatalogSummary();
   }
   return { n: examples.length, courses: existing.size, skipped: courseIds.length - existing.size };
 }
@@ -231,12 +238,20 @@ export async function removeDemoData() {
     if (!replies.empty) await batch.commit();
     removed += replies.size;
   }
+  const exampleCourseIds = new Set();
   for (const name of ['reviews', 'professors', 'courses', 'forumThreads']) {
     const snap = await getDocs(query(collection(db, name), where('isDemo', '==', true)));
+    if (name === 'reviews') {
+      snap.docs.forEach((d) => d.data().countInStats && exampleCourseIds.add(d.data().courseId));
+    }
     const batch = writeBatch(db);
     snap.docs.forEach((d) => batch.delete(d.ref));
     if (!snap.empty) await batch.commit();
     removed += snap.size;
+  }
+  // Real courses that counted example reviews get their real averages back.
+  for (const id of exampleCourseIds) {
+    if ((await getDoc(doc(db, 'courses', id))).exists()) await recomputeCourse(id);
   }
   await publishCatalogSummary();
   return removed;

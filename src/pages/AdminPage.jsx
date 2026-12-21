@@ -520,6 +520,17 @@ function DataTab() {
           </button>
           <button
             type="button"
+            className="btn btn-ghost"
+            disabled={busy}
+            onClick={() => run(async () => {
+              const result = await loadExampleReviews({ rated: true });
+              setMessage({ type: 'success', text: t('admin.examplesLoadedRated', result) });
+            })}
+          >
+            {t('admin.loadExamplesRated')}
+          </button>
+          <button
+            type="button"
             className="btn btn-danger"
             disabled={busy}
             onClick={() => {

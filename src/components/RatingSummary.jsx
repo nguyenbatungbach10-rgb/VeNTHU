@@ -45,6 +45,9 @@ export default function RatingSummary({ stats }) {
         <span className="big-number">{s.overall.toFixed(1)}</span>
         <Stars value={s.overall} size="lg" />
         <span className="muted small">{t('stats.basedOn', { n: s.count })}</span>
+        {s.exampleCount > 0 && (
+          <span className="badge badge-example">{t('stats.includesExamples', { n: s.exampleCount })}</span>
+        )}
       </div>
       <div className="score-bars">
         <ScoreBar label={t('stats.difficulty')} value={s.difficulty} hint={t('stats.difficultyHint')} />

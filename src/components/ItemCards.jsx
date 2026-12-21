@@ -55,6 +55,7 @@ export function CourseCard({ course }) {
           {pick(dept.name)} · {t('card.credits', { n: course.credits })}
           {language && ` · ${pick(language)}`}
           {course.isDemo && <span className="badge badge-demo">{t('common.demo')}</span>}
+          {s.exampleCount > 0 && <span className="badge badge-example">{t('card.includesExamples')}</span>}
         </p>
       </div>
       <div className="card-facts small">

@@ -169,7 +169,7 @@ export default function CoursePage() {
       <section className="stack">
         <div className="section-head">
           <h2>{t('professor.reviews', { n: stats.count })}</h2>
-          {reviews && reviews.some((r) => !r.isExample) && (
+          {reviews && reviews.some((r) => !r.isExample || r.countInStats) && (
             <div className="row wrap">
               <select aria-label={t('course.filterProfessor')} value={professorFilter} onChange={(e) => setProfessorFilter(e.target.value)}>
                 <option value="">{t('course.allProfessors')}</option>
@@ -188,8 +188,8 @@ export default function CoursePage() {
 
         {!isVerifiedUser && <SignInPrompt />}
         {isVerifiedUser && reviews === null && <Loading />}
-        {/* Example reviews don't count, so the course still invites the first real review. */}
-        {isVerifiedUser && reviews && reviews.every((r) => r.isExample) && (
+        {/* Text-only examples don't count, so the course still invites the first real review. */}
+        {isVerifiedUser && reviews && reviews.every((r) => r.isExample && !r.countInStats) && (
           <EmptyState title={t('professor.noReviewsYet')}>
             <Link to={`/write?course=${course.id}`} className="btn btn-primary">{t('professor.beFirst')}</Link>
           </EmptyState>
