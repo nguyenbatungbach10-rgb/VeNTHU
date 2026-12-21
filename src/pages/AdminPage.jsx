@@ -12,6 +12,7 @@ import {
   getReviewsByStatus,
   importCatalog,
   loadDemoData,
+  loadExampleReviews,
   recomputeAllStats,
   removeDemoData,
   resolveReports,
@@ -504,6 +505,18 @@ function DataTab() {
             })}
           >
             {t('admin.loadDemo')}
+          </button>
+          <p className="muted small">{t('admin.examplesText')}</p>
+          <button
+            type="button"
+            className="btn btn-ghost"
+            disabled={busy}
+            onClick={() => run(async () => {
+              const result = await loadExampleReviews();
+              setMessage({ type: 'success', text: t('admin.examplesLoaded', result) });
+            })}
+          >
+            {t('admin.loadExamples')}
           </button>
           <button
             type="button"

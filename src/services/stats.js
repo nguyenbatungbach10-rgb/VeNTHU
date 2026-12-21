@@ -18,7 +18,9 @@ function round1(x) {
   return Math.round(x * 10) / 10;
 }
 
-export function computeStats(reviews) {
+// Example reviews (written by the team, see data/exampleReviews.js) are never counted.
+export function computeStats(allReviews) {
+  const reviews = allReviews.filter((review) => !review.isExample);
   const n = reviews.length;
   if (n === 0) return { ...EMPTY_STATS, topTags: [] };
 

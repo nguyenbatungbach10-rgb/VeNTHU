@@ -2582,6 +2582,20 @@ textarea:focus {
   flex-wrap: wrap;
   gap: 10px;
 }
+
+/* Example reviews written by the team: clearly marked, text only, no score */
+.badge-example {
+  margin-left: 0;
+  background: var(--tint);
+  color: var(--muted);
+}
+.review-example .review-comment {
+  color: var(--muted);
+}
+.review-example .review-foot > .small {
+  flex: 1 1 260px;
+  max-width: 68ch;
+}
 .report-form {
   width: 100%;
   display: flex;

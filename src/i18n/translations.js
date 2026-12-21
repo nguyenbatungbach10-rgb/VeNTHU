@@ -184,6 +184,9 @@ const en = {
   'review.takeAgain': 'Would take again',
   'review.grade': 'Grade',
   'review.anonymous': 'Anonymous reviewer',
+  'review.exampleBadge': 'Example',
+  'review.exampleNote':
+    'Written by the VENTHU team to show what a review looks like. Not from a real student, and not counted in the ratings.',
 
   // grades
   'grade.W': 'Withdrew',
@@ -393,6 +396,10 @@ const en = {
   'admin.demoLoaded':
     'Loaded {professors} professors, {courses} courses, {reviews} reviews and {threads} forum questions.',
   'admin.demoRemoved': 'Removed {n} demo items.',
+  'admin.examplesText':
+    'Adds 32 example reviews to 16 real courses (Calculus, Data Structures, Principles of Economics...). They are labelled "Example", have no ratings, never mention a professor and are not counted in the averages. Courses that are not in the catalog are skipped. "Remove demo data" deletes them too.',
+  'admin.loadExamples': 'Add example reviews to real courses',
+  'admin.examplesLoaded': 'Added {n} example reviews to {courses} courses ({skipped} courses were not in the catalog).',
   'admin.statsTitle': 'Averages',
   'admin.statsText':
     'Averages update automatically when you approve or remove a review. Use this if the numbers ever look wrong.',
@@ -901,6 +908,8 @@ const zh = {
   'review.takeAgain': '願意再修',
   'review.grade': '成績',
   'review.anonymous': '匿名評價',
+  'review.exampleBadge': '範例',
+  'review.exampleNote': '這是 VENTHU 團隊寫的範例，用來示範評價的樣子。不是真實學生的評價，也不計入評分。',
 
   // grades
   'grade.W': '停修',
@@ -1105,6 +1114,10 @@ const zh = {
   'admin.removeDemo': '移除示範資料',
   'admin.demoLoaded': '已載入 {professors} 位教授、{courses} 門課程、{reviews} 則評價和 {threads} 個討論區問題。',
   'admin.demoRemoved': '已移除 {n} 個示範項目。',
+  'admin.examplesText':
+    '為 16 門真實課程（微積分、資料結構、經濟學原理……）加入 32 則範例評價。它們會標示「範例」，沒有評分、不提及任何教授，也不計入平均分數。目錄中沒有的課程會自動略過。「移除示範資料」也會一併刪除它們。',
+  'admin.loadExamples': '為真實課程加入範例評價',
+  'admin.examplesLoaded': '已為 {courses} 門課程加入 {n} 則範例評價（{skipped} 門課程不在目錄中）。',
   'admin.statsTitle': '平均分數',
   'admin.statsText': '通過或移除評價時，平均分數會自動更新。如果發現數字有誤，請使用這個功能。',
   'admin.recompute': '重新計算所有平均分數',

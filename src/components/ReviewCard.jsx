@@ -23,6 +23,33 @@ export default function ReviewCard({
   const locale = lang === 'zh' ? 'zh-TW' : 'en-US';
   const grade = review.grade === 'W' ? t('grade.W') : review.grade === 'P' ? t('grade.P') : review.grade;
 
+  // An example written by the VENTHU team (data/exampleReviews.js): text only, clearly labelled,
+  // no ratings, no professor, and not counted in the averages.
+  if (review.isExample) {
+    return (
+      <article className="card review-card review-example">
+        <header className="review-head">
+          <div className="review-where">
+            {showCourse && course && (
+              <Link to={`/courses/${course.id}`} className="review-course">
+                {course.code} · {course.name}
+              </Link>
+            )}
+            <div className="muted small">
+              <span className="badge badge-example">{t('review.exampleBadge')}</span>
+            </div>
+          </div>
+        </header>
+        <p className="review-comment">{review.comment}</p>
+        <footer className="review-foot">
+          <span className="muted small">{t('review.exampleNote')}</span>
+          {showReport && <ReportButton reviewId={review.id} />}
+          {children}
+        </footer>
+      </article>
+    );
+  }
+
   return (
     <article className="card review-card">
       <span className={`review-score score-${scoreTone(review.overall)}`} aria-hidden="true"><span>{review.overall}</span></span>

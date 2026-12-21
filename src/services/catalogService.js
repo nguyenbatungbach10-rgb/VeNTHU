@@ -92,12 +92,15 @@ export function toMillis(value) {
 }
 
 // sortBy: 'newest' | 'highest' | 'lowest'
+// Example reviews (no ratings, written by the team) always come after real student reviews.
 export function sortReviews(list, sortBy) {
-  const copy = [...list];
-  if (sortBy === 'highest') copy.sort((a, b) => b.overall - a.overall);
-  else if (sortBy === 'lowest') copy.sort((a, b) => a.overall - b.overall);
-  else copy.sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
-  return copy;
+  const real = list.filter((r) => !r.isExample);
+  const examples = list.filter((r) => r.isExample);
+  if (sortBy === 'highest') real.sort((a, b) => b.overall - a.overall);
+  else if (sortBy === 'lowest') real.sort((a, b) => a.overall - b.overall);
+  else real.sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
+  examples.sort((a, b) => toMillis(b.createdAt) - toMillis(a.createdAt));
+  return [...real, ...examples];
 }
 
 // Search helper: "nguyen" finds "Nguyễn", "cs1350" finds "CS 1350".
